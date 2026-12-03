@@ -24,6 +24,9 @@
   var GAP = 16;
   var COVER_RATIO = 1.5; // 封面高 : 宽 = 3 : 2
   var TITLE_BLOCK = 216; // 顶部留白 + 标题 + 分隔线 + 与墙面的间距
+  var TITLE_Y = 104; // 标题基线中心
+  var DIVIDER_Y = 168; // 标题下分隔线
+  var TITLE_FONT = '64px "DM Serif Display"';
   var FOOTER_BLOCK = 132; // 与墙面的间距 + 页脚文字 + 底部留白
   var MAX_HEIGHT = 12000; // 画布高度上限（兼顾移动端 Safari 的画布限制）
   var BG = '#fafaf9';
@@ -126,15 +129,32 @@
     return Promise.all(workers).then(function () { return results; });
   }
 
+  // 等标题字体真正可用再画：DM Serif Display 笔画很细，未加载完就画会
+  // 回落到其他字体；加载不出来时（弱网）也不要无限等，4 秒后用 Georgia 画。
   function loadTitleFont() {
+    function loaded() {
+      try {
+        return document.fonts && document.fonts.check(TITLE_FONT);
+      } catch (e) {
+        return true;
+      }
+    }
     try {
       if (document.fonts && document.fonts.load) {
-        var loaded = document.fonts.load('64px "DM Serif Display"');
-        var timeout = new Promise(function (resolve) { setTimeout(resolve, 1500); });
-        return Promise.race([loaded, timeout]).catch(function () { return null; });
+        document.fonts.load(TITLE_FONT).catch(function () { /* 忽略，走回落 */ });
       }
-    } catch (e) { /* 字体加载失败时回落到 Georgia 衬线 */ }
-    return Promise.resolve();
+    } catch (e) { /* 忽略，走回落 */ }
+    if (loaded()) return Promise.resolve();
+    var waited = 0;
+    return new Promise(function (resolve) {
+      var timer = setInterval(function () {
+        waited += 250;
+        if (loaded() || waited >= 4000) {
+          clearInterval(timer);
+          resolve();
+        }
+      }, 250);
+    });
   }
 
   function drawCoverFit(ctx, img, x, y, w, h) {
@@ -174,15 +194,20 @@
     ctx.fillStyle = BG;
     ctx.fillRect(0, 0, layout.width, layout.height);
 
-    // 标题
-    ctx.fillStyle = INK;
-    ctx.font = '64px "DM Serif Display", Georgia, serif';
+    // 标题：恢复原来的 64px 常规粗细；只留 0.75px 同色描边，
+    // 细笔画多一点点厚度防断纹，视觉上基本就是原来的样子
+    ctx.font = TITLE_FONT + ', Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(title, layout.width / 2, 104);
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 0.75;
+    ctx.strokeText(title, layout.width / 2, TITLE_Y);
+    ctx.fillStyle = INK;
+    ctx.fillText(title, layout.width / 2, TITLE_Y);
     // 标题下短分隔线
     ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
-    ctx.fillRect(layout.width / 2 - 60, 168, 120, 2);
+    ctx.fillRect(layout.width / 2 - 60, DIVIDER_Y, 120, 2);
 
     // 封面墙
     for (i = 0; i < books.length; i++) {
