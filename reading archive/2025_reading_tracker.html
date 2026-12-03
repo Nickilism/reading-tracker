@@ -17,6 +17,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="../icons/android-chrome-192x192.png">
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="../vendor/chart.umd.js"></script>
+  <script src="../export-wall.js"></script>
   <style>
     /* ===== Reset & Variables ===== */
     *, *::before, *::after {
@@ -414,6 +415,21 @@
       font-size: 1.1rem;
       font-weight: 700;
       letter-spacing: -0.25px;
+    }
+
+    /* 点击“书影留存”导出墙面图片（见 export-wall.js） */
+    .wall-header h2.wall-export {
+      cursor: pointer;
+    }
+
+    .wall-header h2.wall-export:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .wall-header h2.wall-exporting {
+      opacity: 0.45;
+      cursor: wait;
     }
 
     .wall-header span {
@@ -1871,6 +1887,21 @@
 
     // ===== 初始渲染 =====
     applySearchAndFilter();
+
+    // ===== 书影墙导出：点击“书影留存”导出当前墙面图片（见 export-wall.js） =====
+    if (window.initWallExport) {
+      initWallExport({
+        getBooks: function () { return getSortedList(getFilteredBooks()); },
+        getTitle: function () {
+          if (searchQuery || currentFilter !== 'all') return 'My Reading';
+          return 'My Reading in ' + YEAR;
+        },
+        getFilename: function () {
+          if (searchQuery || currentFilter !== 'all') return 'my-reading.jpg';
+          return 'my-reading-' + YEAR + '.jpg';
+        }
+      });
+    }
   </script>
 </body>
 </html>
