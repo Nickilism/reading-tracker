@@ -28,6 +28,12 @@ test('版式：年度墙（49 本）5 列，全部年份（332 本）自动加�
   assert.ok(all.width * all.height < 16.7e6, '总像素应在移动端 Safari 画布限制内');
 });
 
+test('页脚：来源网址固定为 GitHub 地址，不随当前域名变化', () => {
+  const source = fs.readFileSync('export-wall.js', 'utf8');
+  assert.match(source, /var SOURCE_URL = 'https:\/\/nickilism\.github\.io\/reading-tracker';/);
+  assert.doesNotMatch(source, /window\.location\.origin/);
+});
+
 test('模板：引用 export-wall.js，标题按筛选状态切换', () => {
   const html = renderTemplate([]);
   assert.match(html, /<script src="\.\.\/export-wall\.js"><\/script>/);
