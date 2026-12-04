@@ -20,7 +20,7 @@
 | --- | --- | --- |
 | `reading-tracker-github.js` | CI/非交互主生成器 | 年度数据处理、Airtable 拉取、微信读书整合与模板注入 |
 | `reading-tracker-year-github.js` | 本地交互式生成器 | 保持与主生成器的数据处理逻辑一致；不在此处引入只属于 CI 的行为 |
-| `export-wall.js` | 书影墙导出共用脚本 | 年度页与 `all.html` 共用；Canvas 手绘、标题/页脚、JPG 导出、移动端系统分享；不新增依赖 |
+| `export-wall.js` | 书影墙导出共用脚本 | 年度页与 `all.html` 共用；Canvas 手绘、2 倍 JPG 导出、移动端系统分享；不新增依赖；页眉左标题（DM Serif Display 68px）+ 右大号数量（88px，过长标题自动缩小至 36px），页脚左侧金句、右侧二维码（QR_ROWS 为 SOURCE_URL 的 33×33 预生成点阵，版本 4、Q 级容错，改网址必须重生成） |
 | `test/wall-export.test.js` | 导出回归测试 | 版式数学、模板与 `all.html` 接线、标题规则、已生成年度页接线一致性 |
 | `template.js` | 年度页面的唯一模板 | 修改 UI 或客户端行为时的主入口 |
 | `index.html` | 跨年度归档入口与视觉规范源 | 与 `template.js` 共同维护，优先在此确定视觉规范 |
@@ -84,7 +84,7 @@ Airtable Report 附件 (.md/.html)
 - 保持页面主体宽度和基础布局：`.page { max-width: 780px; margin: 0 auto; }`，`body { padding: 2.5rem 1rem 2rem; }`。
 - 移动端顶部（≤480px）规则在 `index.html`、`template.js`、`reading archive/all.html` 保持一致：`body` padding 收紧为 `1.5rem 0.75rem 1.5rem`、`h1` 为 `1.55rem`；右上角年份数字不随窄屏缩小（基础 3rem，≥768px 为 4rem）。
 - 首页标题固定为「阅读记录」（含 `<title>`），不要改回「阅读记录归档」：否则标题与「2019-YYYY」年份区间在手机宽度会换行，破坏与年份页的顶部对齐。
-- 书影墙导出：年度页与 `all.html` 共用 `export-wall.js`，点击「书影留存」标题导出；标题规则：年度页 `My Reading in YYYY`、`all.html` 为 `My Reading in 2019–当年`、开启筛选/搜索时统一为 `My Reading`；标题用 DM Serif Display 64px。画图前必须确认标题字体真正加载（`document.fonts.check` 轮询，最多等 4 秒，加载不到回落 Georgia），否则细笔画会在用户端断裂。
+- 书影墙导出：年度页与 `all.html` 共用 `export-wall.js`，点击「书影留存」标题导出；标题规则：年度页 `My Reading in YYYY`、`all.html` 为 `My Reading in 2019–当年`、开启筛选/搜索时统一为 `My Reading`；页眉左侧标题 DM Serif Display 68px、右侧大号阅读数量 88px + 小字 book/books（基线对齐，标题过长自动缩小，最小 36px）；封面墙间距 14、高宽比 1.45、圆角 4、柔和投影 + 1px 描边；列数由 `computeLayout` 按末行排满程度与整图比例（目标高宽比 1.8）打分选择，49 本为 7×7；页脚左侧金句（Georgia 斜体 30px，固定两行分段，行中心距 46px，整体与二维码垂直居中；Georgia 是系统字体，无需等待加载）、右侧二维码（`QR_ROWS` 为 Cloudflare Pages 网址 `https://reading-tracker-nicked.pages.dev/` 预生成的 33×33 点阵，版本 4、Q 级容错，改网址必须重生成，二维码直接画在背景上、不加白底框）；标题字体等待同样不用 `document.fonts.check`（它在回落时也会返回 true），改为直接查 FontFace 是否有已加载的正体字形。导出按 2 倍缩放（宽 2160），画布总像素超 1600 万时自动降倍率。画图前必须确认标题字体真正加载（`document.fonts.check` 轮询，最多等 4 秒，加载不到回落 Georgia），否则细笔画会在用户端断裂。
 - 页面应持续支持系统深色模式、移动端笔记底部面板和桌面端右侧笔记面板。
 - 阅读报告页是独立 HTML，由 `report-pages.js` 生成，沿用年度页同一组 CSS 变量与字体。
 
@@ -126,6 +126,7 @@ node --test
 
 - 工作流在核心文件推送、`repository_dispatch`（`airtable-update`）及手动触发时运行（定时触发已在 55f8f24 移除）。
 - 注意触发路径盲区：只改不在触发路径内的文件（如 `export-wall.js`、测试、文档）不会触发部署，改动只进 main 不上 gh-pages；这时需在 Actions 里手动触发一次，或等下次数据更新触发。
+- Gitee 国内镜像（2026-12-04 取消）：Gitee Pages 已于 2024 年 5 月下线（官方称暂无重启计划），镜像方案作废，deploy.yml 未加 Gitee 步骤。Gitee 仓库 `nickilism/reading-tracker` 仅作代码镜像留存，未启用。
 - 工作流生成当年页面（1 月同时重建上一年），把生成物（`reading archive/`、`covers/`、`weread-cache.json`）以 `chore: sync generated files from CI` 回写 main，再发布整个仓库到 `gh-pages` 分支，使 main 与 gh-pages 内容一致。
 - 本地改代码时，验证用的构建会改写当年页、报告、封面和缓存：这些由 CI 维护，不要提交，提交前丢弃；push 前先 `git pull --rebase`（CI 会往 main 推提交）。例外：代码改动影响到往年页面时，往年页面需本地重新生成并随代码提交，CI 不会重建它们。
 - 因此改动发布范围或部署配置属于高风险操作，必须先取得用户明确授权。

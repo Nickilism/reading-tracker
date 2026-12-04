@@ -10,7 +10,7 @@
  *
  * 行为：
  *   - 点击 .wall-header h2（“书影留存”）即导出当前墙面上的书；
- *   - 图片为 JPG（0.92），宽 1080px；顶部是标题，中间是封面墙，底部是来源网址；
+ *   - 图片为 JPG（0.92），宽最高 2160px；页眉是标题和阅读数量，中间是封面墙，页脚是金句和二维码；
  *   - 触屏设备优先调系统分享菜单（可存相册或发给其他 App），否则直接下载；
  *   - 封面加载失败时用书名占位块代替，不中断整图；
  *   - 零第三方依赖，不改动页面原有数据与渲染逻辑。
@@ -19,47 +19,84 @@
 (function () {
   'use strict';
 
+  // 版式尺寸均为“设计稿像素”（宽 1080），导出时按 EXPORT_SCALE 放大，保证清晰。
   var WIDTH = 1080;
-  var PAD_X = 64;
-  var GAP = 16;
-  var COVER_RATIO = 1.5; // 封面高 : 宽 = 3 : 2
-  var TITLE_BLOCK = 216; // 顶部留白 + 标题 + 分隔线 + 与墙面的间距
-  var TITLE_Y = 104; // 标题基线中心
-  var DIVIDER_Y = 168; // 标题下分隔线
-  var TITLE_FONT = '64px "DM Serif Display"';
-  var FOOTER_BLOCK = 132; // 与墙面的间距 + 页脚文字 + 底部留白
-  var MAX_HEIGHT = 12000; // 画布高度上限（兼顾移动端 Safari 的画布限制）
-  var BG = '#fafaf9';
-  var INK = '#1a1817';
-  var MUTED = '#9c9793';
-  var TILE_BG = '#f2f0ee';
-  var TILE_TEXT = '#8a8580';
-  var SOURCE_URL = 'https://nickilism.github.io/reading-tracker';
+  var PAD_X = 56;
+  var GAP = 14;
+  var COVER_RATIO = 1.45; // 封面高 : 宽，接近常见书籍开本，减少裁切
+  var COVER_RADIUS = 4; // 小圆角，更像书而不是 App 图标
+  var HEADER_BLOCK = 212; // 页眉：标题 + 数量 + 分隔线 + 与墙面的间距
+  var HEADER_BASELINE = 128;
+  var HEADER_RULE_Y = 164;
+  var FOOTER_BLOCK = 228; // 页脚：分隔线 + 说明文字 + 二维码 + 底部留白
+  var EXPORT_SCALE = 2;
+  var MAX_HEIGHT = 12000; // 设计稿高度上限
+  var MAX_PIXELS = 16000000; // 画布总像素上限（移动端 Safari 限制）
+  var TITLE_FAMILY = '"DM Serif Display"';
+  var TITLE_FONT = '68px ' + TITLE_FAMILY;
+  var TEXT_FAMILY = 'Inter, "Noto Sans SC", sans-serif';
+  var BG = '#f7f5f0';
+  var INK = '#1f1c19';
+  var MUTED = '#8c857c';
+  var RULE = 'rgba(31, 28, 25, 0.14)';
+  var TILE_BG = '#ebe7df';
+  var TILE_TEXT = '#6f685f';
+  // 来源网址固定为 Cloudflare Pages 地址（大陆可直连），不随当前域名变化。
+  var SOURCE_URL = 'https://reading-tracker-nicked.pages.dev/';
+  // SOURCE_URL 的二维码点阵（33×33，版本 4，Q 级容错，预先生成，无需第三方库）。
+  // 注意：修改 SOURCE_URL 时必须同时重新生成这份点阵。
+  var QR_ROWS = [
+    '111111100000001001111001001111111', '100000101100101010100111101000001',
+    '101110101111001011000010001011101', '101110100011110000011011101011101',
+    '101110100101110101001100001011101', '100000100011100110111100101000001',
+    '111111101010101010101010101111111', '000000000110111101101000000000000',
+    '011101100111100011110100000000110', '010001011001010010011101001101101',
+    '000110110010101101000011010111011', '101101010101000000100010111101011',
+    '101101110011111100100010010111011', '010110011100111001100000110001110',
+    '101011100100010111100100101011000', '110111010000100010111110011001100',
+    '001111101011010101011101011011100', '000000010111110110001011101011011',
+    '110101110000000110001110000110110', '111101011000101010001011001010011',
+    '111110111111100110010100000001101', '101000010111100010100011001000101',
+    '000101111000111011001011101100111', '010001011011010101010001111111000',
+    '101001101010000101100010111110001', '000000001000111000010011100011000',
+    '111111100011000111010101101010010', '100000101001100111010101100011101',
+    '101110100100000000101101111110101', '101110101110111110110011000100111',
+    '101110101011100010001111101101000', '100000101000110000110001101110001',
+    '111111100100010010101101000010100'
+  ];
+  var QR_MODULE = 4; // 每个码点的边长
+  // 页脚金句（固定两行分段；代替原来的“扫码查看”说明与网址）。
+  var FOOTER_QUOTE_LINES = [
+    'We do not think ourselves into new ways of living;',
+    'we live ourselves into new ways of thinking.'
+  ];
 
   var exporting = false;
 
   /**
-   * 按书本数量算版式：书少时 5 列，书多时自动加列，
-   * 保证整图高度不超过 MAX_HEIGHT（全部年份 332 本时为 7 列）。
+   * 按书本数量算版式：优先让最后一行尽量排满，同时让整图比例适合手机查看
+   * （49 本时正好 7×7）。书很多时自动加列。
    */
   function computeLayout(count) {
-    var options = [5, 6, 7, 8, 10];
-    var i, cols, rows, coverW, coverH, height;
-    for (i = 0; i < options.length; i++) {
-      cols = options[i];
-      rows = Math.ceil(count / cols);
-      coverW = Math.floor((WIDTH - PAD_X * 2 - GAP * (cols - 1)) / cols);
-      coverH = Math.round(coverW * COVER_RATIO);
-      height = TITLE_BLOCK + rows * coverH + Math.max(0, rows - 1) * GAP + FOOTER_BLOCK;
-      if (height <= MAX_HEIGHT || i === options.length - 1) {
-        return {
-          width: WIDTH, height: height, cols: cols, rows: rows,
+    var options = count > 120 ? [8, 9, 10, 12, 14] : [5, 6, 7, 8];
+    var best = null;
+    options.forEach(function (cols) {
+      var rows = Math.ceil(count / cols);
+      var coverW = (WIDTH - PAD_X * 2 - GAP * (cols - 1)) / cols;
+      var coverH = coverW * COVER_RATIO;
+      var height = Math.ceil(HEADER_BLOCK + rows * coverH + Math.max(0, rows - 1) * GAP + FOOTER_BLOCK);
+      var empty = (rows * cols - count) / cols; // 末行空缺比例
+      var score = empty + Math.abs(height / WIDTH - 1.8) * 0.35 + (height > MAX_HEIGHT ? 100 : 0);
+      if (!best || score < best.score) {
+        best = {
+          score: score, width: WIDTH, height: height, cols: cols, rows: rows,
           coverW: coverW, coverH: coverH,
           padX: PAD_X, gap: GAP,
-          titleBlock: TITLE_BLOCK, footerBlock: FOOTER_BLOCK
+          titleBlock: HEADER_BLOCK, footerBlock: FOOTER_BLOCK
         };
       }
-    }
+    });
+    return best;
   }
 
   function roundRectPath(ctx, x, y, w, h, r) {
@@ -131,10 +168,18 @@
 
   // 等标题字体真正可用再画：DM Serif Display 笔画很细，未加载完就画会
   // 回落到其他字体；加载不出来时（弱网）也不要无限等，4 秒后用 Georgia 画。
+  // 注意：不用 document.fonts.check —— 它在字体未加载时也会因“可用回落”
+  // 而返回 true；改为直接查 FontFace：必须有已加载的 DM Serif Display
+  // 正体字形才算数。
   function loadTitleFont() {
     function loaded() {
       try {
-        return document.fonts && document.fonts.check(TITLE_FONT);
+        if (!document.fonts) return true;
+        var ok = false;
+        document.fonts.forEach(function (f) {
+          if (f.family === 'DM Serif Display' && f.style === 'normal' && f.status === 'loaded') ok = true;
+        });
+        return ok;
       } catch (e) {
         return true;
       }
@@ -157,6 +202,27 @@
     });
   }
 
+  // 封面下的柔和投影，让白底封面不会融进背景
+  function drawShadow(ctx, x, y, w, h) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(48, 38, 26, 0.18)';
+    // 阴影参数不受画布缩放影响，需要手动乘上缩放倍数
+    var k = ctx.getTransform ? ctx.getTransform().a : 1;
+    ctx.shadowBlur = 10 * k;
+    ctx.shadowOffsetY = 4 * k;
+    roundRectPath(ctx, x, y, w, h, COVER_RADIUS);
+    ctx.fillStyle = TILE_BG;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawOutline(ctx, x, y, w, h) {
+    roundRectPath(ctx, x + 0.5, y + 0.5, w - 1, h - 1, COVER_RADIUS);
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
   function drawCoverFit(ctx, img, x, y, w, h) {
     var scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
     var sw = w / scale;
@@ -164,7 +230,7 @@
     var sx = (img.naturalWidth - sw) / 2;
     var sy = (img.naturalHeight - sh) / 2;
     ctx.save();
-    roundRectPath(ctx, x, y, w, h, 10);
+    roundRectPath(ctx, x, y, w, h, COVER_RADIUS);
     ctx.clip();
     ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
     ctx.restore();
@@ -172,16 +238,17 @@
 
   function drawPlaceholder(ctx, title, x, y, w, h) {
     ctx.save();
-    roundRectPath(ctx, x, y, w, h, 10);
+    roundRectPath(ctx, x, y, w, h, COVER_RADIUS);
     ctx.fillStyle = TILE_BG;
     ctx.fill();
     ctx.clip();
     ctx.fillStyle = TILE_TEXT;
-    ctx.font = '20px Inter, "Noto Sans SC", sans-serif';
+    var size = Math.max(12, Math.round(w / 8));
+    ctx.font = size + 'px ' + TEXT_FAMILY;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     var lines = wrapLines(ctx, title || '', w - 20, 4);
-    var lineHeight = 26;
+    var lineHeight = Math.round(size * 1.4);
     var startY = y + h / 2 - ((lines.length - 1) * lineHeight) / 2;
     lines.forEach(function (line, i) {
       ctx.fillText(line, x + w / 2, startY + i * lineHeight);
@@ -189,45 +256,95 @@
     ctx.restore();
   }
 
+  // 页眉：左侧标题，右侧大号阅读数量，两者基线对齐
+  function drawHeader(ctx, layout, title, count) {
+    var left = layout.padX;
+    var right = layout.width - layout.padX;
+    var unit = count === 1 ? 'book' : 'books';
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'right';
+
+    ctx.fillStyle = MUTED;
+    ctx.font = '22px ' + TEXT_FAMILY;
+    ctx.fillText(unit, right, HEADER_BASELINE);
+    var unitW = ctx.measureText(unit).width;
+
+    ctx.fillStyle = INK;
+    ctx.font = '88px ' + TITLE_FAMILY + ', Georgia, serif';
+    ctx.fillText(String(count), right - unitW - 12, HEADER_BASELINE);
+    var countW = ctx.measureText(String(count)).width + unitW + 12;
+
+    // 标题过长时自动缩小，避免和数量重叠
+    var maxW = right - left - countW - 40;
+    var size = 68;
+    ctx.textAlign = 'left';
+    ctx.font = size + 'px ' + TITLE_FAMILY + ', Georgia, serif';
+    while (size > 36 && ctx.measureText(title).width > maxW) {
+      size -= 2;
+      ctx.font = size + 'px ' + TITLE_FAMILY + ', Georgia, serif';
+    }
+    ctx.fillText(title, left, HEADER_BASELINE);
+
+    ctx.fillStyle = RULE;
+    ctx.fillRect(left, HEADER_RULE_Y, right - left, 1);
+  }
+
+  // 页脚：左侧金句，右侧二维码
+  function drawFooter(ctx, layout) {
+    var left = layout.padX;
+    var right = layout.width - layout.padX;
+    var top = layout.height - layout.footerBlock + 40; // 分隔线位置
+    var qrSize = QR_ROWS.length * QR_MODULE;
+    var qrX = right - qrSize;
+    var qrY = top + 22; // 距分隔线与画布底部都超过 4 个码点的静区
+    var midY = qrY + qrSize / 2;
+    var r, c;
+
+    ctx.fillStyle = RULE;
+    ctx.fillRect(left, top, right - left, 1);
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = INK;
+    // 金句用 Georgia 斜体：比 DM Serif Display 轻一档；Georgia 是 Mac / iOS /
+    // Windows 的系统字体，无需等待加载，其他平台回落到通用衬线体。
+    ctx.font = 'italic 30px Georgia, serif';
+    // 固定两行分段，行中心距 46px，整体与二维码垂直居中
+    ctx.fillText(FOOTER_QUOTE_LINES[0], left, midY - 23);
+    ctx.fillText(FOOTER_QUOTE_LINES[1], left, midY + 23);
+
+    ctx.fillStyle = INK;
+    for (r = 0; r < QR_ROWS.length; r++) {
+      for (c = 0; c < QR_ROWS[r].length; c++) {
+        if (QR_ROWS[r][c] === '1') {
+          ctx.fillRect(qrX + c * QR_MODULE, qrY + r * QR_MODULE, QR_MODULE, QR_MODULE);
+        }
+      }
+    }
+  }
+
   function drawWall(ctx, layout, title, books, images) {
     var i, row, col, x, y;
     ctx.fillStyle = BG;
     ctx.fillRect(0, 0, layout.width, layout.height);
 
-    // 标题：恢复原来的 64px 常规粗细；只留 0.75px 同色描边，
-    // 细笔画多一点点厚度防断纹，视觉上基本就是原来的样子
-    ctx.font = TITLE_FONT + ', Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 0.75;
-    ctx.strokeText(title, layout.width / 2, TITLE_Y);
-    ctx.fillStyle = INK;
-    ctx.fillText(title, layout.width / 2, TITLE_Y);
-    // 标题下短分隔线
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
-    ctx.fillRect(layout.width / 2 - 60, DIVIDER_Y, 120, 2);
+    drawHeader(ctx, layout, title, books.length);
 
-    // 封面墙
     for (i = 0; i < books.length; i++) {
       row = Math.floor(i / layout.cols);
       col = i % layout.cols;
       x = layout.padX + col * (layout.coverW + layout.gap);
       y = layout.titleBlock + row * (layout.coverH + layout.gap);
+      drawShadow(ctx, x, y, layout.coverW, layout.coverH);
       if (images[i]) {
         drawCoverFit(ctx, images[i], x, y, layout.coverW, layout.coverH);
       } else {
         drawPlaceholder(ctx, books[i].title, x, y, layout.coverW, layout.coverH);
       }
+      drawOutline(ctx, x, y, layout.coverW, layout.coverH);
     }
 
-    // 底部来源网址
-    ctx.fillStyle = MUTED;
-    ctx.font = '22px Inter, "Noto Sans SC", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(SOURCE_URL, layout.width / 2, layout.height - 64);
+    drawFooter(ctx, layout);
   }
 
   function downloadBlob(blob, filename) {
@@ -281,9 +398,12 @@
       .then(function (images) {
         var layout = computeLayout(books.length);
         var canvas = document.createElement('canvas');
-        canvas.width = layout.width;
-        canvas.height = layout.height;
+        var scale = Math.min(EXPORT_SCALE, Math.sqrt(MAX_PIXELS / (layout.width * layout.height)));
+        canvas.width = Math.floor(layout.width * scale);
+        canvas.height = Math.floor(layout.height * scale);
         var ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+        ctx.imageSmoothingQuality = 'high';
         drawWall(ctx, layout, config.getTitle(), books, images);
         return new Promise(function (resolve, reject) {
           canvas.toBlob(function (blob) {

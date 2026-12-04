@@ -16,16 +16,58 @@ function renderTemplate(books) {
     .replace(/\{\{FAVICON_PREFIX\}\}/g, '../');
 }
 
-test('版式：年度墙（49 本）5 列，全部年份（332 本）自动加列且高度受限', () => {
+test('版式：年度墙（49 本）7×7，全部年份（332 本）自动加列且 2 倍导出不超像素上限', () => {
   const annual = wallExport.computeLayout(49);
-  assert.equal(annual.cols, 5);
+  assert.equal(annual.cols, 7);
+  assert.equal(annual.rows, 7);
   assert.equal(annual.width, 1080);
-  assert.ok(annual.height < 4000, '年度墙不应过高：' + annual.height);
+  assert.equal(annual.height, 1806);
+  assert.ok(annual.width * annual.height * 4 < 16000000, '49 本 2 倍导出总像素应低于 1600 万：' + annual.width * annual.height * 4);
 
   const all = wallExport.computeLayout(332);
-  assert.ok(all.cols > 5, '全部年份应自动加列：' + all.cols);
+  assert.equal(all.cols, 14);
+  assert.equal(all.rows, 24);
   assert.ok(all.height <= 12000, '全部年份高度应受限：' + all.height);
-  assert.ok(all.width * all.height < 16.7e6, '总像素应在移动端 Safari 画布限制内');
+  assert.ok(all.width * all.height * 4 < 16000000, '332 本 2 倍导出总像素应低于 1600 万：' + all.width * all.height * 4);
+});
+
+test('页脚：二维码指向 Cloudflare Pages 地址，金句代替说明与网址', () => {
+  const source = fs.readFileSync('export-wall.js', 'utf8');
+  assert.match(source, /var SOURCE_URL = 'https:\/\/reading-tracker-nicked\.pages\.dev\/';/);
+  assert.doesNotMatch(source, /window\.location\.origin/);
+  // QR_ROWS 为 33×33 的 0/1 点阵（版本 4，Q 级容错），改 SOURCE_URL 必须重生成
+  const rows = source.match(/'([01]{33})'/g);
+  assert.ok(rows && rows.length === 33, 'QR_ROWS 应为 33 行：' + (rows && rows.length));
+  assert.match(source, /var QR_MODULE = 4;/);
+  // 二维码 33×4=132px，上下静区分别为 22px 与 34px，均超过 4 个码点（16px）
+  assert.ok(228 - 40 - 22 - 33 * 4 >= 16, '二维码底部静区不足 4 个码点');
+  // 金句固定两行分段，Georgia 斜体 30px，行中心距 46px，整体与二维码垂直居中
+  assert.match(source, /'We do not think ourselves into new ways of living;'/);
+  assert.match(source, /'we live ourselves into new ways of thinking\.'/);
+  assert.match(source, /ctx\.font = 'italic 30px Georgia, serif';/);
+  assert.match(source, /ctx\.fillText\(FOOTER_QUOTE_LINES\[0\], left, midY - 23\);/);
+  assert.match(source, /ctx\.fillText\(FOOTER_QUOTE_LINES\[1\], left, midY \+ 23\);/);
+  // 金句是系统字体，无需等待加载
+  assert.doesNotMatch(source, /loadQuoteFont/);
+  assert.doesNotMatch(source, /扫码查看我的阅读记录/);
+  assert.doesNotMatch(source, /SOURCE_URL\.replace\('https:\/\/', ''\)/);
+});
+
+test('字体：年度页模板、全部年份页与首页只加载 DM Serif Display 正体', () => {
+  for (const f of ['template.js', 'reading archive/all.html', 'index.html']) {
+    const html = fs.readFileSync(f, 'utf8');
+    assert.match(html, /family=DM\+Serif\+Display&/, f + ' 应加载 DM Serif Display');
+    assert.doesNotMatch(html, /family=DM\+Serif\+Display:ital@0;1/, f + ' 不应再请求用不上的 italic 字形');
+  }
+});
+
+test('页眉：标题左对齐、右侧大号数量，过长标题自动缩小且不低于 36px', () => {
+  const source = fs.readFileSync('export-wall.js', 'utf8');
+  assert.match(source, /68px ' \+ TITLE_FAMILY/);
+  assert.match(source, /88px ' \+ TITLE_FAMILY/);
+  assert.match(source, /while \(size > 36 && ctx\.measureText\(title\)\.width > maxW\)/);
+  // 标题字体等待也用 FontFace 扫描，不用可回落的 check
+  assert.match(source, /f\.style === 'normal' && f\.status === 'loaded'/);
 });
 
 test('模板：引用 export-wall.js，标题按筛选状态切换', () => {
