@@ -126,6 +126,7 @@ node --test
 
 - 工作流在核心文件推送、`repository_dispatch`（`airtable-update`）及手动触发时运行（定时触发已在 55f8f24 移除）。
 - 注意触发路径盲区：只改不在触发路径内的文件（如 `export-wall.js`、测试、文档）不会触发部署，改动只进 main 不上 gh-pages；这时需在 Actions 里手动触发一次，或等下次数据更新触发。
+- Gitee 国内镜像（2026-12-04 上线）：同一工作流在 GitHub Pages 部署后，把 main 推送到 `gitee.com/nickilism/reading-tracker`，再调 Gitee 官方 API 重建 Pages。只用一个 Secret `GITEE_TOKEN`（Gitee 个人令牌，projects 权限）；不用 SSH key、不用 Gitee 密码。首次需在 Gitee 上手动点一次“启动”开通 Pages 服务。
 - 工作流生成当年页面（1 月同时重建上一年），把生成物（`reading archive/`、`covers/`、`weread-cache.json`）以 `chore: sync generated files from CI` 回写 main，再发布整个仓库到 `gh-pages` 分支，使 main 与 gh-pages 内容一致。
 - 本地改代码时，验证用的构建会改写当年页、报告、封面和缓存：这些由 CI 维护，不要提交，提交前丢弃；push 前先 `git pull --rebase`（CI 会往 main 推提交）。例外：代码改动影响到往年页面时，往年页面需本地重新生成并随代码提交，CI 不会重建它们。
 - 因此改动发布范围或部署配置属于高风险操作，必须先取得用户明确授权。

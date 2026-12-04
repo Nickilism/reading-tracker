@@ -34,7 +34,16 @@
   var MUTED = '#9c9793';
   var TILE_BG = '#f2f0ee';
   var TILE_TEXT = '#8a8580';
-  var SOURCE_URL = 'https://nickilism.github.io/reading-tracker';
+  // 页脚来源网址跟随当前站点：GitHub Pages 上就是原来的地址，
+  // Gitee 镜像站上自动变成 Gitee 的地址；Node 环境下回落到默认地址。
+  var SOURCE_URL = (function () {
+    try {
+      if (typeof window !== 'undefined' && window.location && window.location.origin) {
+        return window.location.origin + '/reading-tracker';
+      }
+    } catch (e) { /* 回落到默认 */ }
+    return 'https://nickilism.github.io/reading-tracker';
+  })();
 
   var exporting = false;
 
