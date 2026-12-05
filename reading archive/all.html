@@ -2040,13 +2040,26 @@
       initWallExport({
         getBooks: function () { return getSortedList(getFilteredBooks()); },
         getTitle: function () {
-          if (searchQuery || currentFilter !== 'all') return 'My Reading';
+          if (searchQuery && currentFilter === 'all') return 'My Reading';
           return 'My Reading in ' + START_YEAR + '–' + CURRENT_YEAR;
         },
         getFilename: function () {
-          if (searchQuery || currentFilter !== 'all') return 'my-reading.jpg';
+          if (searchQuery && currentFilter === 'all') return 'my-reading.jpg';
           return 'my-reading-' + START_YEAR + '-' + CURRENT_YEAR + '.jpg';
-        }
+        },
+        // 选中“全部”时返回 null；其余返回不带 emoji 与数量的干净标签
+        getFilterLabel: function () {
+          if (currentFilter === 'all') return null;
+          if (currentFilter === 'top10') return 'Top10';
+          if (currentFilter === 'high') return '高分';
+          if (currentFilter === 'normal') return '普通';
+          if (currentFilter === 'low') return '低分';
+          if (currentFilter === 'report') return '阅读报告';
+          if (currentFilter.indexOf('year-') === 0) return currentFilter.slice(5) + '年';
+          if (currentFilter.indexOf('country-') === 0) return currentFilter.slice(8);
+          return null;
+        },
+        getTotal: function () { return allBooks.length; }
       });
     }
   </script>

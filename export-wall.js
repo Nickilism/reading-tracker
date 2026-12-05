@@ -28,6 +28,8 @@
   var HEADER_BLOCK = 212; // 页眉：标题 + 数量 + 分隔线 + 与墙面的间距
   var HEADER_BASELINE = 128;
   var HEADER_RULE_Y = 164;
+  var HEADER_EXTRA = 44; // 有筛选时页眉加高：副标题占位，分隔线与封面墙整体下移 44px
+  var SUBTITLE_GAP = 46; // 副标题基线在标题基线下方 46px
   var FOOTER_BLOCK = 244; // 页脚：分隔线 + 金句 / 二维码 + 项目名 + 底部留白
   var EXPORT_SCALE = 2;
   var MAX_HEIGHT = 12000; // 设计稿高度上限
@@ -100,14 +102,17 @@
    * 按书本数量算版式：优先让最后一行尽量排满，同时让整图比例适合手机查看
    * （49 本时正好 7×7）。书很多时自动加列。
    */
-  function computeLayout(count) {
-    var options = count > 120 ? [8, 9, 10, 12, 14] : [5, 6, 7, 8];
+  function computeLayout(count, filtered) {
+    var titleBlock = HEADER_BLOCK + (filtered ? HEADER_EXTRA : 0);
+    var ruleY = HEADER_RULE_Y + (filtered ? HEADER_EXTRA : 0);
+    // 本数不超过 12 时固定 4 列；其余按末行排满程度与整图比例打分选列
+    var options = count <= 12 ? [4] : (count > 120 ? [8, 9, 10, 12, 14] : [5, 6, 7, 8]);
     var best = null;
     options.forEach(function (cols) {
       var rows = Math.ceil(count / cols);
       var coverW = (WIDTH - PAD_X * 2 - GAP * (cols - 1)) / cols;
       var coverH = coverW * COVER_RATIO;
-      var height = Math.ceil(HEADER_BLOCK + rows * coverH + Math.max(0, rows - 1) * GAP + FOOTER_BLOCK);
+      var height = Math.ceil(titleBlock + rows * coverH + Math.max(0, rows - 1) * GAP + FOOTER_BLOCK);
       var empty = (rows * cols - count) / cols; // 末行空缺比例
       var score = empty + Math.abs(height / WIDTH - 1.8) * 0.35 + (height > MAX_HEIGHT ? 100 : 0);
       if (!best || score < best.score) {
@@ -115,7 +120,7 @@
           score: score, width: WIDTH, height: height, cols: cols, rows: rows,
           coverW: coverW, coverH: coverH,
           padX: PAD_X, gap: GAP,
-          titleBlock: HEADER_BLOCK, footerBlock: FOOTER_BLOCK
+          titleBlock: titleBlock, footerBlock: FOOTER_BLOCK, ruleY: ruleY
         };
       }
     });
@@ -280,10 +285,24 @@
   }
 
   // 页眉：左侧标题，右侧大号阅读数量，两者基线对齐
-  function drawHeader(ctx, layout, title, count) {
+  // 筛选副标题：标签本身不带 emoji 与数量，文案按标签种类定——
+  // 国家（英国）→“英国作者”，高分/普通/低分→“高分作品”，
+  // 阅读报告→“有阅读报告”，月份（3月）/年份（2024年）→“3月读过”，
+  // Top10 直接用标签本身。
+  function filterSubtitle(label) {
+    if (label === '阅读报告') return '有阅读报告';
+    if (/^\d{1,2}月$/.test(label)) return label + '读过';
+    if (/^\d{4}年$/.test(label)) return label + '读过';
+    if (label === '高分' || label === '普通' || label === '低分') return label + '作品';
+    if (label === 'Top10') return label;
+    return label + '作者';
+  }
+
+  function drawHeader(ctx, layout, title, count, filter) {
     var left = layout.padX;
     var right = layout.width - layout.padX;
-    var unit = count === 1 ? 'book' : 'books';
+    // 有筛选时小字是“/ 总数 books”，否则是 book/books
+    var unit = filter ? '/ ' + filter.total + ' books' : (count === 1 ? 'book' : 'books');
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'right';
 
@@ -308,8 +327,15 @@
     }
     ctx.fillText(title, left, HEADER_BASELINE);
 
+    // 有筛选时标题下方加一行副标题
+    if (filter) {
+      ctx.fillStyle = MUTED;
+      ctx.font = '26px ' + TEXT_FAMILY;
+      ctx.fillText(filterSubtitle(filter.label), left, HEADER_BASELINE + SUBTITLE_GAP);
+    }
+
     ctx.fillStyle = RULE;
-    ctx.fillRect(left, HEADER_RULE_Y, right - left, 1);
+    ctx.fillRect(left, layout.ruleY, right - left, 1);
   }
 
   // 页脚：左侧金句，右侧二维码
@@ -355,12 +381,12 @@
     ctx.fillText('Reading Archive', qrX + qrSize / 2, captionY);
   }
 
-  function drawWall(ctx, layout, title, books, images) {
+  function drawWall(ctx, layout, title, books, images, filter) {
     var i, row, col, x, y;
     ctx.fillStyle = BG;
     ctx.fillRect(0, 0, layout.width, layout.height);
 
-    drawHeader(ctx, layout, title, books.length);
+    drawHeader(ctx, layout, title, books.length, filter);
 
     for (i = 0; i < books.length; i++) {
       row = Math.floor(i / layout.cols);
@@ -422,6 +448,10 @@
     applyColorScheme(); // 导出那一刻按浏览器当前深色/浅色定调色板
     var books = (config.getBooks && config.getBooks()) || [];
     if (!books.length) return Promise.resolve(); // 数据尚未加载完时不做任何事
+    // 筛选标签：页面没接 getFilterLabel（旧页面）时当作无筛选；总数缺省时用本次本数
+    var filterLabel = (config.getFilterLabel && config.getFilterLabel()) || null;
+    var filterTotal = (config.getTotal && config.getTotal()) || books.length;
+    var filter = filterLabel ? { label: filterLabel, total: filterTotal } : null;
     exporting = true;
     heading.classList.add('wall-exporting');
     return loadTitleFont()
@@ -429,7 +459,7 @@
         return loadAll(books.map(function (b) { return b.cover; }), 12);
       })
       .then(function (images) {
-        var layout = computeLayout(books.length);
+        var layout = computeLayout(books.length, !!filter);
         var canvas = document.createElement('canvas');
         var scale = Math.min(EXPORT_SCALE, Math.sqrt(MAX_PIXELS / (layout.width * layout.height)));
         canvas.width = Math.floor(layout.width * scale);
@@ -437,7 +467,7 @@
         var ctx = canvas.getContext('2d');
         ctx.scale(scale, scale);
         ctx.imageSmoothingQuality = 'high';
-        drawWall(ctx, layout, config.getTitle(), books, images);
+        drawWall(ctx, layout, config.getTitle(), books, images, filter);
         return new Promise(function (resolve, reject) {
           canvas.toBlob(function (blob) {
             if (blob) resolve(blob);
@@ -446,7 +476,10 @@
         });
       })
       .then(function (blob) {
-        return shareOrDownload(blob, config.getFilename());
+        // 有筛选时文件名加上标签，避免与无筛选的导出互相覆盖
+        var filename = config.getFilename();
+        if (filter) filename = filename.replace(/\.jpg$/i, '-' + filter.label + '.jpg');
+        return shareOrDownload(blob, filename);
       })
       .catch(function (err) {
         if (err && err.name === 'AbortError') return; // 用户取消分享，不是错误
@@ -481,6 +514,6 @@
     window.initWallExport = initWallExport;
   }
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { computeLayout: computeLayout, initWallExport: initWallExport };
+    module.exports = { computeLayout: computeLayout, initWallExport: initWallExport, filterSubtitle: filterSubtitle };
   }
 })();
