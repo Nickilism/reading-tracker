@@ -32,6 +32,62 @@ test('版式：年度墙（49 本）7×7，全部年份（332 本）自动加列
   assert.ok(all.width * all.height * 4 < 16000000, '332 本 2 倍导出总像素应低于 1600 万：' + all.width * all.height * 4);
 });
 
+test('版式：本数不超过 12 时固定 4 列，有筛选时页眉加高 44px', () => {
+  // 12 本及以下固定 4 列（英国 7 本、3 月 4 本、2019 年 11 本都走这条）
+  assert.equal(wallExport.computeLayout(12).cols, 4);
+  assert.equal(wallExport.computeLayout(12).rows, 3);
+  assert.equal(wallExport.computeLayout(11).cols, 4);
+  assert.equal(wallExport.computeLayout(7).cols, 4);
+  assert.equal(wallExport.computeLayout(7).rows, 2);
+  assert.equal(wallExport.computeLayout(4).cols, 4);
+  assert.equal(wallExport.computeLayout(4).rows, 1);
+  // 13 本起恢复打分选列，不固定 4 列
+  assert.ok([5, 6, 7, 8].includes(wallExport.computeLayout(13).cols));
+  // 有筛选时页眉加高 44px（副标题占位），列数与无筛选一致
+  const annual = wallExport.computeLayout(49);
+  const annualFiltered = wallExport.computeLayout(49, true);
+  assert.equal(annualFiltered.cols, 7);
+  assert.equal(annualFiltered.rows, 7);
+  assert.equal(annualFiltered.height, annual.height + 44);
+  assert.equal(annualFiltered.height, 1866);
+  assert.equal(annualFiltered.titleBlock, 256);
+  assert.equal(annualFiltered.ruleY, 208);
+  assert.equal(annual.titleBlock, 212);
+  assert.equal(annual.ruleY, 164);
+  // 小本数 + 筛选：高度同样只加 44px
+  assert.equal(wallExport.computeLayout(7, true).height, wallExport.computeLayout(7).height + 44);
+});
+
+test('筛选副标题：按标签种类定文案', () => {
+  const sub = wallExport.filterSubtitle;
+  assert.equal(sub('英国'), '英国作者');
+  assert.equal(sub('未标注'), '未标注作者');
+  assert.equal(sub('高分'), '高分作品');
+  assert.equal(sub('普通'), '普通作品');
+  assert.equal(sub('低分'), '低分作品');
+  assert.equal(sub('阅读报告'), '有阅读报告');
+  assert.equal(sub('3月'), '3月读过');
+  assert.equal(sub('12月'), '12月读过');
+  assert.equal(sub('2024年'), '2024年读过');
+  assert.equal(sub('Top10'), 'Top10');
+});
+
+test('页眉：有筛选时副标题与“/ 总数”数量，文件名加标签', () => {
+  const source = fs.readFileSync('export-wall.js', 'utf8');
+  // 副标题：26px 正文字体、#8c857c（MUTED）、左对齐、基线在标题基线下方 46px
+  assert.match(source, /var HEADER_EXTRA = 44;/);
+  assert.match(source, /var SUBTITLE_GAP = 46;/);
+  assert.match(source, /ctx\.font = '26px ' \+ TEXT_FAMILY;/);
+  assert.match(source, /ctx\.fillText\(filterSubtitle\(filter\.label\), left, HEADER_BASELINE \+ SUBTITLE_GAP\);/);
+  // 数量：有筛选时小字是“/ 总数 books”，分隔线用 layout.ruleY（已下移 44px）
+  assert.match(source, /'\/ ' \+ filter\.total \+ ' books'/);
+  assert.match(source, /ctx\.fillRect\(left, layout\.ruleY, right - left, 1\);/);
+  // 文件名：有筛选时加上标签；无筛选（旧页面没接新函数）时当作无筛选
+  assert.match(source, /filename\.replace\(\/\\\.jpg\$\/i, '-' \+ filter\.label \+ '\.jpg'\);/);
+  assert.match(source, /var filterLabel = \(config\.getFilterLabel && config\.getFilterLabel\(\)\) \|\| null;/);
+  assert.match(source, /var filterTotal = \(config\.getTotal && config\.getTotal\(\)\) \|\| books\.length;/);
+});
+
 test('页脚：二维码指向 Cloudflare Pages 地址，金句代替说明与网址', () => {
   const source = fs.readFileSync('export-wall.js', 'utf8');
   assert.match(source, /var SOURCE_URL = 'https:\/\/reading-tracker-nicked\.pages\.dev\/';/);
@@ -97,7 +153,7 @@ test('页眉：标题左对齐、右侧大号数量，过长标题自动缩小�
   assert.match(source, /f\.style === 'normal' && f\.status === 'loaded'/);
 });
 
-test('模板：引用 export-wall.js，标题按筛选状态切换', () => {
+test('模板：引用 export-wall.js，标题按筛选状态切换，导出接线带筛选标签与总数', () => {
   const html = renderTemplate([]);
   assert.match(html, /<script src="\.\.\/export-wall\.js"><\/script>/);
   assert.match(html, /initWallExport\(\{/);
@@ -105,18 +161,39 @@ test('模板：引用 export-wall.js，标题按筛选状态切换', () => {
   assert.match(html, /return 'My Reading in ' \+ YEAR;/);
   assert.match(html, /return 'my-reading-' \+ YEAR \+ '\.jpg';/);
   assert.match(html, /\.wall-header h2\.wall-export/);
+  // 有标签筛选时标题仍带年份（副标题带标签）；仅搜索（无标签）时标题才是 My Reading
+  assert.match(html, /if \(searchQuery && currentFilter === 'all'\) return 'My Reading';/);
+  // 仅搜索（无标签）时仍用通用文件名；有标签时用年份名，导出脚本再加标签
+  assert.match(html, /if \(searchQuery && currentFilter === 'all'\) return 'my-reading\.jpg';/);
+  // 筛选标签：选中“全部”返回 null；国家/月份从 key 取干净标签，不带 emoji 与数量
+  assert.match(html, /getFilterLabel: function \(\) \{/);
+  assert.match(html, /if \(currentFilter === 'all'\) return null;/);
+  assert.match(html, /if \(currentFilter === 'high'\) return '高分';/);
+  assert.match(html, /if \(currentFilter === 'report'\) return '阅读报告';/);
+  assert.match(html, /if \(currentFilter\.indexOf\('month-'\) === 0\) return currentFilter\.slice\(6\) \+ '月';/);
+  assert.match(html, /if \(currentFilter\.indexOf\('country-'\) === 0\) return currentFilter\.slice\(8\);/);
+  assert.match(html, /getTotal: function \(\) \{ return allBooks\.length; \}/);
   const m = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(m, '应存在内嵌 script');
   assert.doesNotThrow(() => new Function(m[1]), '注入导出接线后内嵌脚本仍应通过语法检查');
 });
 
-test('全部年份页：引用 export-wall.js，标题为 2019–当年', () => {
+test('全部年份页：引用 export-wall.js，标题为 2019–当年，导出接线带筛选标签与总数', () => {
   const html = fs.readFileSync('reading archive/all.html', 'utf8');
   assert.match(html, /<script src="\.\.\/export-wall\.js"><\/script>/);
   assert.match(html, /initWallExport\(\{/);
   assert.match(html, /return 'My Reading';/);
   assert.match(html, /return 'My Reading in ' \+ START_YEAR \+ '–' \+ CURRENT_YEAR;/);
   assert.match(html, /\.wall-header h2\.wall-export/);
+  // 有标签筛选时标题仍带年份范围；仅搜索（无标签）时标题才是 My Reading
+  assert.match(html, /if \(searchQuery && currentFilter === 'all'\) return 'My Reading';/);
+  assert.match(html, /if \(searchQuery && currentFilter === 'all'\) return 'my-reading\.jpg';/);
+  assert.match(html, /getFilterLabel: function \(\) \{/);
+  assert.match(html, /if \(currentFilter === 'all'\) return null;/);
+  assert.match(html, /if \(currentFilter === 'top10'\) return 'Top10';/);
+  assert.match(html, /if \(currentFilter\.indexOf\('year-'\) === 0\) return currentFilter\.slice\(5\) \+ '年';/);
+  assert.match(html, /if \(currentFilter\.indexOf\('country-'\) === 0\) return currentFilter\.slice\(8\);/);
+  assert.match(html, /getTotal: function \(\) \{ return allBooks\.length; \}/);
   const m = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(m, '应存在内嵌 script');
   assert.doesNotThrow(() => new Function(m[1]), '接线后内嵌脚本仍应通过语法检查');
