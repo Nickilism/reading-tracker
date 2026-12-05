@@ -1461,7 +1461,7 @@
 
       const base = [
         { key: 'all', label: '全部' },
-        { key: 'top10', label: '🏆 Top10' },
+        { key: 'top10', label: '🏆 Selected Reads' },
         { key: 'high', label: '🟢 高分' },
         { key: 'normal', label: '🟡 普通' },
         { key: 'low', label: '🔴 低分' },
@@ -2050,7 +2050,7 @@
         // 选中“全部”时返回 null；其余返回不带 emoji 与数量的干净标签
         getFilterLabel: function () {
           if (currentFilter === 'all') return null;
-          if (currentFilter === 'top10') return 'Top10';
+          if (currentFilter === 'top10') return 'Selected Reads';
           if (currentFilter === 'high') return '高分';
           if (currentFilter === 'normal') return '普通';
           if (currentFilter === 'low') return '低分';
