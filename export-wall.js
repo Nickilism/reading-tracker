@@ -4,7 +4,7 @@
  * 用法（在页面内嵌脚本末尾调用一次）：
  *   initWallExport({
  *     getBooks: function () { return getSortedList(getFilteredBooks()); },
- *     getTitle: function () { return 'My Reading in ' + YEAR; },
+ *     getTitle: function () { return 'Reading in ' + YEAR; },
  *     getFilename: function () { return 'my-reading-' + YEAR + '.jpg'; }
  *   });
  *

@@ -1920,8 +1920,8 @@ const template = `<!DOCTYPE html>
       initWallExport({
         getBooks: function () { return getSortedList(getFilteredBooks()); },
         getTitle: function () {
-          if (searchQuery && currentFilter === 'all') return 'My Reading';
-          return 'My Reading in ' + YEAR;
+          if (searchQuery && currentFilter === 'all') return 'Reading';
+          return 'Reading in ' + YEAR;
         },
         getFilename: function () {
           if (searchQuery && currentFilter === 'all') return 'my-reading.jpg';
