@@ -2040,8 +2040,8 @@
       initWallExport({
         getBooks: function () { return getSortedList(getFilteredBooks()); },
         getTitle: function () {
-          if (searchQuery && currentFilter === 'all') return 'My Reading';
-          return 'My Reading in ' + START_YEAR + '–' + CURRENT_YEAR;
+          if (searchQuery && currentFilter === 'all') return 'Reading';
+          return 'Reading in ' + START_YEAR + '–' + CURRENT_YEAR;
         },
         getFilename: function () {
           if (searchQuery && currentFilter === 'all') return 'my-reading.jpg';

@@ -157,12 +157,12 @@ test('模板：引用 export-wall.js，标题按筛选状态切换，导出接�
   const html = renderTemplate([]);
   assert.match(html, /<script src="\.\.\/export-wall\.js"><\/script>/);
   assert.match(html, /initWallExport\(\{/);
-  assert.match(html, /return 'My Reading';/);
-  assert.match(html, /return 'My Reading in ' \+ YEAR;/);
+  assert.match(html, /return 'Reading';/);
+  assert.match(html, /return 'Reading in ' \+ YEAR;/);
   assert.match(html, /return 'my-reading-' \+ YEAR \+ '\.jpg';/);
   assert.match(html, /\.wall-header h2\.wall-export/);
-  // 有标签筛选时标题仍带年份（副标题带标签）；仅搜索（无标签）时标题才是 My Reading
-  assert.match(html, /if \(searchQuery && currentFilter === 'all'\) return 'My Reading';/);
+  // 有标签筛选时标题仍带年份（副标题带标签）；仅搜索（无标签）时标题才是 Reading
+  assert.match(html, /if \(searchQuery && currentFilter === 'all'\) return 'Reading';/);
   // 仅搜索（无标签）时仍用通用文件名；有标签时用年份名，导出脚本再加标签
   assert.match(html, /if \(searchQuery && currentFilter === 'all'\) return 'my-reading\.jpg';/);
   // 筛选标签：选中“全部”返回 null；国家/月份从 key 取干净标签，不带 emoji 与数量
@@ -182,11 +182,11 @@ test('全部年份页：引用 export-wall.js，标题为 2019–当年，导出
   const html = fs.readFileSync('reading archive/all.html', 'utf8');
   assert.match(html, /<script src="\.\.\/export-wall\.js"><\/script>/);
   assert.match(html, /initWallExport\(\{/);
-  assert.match(html, /return 'My Reading';/);
-  assert.match(html, /return 'My Reading in ' \+ START_YEAR \+ '–' \+ CURRENT_YEAR;/);
+  assert.match(html, /return 'Reading';/);
+  assert.match(html, /return 'Reading in ' \+ START_YEAR \+ '–' \+ CURRENT_YEAR;/);
   assert.match(html, /\.wall-header h2\.wall-export/);
-  // 有标签筛选时标题仍带年份范围；仅搜索（无标签）时标题才是 My Reading
-  assert.match(html, /if \(searchQuery && currentFilter === 'all'\) return 'My Reading';/);
+  // 有标签筛选时标题仍带年份范围；仅搜索（无标签）时标题才是 Reading
+  assert.match(html, /if \(searchQuery && currentFilter === 'all'\) return 'Reading';/);
   assert.match(html, /if \(searchQuery && currentFilter === 'all'\) return 'my-reading\.jpg';/);
   assert.match(html, /getFilterLabel: function \(\) \{/);
   assert.match(html, /if \(currentFilter === 'all'\) return null;/);
@@ -199,12 +199,20 @@ test('全部年份页：引用 export-wall.js，标题为 2019–当年，导出
   assert.doesNotThrow(() => new Function(m[1]), '接线后内嵌脚本仍应通过语法检查');
 });
 
-test('已生成的年度页：与模板一致的导出接线', () => {
+test('已生成的年度页：与模板一致的导出接线（含筛选标签与新标题）', () => {
   const years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
   for (const y of years) {
     const html = fs.readFileSync('reading archive/' + y + '_reading_tracker.html', 'utf8');
     assert.match(html, /<script src="\.\.\/export-wall\.js"><\/script>/, y + ' 年页应引用导出脚本');
     assert.match(html, /initWallExport\(\{/, y + ' 年页应有导出初始化');
     assert.match(html, /\.wall-header h2\.wall-export/, y + ' 年页应有可点击标题样式');
+    // 往年页也要带筛选接线与去 My 的标题（模板改动后须同步到往年页，见 AGENTS.md）
+    assert.match(html, /getFilterLabel: function \(\) \{/, y + ' 年页应有筛选标签接线');
+    assert.match(html, /getTotal: function \(\) \{ return allBooks\.length; \}/, y + ' 年页应有总数接线');
+    assert.match(html, /return 'Reading in ' \+ YEAR;/, y + ' 年页标题应为 Reading in YYYY');
+    assert.doesNotMatch(html, /My Reading/, y + ' 年页标题不应再带 My');
+    const m = html.match(/<script>([\s\S]*?)<\/script>/);
+    assert.ok(m, y + ' 年页应存在内嵌 script');
+    assert.doesNotThrow(() => new Function(m[1]), y + ' 年页内嵌脚本应通过语法检查');
   }
 });
