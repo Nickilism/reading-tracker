@@ -69,7 +69,7 @@ test('筛选副标题：按标签种类定文案', () => {
   assert.equal(sub('3月'), '3月读过');
   assert.equal(sub('12月'), '12月读过');
   assert.equal(sub('2024年'), '2024年读过');
-  assert.equal(sub('Top10'), 'Top10');
+  assert.equal(sub('Selected Reads'), 'Selected Reads');
 });
 
 test('页眉：有筛选时副标题与“/ 总数”数量，文件名加标签', () => {
@@ -98,13 +98,16 @@ test('页脚：二维码指向 Cloudflare Pages 地址，金句代替说明与�
   assert.match(source, /var QR_MODULE = 4;/);
   // 二维码 33×4=132px（116px 是旧 29×29 点阵的算法），颜色 #4a453f，上静区 24px
   assert.match(source, /var QR_COLOR = '#4a453f';/);
-  // 页脚底部空间 244-40-24-132=48px；码底到项目名顶约 18px，超过 4 个码点（16px）静区
+  // 页脚底部空间 244-40-24-132=48px；码底到提示语顶约 18px，超过 4 个码点（16px）静区
   assert.ok(244 - 40 - 24 - 33 * 4 >= 16, '页脚底部空间不足 4 个码点');
-  // “Reading Archive” 在二维码下方：Georgia 常规体 17px，#8c857c，相对二维码居中，基线在码底下方 30px
-  assert.match(source, /'Reading Archive'/);
-  assert.match(source, /ctx\.font = '17px Georgia, serif';/);
-  assert.match(source, /ctx\.fillText\('Reading Archive', qrX \+ qrSize \/ 2, captionY\);/);
-  // 金句固定两行分段，Georgia 斜体 30px，行中心距 46px，整体与“二维码 + 项目名”整组垂直居中
+  // “SCAN TO EXPLORE” 在二维码下方：与副标题同款无衬线（TEXT_FAMILY），#8c857c，相对二维码居中，基线在码底下方 30px；比二维码宽时按比例缩小，刚好与二维码边到边对齐
+  assert.match(source, /'SCAN TO EXPLORE'/);
+  assert.match(source, /var captionSize = 17;/);
+  assert.match(source, /ctx\.font = captionSize \+ 'px ' \+ TEXT_FAMILY;/);
+  assert.match(source, /var captionW = ctx\.measureText\('SCAN TO EXPLORE'\)\.width;/);
+  assert.match(source, /if \(captionW > qrSize\) captionSize = captionSize \* qrSize \/ captionW;/);
+  assert.match(source, /ctx\.fillText\('SCAN TO EXPLORE', qrX \+ qrSize \/ 2, captionY\);/);
+  // 金句固定两行分段，Georgia 斜体 30px，行中心距 46px，整体与“二维码 + 提示语”整组垂直居中
   assert.match(source, /'We do not think ourselves into new ways of living;'/);
   assert.match(source, /'we live ourselves into new ways of thinking\.'/);
   assert.match(source, /ctx\.font = 'italic 30px Georgia, serif';/);
@@ -190,7 +193,7 @@ test('全部年份页：引用 export-wall.js，标题为 2019–当年，导出
   assert.match(html, /if \(searchQuery && currentFilter === 'all'\) return 'my-reading\.jpg';/);
   assert.match(html, /getFilterLabel: function \(\) \{/);
   assert.match(html, /if \(currentFilter === 'all'\) return null;/);
-  assert.match(html, /if \(currentFilter === 'top10'\) return 'Top10';/);
+  assert.match(html, /if \(currentFilter === 'top10'\) return 'Selected Reads';/);
   assert.match(html, /if \(currentFilter\.indexOf\('year-'\) === 0\) return currentFilter\.slice\(5\) \+ '年';/);
   assert.match(html, /if \(currentFilter\.indexOf\('country-'\) === 0\) return currentFilter\.slice\(8\);/);
   assert.match(html, /getTotal: function \(\) \{ return allBooks\.length; \}/);

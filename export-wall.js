@@ -288,13 +288,13 @@
   // 筛选副标题：标签本身不带 emoji 与数量，文案按标签种类定——
   // 国家（英国）→“英国作者”，高分/普通/低分→“高分作品”，
   // 阅读报告→“有阅读报告”，月份（3月）/年份（2024年）→“3月读过”，
-  // Top10 直接用标签本身。
+  // Selected Reads 直接用标签本身。
   function filterSubtitle(label) {
     if (label === '阅读报告') return '有阅读报告';
     if (/^\d{1,2}月$/.test(label)) return label + '读过';
     if (/^\d{4}年$/.test(label)) return label + '读过';
     if (label === '高分' || label === '普通' || label === '低分') return label + '作品';
-    if (label === 'Top10') return label;
+    if (label === 'Selected Reads') return label;
     return label + '作者';
   }
 
@@ -346,9 +346,9 @@
     var qrSize = QR_ROWS.length * QR_MODULE; // 33×4=132px
     var qrX = right - qrSize;
     var qrY = top + 24; // 距分隔线 24px（6 个码点）
-    var captionY = qrY + qrSize + 30; // “Reading Archive” 基线
-    // “二维码 + 项目名”整组：顶部是码顶，底部是项目名下伸（含小写 g）约基线下 4px
-    var groupMid = (qrY + captionY + 4) / 2;
+    var captionY = qrY + qrSize + 30; // “SCAN TO EXPLORE” 基线
+    // “二维码 + 提示语”整组：顶部是码顶，底部是提示语基线（全大写，无下伸）
+    var groupMid = (qrY + captionY) / 2;
     var r, c;
 
     ctx.fillStyle = RULE;
@@ -360,7 +360,7 @@
     // 金句用 Georgia 斜体：比 DM Serif Display 轻一档；Georgia 是 Mac / iOS /
     // Windows 的系统字体，无需等待加载，其他平台回落到通用衬线体。
     ctx.font = 'italic 30px Georgia, serif';
-    // 固定两行分段，行中心距 46px，整体与“二维码 + 项目名”整组垂直居中
+    // 固定两行分段，行中心距 46px，整体与“二维码 + 提示语”整组垂直居中
     ctx.fillText(FOOTER_QUOTE_LINES[0], left, groupMid - 23);
     ctx.fillText(FOOTER_QUOTE_LINES[1], left, groupMid + 23);
 
@@ -373,12 +373,17 @@
       }
     }
 
-    // 项目名：Georgia 常规体 17px，相对二维码水平居中，基线在码底下方 30px
+    // 提示语：与副标题同款无衬线（TEXT_FAMILY），相对二维码水平居中，基线在码底下方 30px；
+    // 比二维码宽时按比例缩小，刚好与二维码边到边对齐
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = MUTED;
-    ctx.font = '17px Georgia, serif';
-    ctx.fillText('Reading Archive', qrX + qrSize / 2, captionY);
+    var captionSize = 17;
+    ctx.font = captionSize + 'px ' + TEXT_FAMILY;
+    var captionW = ctx.measureText('SCAN TO EXPLORE').width;
+    if (captionW > qrSize) captionSize = captionSize * qrSize / captionW;
+    ctx.font = captionSize + 'px ' + TEXT_FAMILY;
+    ctx.fillText('SCAN TO EXPLORE', qrX + qrSize / 2, captionY);
   }
 
   function drawWall(ctx, layout, title, books, images, filter) {
