@@ -9,6 +9,7 @@ on:
       - 'reading-tracker-github.js'
       - 'reading-tracker-year-github.js'
       - 'index.html'
+      - 'export-wall.js'
 
   # 方式2: Airtable Automation 触发
   repository_dispatch:
