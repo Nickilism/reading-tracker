@@ -21,12 +21,13 @@ test('版式：年度墙（49 本）7×7，全部年份（332 本）自动加列
   assert.equal(annual.cols, 7);
   assert.equal(annual.rows, 7);
   assert.equal(annual.width, 1080);
-  assert.equal(annual.height, 1806);
+  assert.equal(annual.height, 1822);
   assert.ok(annual.width * annual.height * 4 < 16000000, '49 本 2 倍导出总像素应低于 1600 万：' + annual.width * annual.height * 4);
 
   const all = wallExport.computeLayout(332);
   assert.equal(all.cols, 14);
   assert.equal(all.rows, 24);
+  assert.equal(all.height, 2732);
   assert.ok(all.height <= 12000, '全部年份高度应受限：' + all.height);
   assert.ok(all.width * all.height * 4 < 16000000, '332 本 2 倍导出总像素应低于 1600 万：' + all.width * all.height * 4);
 });
@@ -39,18 +40,44 @@ test('页脚：二维码指向 Cloudflare Pages 地址，金句代替说明与�
   const rows = source.match(/'([01]{33})'/g);
   assert.ok(rows && rows.length === 33, 'QR_ROWS 应为 33 行：' + (rows && rows.length));
   assert.match(source, /var QR_MODULE = 4;/);
-  // 二维码 33×4=132px，上下静区分别为 22px 与 34px，均超过 4 个码点（16px）
-  assert.ok(228 - 40 - 22 - 33 * 4 >= 16, '二维码底部静区不足 4 个码点');
-  // 金句固定两行分段，Georgia 斜体 30px，行中心距 46px，整体与二维码垂直居中
+  // 二维码 33×4=132px（116px 是旧 29×29 点阵的算法），颜色 #4a453f，上静区 24px
+  assert.match(source, /var QR_COLOR = '#4a453f';/);
+  // 页脚底部空间 244-40-24-132=48px；码底到项目名顶约 18px，超过 4 个码点（16px）静区
+  assert.ok(244 - 40 - 24 - 33 * 4 >= 16, '页脚底部空间不足 4 个码点');
+  // “Reading Archive” 在二维码下方：Georgia 常规体 17px，#8c857c，相对二维码居中，基线在码底下方 30px
+  assert.match(source, /'Reading Archive'/);
+  assert.match(source, /ctx\.font = '17px Georgia, serif';/);
+  assert.match(source, /ctx\.fillText\('Reading Archive', qrX \+ qrSize \/ 2, captionY\);/);
+  // 金句固定两行分段，Georgia 斜体 30px，行中心距 46px，整体与“二维码 + 项目名”整组垂直居中
   assert.match(source, /'We do not think ourselves into new ways of living;'/);
   assert.match(source, /'we live ourselves into new ways of thinking\.'/);
   assert.match(source, /ctx\.font = 'italic 30px Georgia, serif';/);
-  assert.match(source, /ctx\.fillText\(FOOTER_QUOTE_LINES\[0\], left, midY - 23\);/);
-  assert.match(source, /ctx\.fillText\(FOOTER_QUOTE_LINES\[1\], left, midY \+ 23\);/);
+  assert.match(source, /ctx\.fillText\(FOOTER_QUOTE_LINES\[0\], left, groupMid - 23\);/);
+  assert.match(source, /ctx\.fillText\(FOOTER_QUOTE_LINES\[1\], left, groupMid \+ 23\);/);
   // 金句是系统字体，无需等待加载
   assert.doesNotMatch(source, /loadQuoteFont/);
   assert.doesNotMatch(source, /扫码查看我的阅读记录/);
   assert.doesNotMatch(source, /SOURCE_URL\.replace\('https:\/\/', ''\)/);
+});
+
+test('深色模式：导出时跟随浏览器，浅色默认值不变', () => {
+  const source = fs.readFileSync('export-wall.js', 'utf8');
+  // 每次导出前按 matchMedia 判定并重设全部配色，不是只在加载时判一次
+  assert.match(source, /function applyColorScheme\(\) \{/);
+  assert.match(source, /matchMedia\('\(prefers-color-scheme: dark\)'\)/);
+  assert.match(source, /function exportWall\(config, heading\) \{\n    if \(exporting\) return Promise\.resolve\(\);\n    applyColorScheme\(\);/);
+  // 浅色默认值与之前一致
+  assert.match(source, /var BG = '#f7f5f0';/);
+  assert.match(source, /var QR_COLOR = '#4a453f';/);
+  // 深色沿用网站变量：底 #0f0f11、正文近白、次要 #a19d98、二维码反白、占位块 #1a1a1d
+  assert.match(source, /bg: '#0f0f11'/);
+  assert.match(source, /ink: 'rgba\(255, 255, 255, 0\.91\)'/);
+  assert.match(source, /muted: '#a19d98'/);
+  assert.match(source, /qr: '#e9e7e4'/);
+  assert.match(source, /tileBg: '#1a1a1d'/);
+  // 封面投影与描边也走调色板变量，不再写死浅色值
+  assert.match(source, /ctx\.shadowColor = SHADOW_COLOR;/);
+  assert.match(source, /ctx\.strokeStyle = OUTLINE_COLOR;/);
 });
 
 test('字体：年度页模板、全部年份页与首页只加载 DM Serif Display 正体', () => {

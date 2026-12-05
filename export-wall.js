@@ -10,7 +10,7 @@
  *
  * 行为：
  *   - 点击 .wall-header h2（“书影留存”）即导出当前墙面上的书；
- *   - 图片为 JPG（0.92），宽最高 2160px；页眉是标题和阅读数量，中间是封面墙，页脚是金句和二维码；
+ *   - 图片为 JPG（0.92），宽最高 2160px；页眉是标题和阅读数量，中间是封面墙，页脚是金句、二维码与项目名；
  *   - 触屏设备优先调系统分享菜单（可存相册或发给其他 App），否则直接下载；
  *   - 封面加载失败时用书名占位块代替，不中断整图；
  *   - 零第三方依赖，不改动页面原有数据与渲染逻辑。
@@ -28,7 +28,7 @@
   var HEADER_BLOCK = 212; // 页眉：标题 + 数量 + 分隔线 + 与墙面的间距
   var HEADER_BASELINE = 128;
   var HEADER_RULE_Y = 164;
-  var FOOTER_BLOCK = 228; // 页脚：分隔线 + 说明文字 + 二维码 + 底部留白
+  var FOOTER_BLOCK = 244; // 页脚：分隔线 + 金句 / 二维码 + 项目名 + 底部留白
   var EXPORT_SCALE = 2;
   var MAX_HEIGHT = 12000; // 设计稿高度上限
   var MAX_PIXELS = 16000000; // 画布总像素上限（移动端 Safari 限制）
@@ -38,9 +38,32 @@
   var BG = '#f7f5f0';
   var INK = '#1f1c19';
   var MUTED = '#8c857c';
+  var QR_COLOR = '#4a453f'; // 二维码深灰，比正文墨色浅一档
   var RULE = 'rgba(31, 28, 25, 0.14)';
   var TILE_BG = '#ebe7df';
   var TILE_TEXT = '#6f685f';
+  var SHADOW_COLOR = 'rgba(48, 38, 26, 0.18)'; // 封面投影
+  var OUTLINE_COLOR = 'rgba(0, 0, 0, 0.08)'; // 封面 1px 描边
+  // 深色模式：每次导出前按浏览器 prefers-color-scheme 重设全部配色（与网站现有的
+  // 深色变量一致）；浅色是默认值。Node 下跑测试时 window 不存在，直接走浅色。
+  var LIGHT_COLORS = {
+    bg: '#f7f5f0', ink: '#1f1c19', muted: '#8c857c', qr: '#4a453f',
+    rule: 'rgba(31, 28, 25, 0.14)', tileBg: '#ebe7df', tileText: '#6f685f',
+    shadow: 'rgba(48, 38, 26, 0.18)', outline: 'rgba(0, 0, 0, 0.08)'
+  };
+  var DARK_COLORS = {
+    bg: '#0f0f11', ink: 'rgba(255, 255, 255, 0.91)', muted: '#a19d98', qr: '#e9e7e4',
+    rule: 'rgba(255, 255, 255, 0.12)', tileBg: '#1a1a1d', tileText: '#a19d98',
+    shadow: 'rgba(0, 0, 0, 0.35)', outline: 'rgba(255, 255, 255, 0.12)'
+  };
+  function applyColorScheme() {
+    var dark = typeof window !== 'undefined' && window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var c = dark ? DARK_COLORS : LIGHT_COLORS;
+    BG = c.bg; INK = c.ink; MUTED = c.muted; QR_COLOR = c.qr;
+    RULE = c.rule; TILE_BG = c.tileBg; TILE_TEXT = c.tileText;
+    SHADOW_COLOR = c.shadow; OUTLINE_COLOR = c.outline;
+  }
   // 来源网址固定为 Cloudflare Pages 地址（大陆可直连），不随当前域名变化。
   var SOURCE_URL = 'https://reading-tracker-nicked.pages.dev/';
   // SOURCE_URL 的二维码点阵（33×33，版本 4，Q 级容错，预先生成，无需第三方库）。
@@ -64,7 +87,7 @@
     '101110101011100010001111101101000', '100000101000110000110001101110001',
     '111111100100010010101101000010100'
   ];
-  var QR_MODULE = 4; // 每个码点的边长
+  var QR_MODULE = 4; // 每个码点的边长（33×33 点阵，整体 132px；116px 是旧 29×29 点阵的算法）
   // 页脚金句（固定两行分段；代替原来的“扫码查看”说明与网址）。
   var FOOTER_QUOTE_LINES = [
     'We do not think ourselves into new ways of living;',
@@ -205,7 +228,7 @@
   // 封面下的柔和投影，让白底封面不会融进背景
   function drawShadow(ctx, x, y, w, h) {
     ctx.save();
-    ctx.shadowColor = 'rgba(48, 38, 26, 0.18)';
+    ctx.shadowColor = SHADOW_COLOR;
     // 阴影参数不受画布缩放影响，需要手动乘上缩放倍数
     var k = ctx.getTransform ? ctx.getTransform().a : 1;
     ctx.shadowBlur = 10 * k;
@@ -218,7 +241,7 @@
 
   function drawOutline(ctx, x, y, w, h) {
     roundRectPath(ctx, x + 0.5, y + 0.5, w - 1, h - 1, COVER_RADIUS);
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)';
+    ctx.strokeStyle = OUTLINE_COLOR;
     ctx.lineWidth = 1;
     ctx.stroke();
   }
@@ -294,10 +317,12 @@
     var left = layout.padX;
     var right = layout.width - layout.padX;
     var top = layout.height - layout.footerBlock + 40; // 分隔线位置
-    var qrSize = QR_ROWS.length * QR_MODULE;
+    var qrSize = QR_ROWS.length * QR_MODULE; // 33×4=132px
     var qrX = right - qrSize;
-    var qrY = top + 22; // 距分隔线与画布底部都超过 4 个码点的静区
-    var midY = qrY + qrSize / 2;
+    var qrY = top + 24; // 距分隔线 24px（6 个码点）
+    var captionY = qrY + qrSize + 30; // “Reading Archive” 基线
+    // “二维码 + 项目名”整组：顶部是码顶，底部是项目名下伸（含小写 g）约基线下 4px
+    var groupMid = (qrY + captionY + 4) / 2;
     var r, c;
 
     ctx.fillStyle = RULE;
@@ -309,11 +334,11 @@
     // 金句用 Georgia 斜体：比 DM Serif Display 轻一档；Georgia 是 Mac / iOS /
     // Windows 的系统字体，无需等待加载，其他平台回落到通用衬线体。
     ctx.font = 'italic 30px Georgia, serif';
-    // 固定两行分段，行中心距 46px，整体与二维码垂直居中
-    ctx.fillText(FOOTER_QUOTE_LINES[0], left, midY - 23);
-    ctx.fillText(FOOTER_QUOTE_LINES[1], left, midY + 23);
+    // 固定两行分段，行中心距 46px，整体与“二维码 + 项目名”整组垂直居中
+    ctx.fillText(FOOTER_QUOTE_LINES[0], left, groupMid - 23);
+    ctx.fillText(FOOTER_QUOTE_LINES[1], left, groupMid + 23);
 
-    ctx.fillStyle = INK;
+    ctx.fillStyle = QR_COLOR;
     for (r = 0; r < QR_ROWS.length; r++) {
       for (c = 0; c < QR_ROWS[r].length; c++) {
         if (QR_ROWS[r][c] === '1') {
@@ -321,6 +346,13 @@
         }
       }
     }
+
+    // 项目名：Georgia 常规体 17px，相对二维码水平居中，基线在码底下方 30px
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = MUTED;
+    ctx.font = '17px Georgia, serif';
+    ctx.fillText('Reading Archive', qrX + qrSize / 2, captionY);
   }
 
   function drawWall(ctx, layout, title, books, images) {
@@ -387,6 +419,7 @@
 
   function exportWall(config, heading) {
     if (exporting) return Promise.resolve();
+    applyColorScheme(); // 导出那一刻按浏览器当前深色/浅色定调色板
     var books = (config.getBooks && config.getBooks()) || [];
     if (!books.length) return Promise.resolve(); // 数据尚未加载完时不做任何事
     exporting = true;
