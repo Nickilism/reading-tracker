@@ -107,14 +107,17 @@ test('页脚：二维码指向 Cloudflare Pages 地址，金句代替说明与�
   assert.match(source, /var captionW = ctx\.measureText\('SCAN TO EXPLORE'\)\.width;/);
   assert.match(source, /if \(captionW > qrSize\) captionSize = captionSize \* qrSize \/ captionW;/);
   assert.match(source, /ctx\.fillText\('SCAN TO EXPLORE', qrX \+ qrSize \/ 2, captionY\);/);
-  // 金句固定两行分段，Georgia 斜体 26px，行中心距 40px，整体与“二维码 + 提示语”整组垂直居中
+  // 金句固定两行分段，Dancing Script 500 26px，行中心距 40px，整体与“二维码 + 提示语”整组垂直居中
   assert.match(source, /'We do not think ourselves into new ways of living;'/);
   assert.match(source, /'we live ourselves into new ways of thinking\.'/);
-  assert.match(source, /ctx\.font = 'italic 26px Georgia, serif';/);
+  assert.match(source, /ctx\.font = QUOTE_FONT \+ ', cursive';/);
   assert.match(source, /ctx\.fillText\(FOOTER_QUOTE_LINES\[0\], left, groupMid - 20\);/);
   assert.match(source, /ctx\.fillText\(FOOTER_QUOTE_LINES\[1\], left, groupMid \+ 20\);/);
-  // 金句是系统字体，无需等待加载
-  assert.doesNotMatch(source, /loadQuoteFont/);
+  // 金句字体同样等待加载：与标题字体共用 waitForFont，导出时两个一起等
+  assert.match(source, /var QUOTE_FONT = '500 26px "Dancing Script"';/);
+  assert.match(source, /function loadQuoteFont\(\) \{/);
+  assert.match(source, /waitForFont\('Dancing Script', QUOTE_FONT\)/);
+  assert.match(source, /Promise\.all\(\[loadTitleFont\(\), loadQuoteFont\(\)\]\)/);
   assert.doesNotMatch(source, /扫码查看我的阅读记录/);
   assert.doesNotMatch(source, /SOURCE_URL\.replace\('https:\/\/', ''\)/);
 });
