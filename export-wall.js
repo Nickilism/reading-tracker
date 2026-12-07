@@ -359,10 +359,10 @@
     ctx.fillStyle = INK;
     // 金句用 Georgia 斜体：比 DM Serif Display 轻一档；Georgia 是 Mac / iOS /
     // Windows 的系统字体，无需等待加载，其他平台回落到通用衬线体。
-    ctx.font = 'italic 30px Georgia, serif';
-    // 固定两行分段，行中心距 46px，整体与“二维码 + 提示语”整组垂直居中
-    ctx.fillText(FOOTER_QUOTE_LINES[0], left, groupMid - 23);
-    ctx.fillText(FOOTER_QUOTE_LINES[1], left, groupMid + 23);
+    ctx.font = 'italic 26px Georgia, serif';
+    // 固定两行分段，行中心距 40px，整体与“二维码 + 提示语”整组垂直居中
+    ctx.fillText(FOOTER_QUOTE_LINES[0], left, groupMid - 20);
+    ctx.fillText(FOOTER_QUOTE_LINES[1], left, groupMid + 20);
 
     ctx.fillStyle = QR_COLOR;
     for (r = 0; r < QR_ROWS.length; r++) {

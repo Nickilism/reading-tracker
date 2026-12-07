@@ -26,7 +26,7 @@ node sync-covers.js [year]              # 把年度页外链封面迁移到 cove
 2. **WeRead API** (微信读书) → **reading-tracker-github.js** (fetches highlights, thoughts, popular highlights) → embedded in HTML as `{{WEREAD_JSON}}`
 3. **Airtable Report attachment** (.md/.html, optional) → generator downloads → **report-pages.js** → `reading archive/reports/{year}/{recordId}.html`; each book's `report` field carries the relative path into `{{BOOKS_JSON}}`
 4. **index.html** — Archive landing page that fetches all yearly HTML files, extracts embedded book JSON, and computes aggregate stats across years
-5. **reading archive/all.html** — All-years overview: on load, fetches each `{year}_reading_tracker.html` sibling, merges book JSON, and renders yearly chart + cumulative line, year/rating filters (Top10 with ties), cover wall, book list, and lazy-loaded WeRead notes panel
+5. **reading archive/all.html** — All-years overview: on load, fetches each `{year}_reading_tracker.html` sibling, merges book JSON, and renders yearly chart + cumulative line, year/rating filters (Selected Reads with ties), cover wall, book list, and lazy-loaded WeRead notes panel
 
 ### Key Files
 - **reading-tracker-github.js** — Non-interactive generator for CI; fetches records from Airtable, fetches WeRead data, processes books, generates HTML by injecting data into template
