@@ -36,7 +36,6 @@
   var MAX_PIXELS = 16000000; // 画布总像素上限（移动端 Safari 限制）
   var TITLE_FAMILY = '"DM Serif Display"';
   var TITLE_FONT = '68px ' + TITLE_FAMILY;
-  var QUOTE_FONT = '500 26px "Dancing Script"'; // 金句：Google Fonts 手写体，500 重
   var TEXT_FAMILY = 'Inter, "Noto Sans SC", sans-serif';
   var BG = '#f7f5f0';
   var INK = '#1f1c19';
@@ -195,17 +194,18 @@
     return Promise.all(workers).then(function () { return results; });
   }
 
-  // 等标题与金句字体真正可用再画：笔画细，未加载完就画会回落到其他字体；
-  // 加载不出来时（弱网）也不要无限等，4 秒后走回落。注意：不用
-  // document.fonts.check —— 它在字体未加载时也会因“可用回落”而返回 true；
-  // 改为直接查 FontFace，必须有已加载的正体字形才算数。
-  function waitForFont(family, loadSpec) {
+  // 等标题字体真正可用再画：DM Serif Display 笔画很细，未加载完就画会
+  // 回落到其他字体；加载不出来时（弱网）也不要无限等，4 秒后用 Georgia 画。
+  // 注意：不用 document.fonts.check —— 它在字体未加载时也会因“可用回落”
+  // 而返回 true；改为直接查 FontFace：必须有已加载的 DM Serif Display
+  // 正体字形才算数。
+  function loadTitleFont() {
     function loaded() {
       try {
         if (!document.fonts) return true;
         var ok = false;
         document.fonts.forEach(function (f) {
-          if (f.family === family && f.style === 'normal' && f.status === 'loaded') ok = true;
+          if (f.family === 'DM Serif Display' && f.style === 'normal' && f.status === 'loaded') ok = true;
         });
         return ok;
       } catch (e) {
@@ -214,7 +214,7 @@
     }
     try {
       if (document.fonts && document.fonts.load) {
-        document.fonts.load(loadSpec).catch(function () { /* 忽略，走回落 */ });
+        document.fonts.load(TITLE_FONT).catch(function () { /* 忽略，走回落 */ });
       }
     } catch (e) { /* 忽略，走回落 */ }
     if (loaded()) return Promise.resolve();
@@ -228,16 +228,6 @@
         }
       }, 250);
     });
-  }
-
-  function loadTitleFont() {
-    return waitForFont('DM Serif Display', TITLE_FONT);
-  }
-
-  // 金句字体 Dancing Script 同样是 Google Fonts 字体，导出前也要等它加载，
-  // 否则金句会回落成通用手写体。
-  function loadQuoteFont() {
-    return waitForFont('Dancing Script', QUOTE_FONT);
   }
 
   // 封面下的柔和投影，让白底封面不会融进背景
@@ -367,9 +357,9 @@
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = INK;
-    // 金句用 Dancing Script 手写体：比 DM Serif Display 更轻、更随意；它是 Google
-    // Fonts 字体（500 重），导出前与标题字体一起等待加载，超时走回落（通用手写体）。
-    ctx.font = QUOTE_FONT + ', cursive';
+    // 金句用 Georgia 斜体：比 DM Serif Display 轻一档；Georgia 是 Mac / iOS /
+    // Windows 的系统字体，无需等待加载，其他平台回落到通用衬线体。
+    ctx.font = 'italic 26px Georgia, serif';
     // 固定两行分段，行中心距 40px，整体与“二维码 + 提示语”整组垂直居中
     ctx.fillText(FOOTER_QUOTE_LINES[0], left, groupMid - 20);
     ctx.fillText(FOOTER_QUOTE_LINES[1], left, groupMid + 20);
@@ -469,7 +459,7 @@
     var filter = filterLabel ? { label: filterLabel, total: filterTotal } : null;
     exporting = true;
     heading.classList.add('wall-exporting');
-    return Promise.all([loadTitleFont(), loadQuoteFont()])
+    return loadTitleFont()
       .then(function () {
         return loadAll(books.map(function (b) { return b.cover; }), 12);
       })
