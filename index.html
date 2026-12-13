@@ -173,16 +173,6 @@
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
       line-height: 1;
-      margin-bottom: 0.35rem;
-    }
-
-    .summary-label {
-      font-size: 10.5px;
-      font-weight: 500;
-      color: var(--stat-label);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      white-space: nowrap;
     }
 
     .value-unit {
@@ -607,10 +597,6 @@
       .summary-value {
         font-size: 1.55rem;
       }
-      .summary-label {
-        font-size: 9.5px;
-        letter-spacing: 0.04em;
-      }
       .title-block h1 {
         font-size: 1.55rem;
       }
@@ -695,7 +681,7 @@
       mask-image: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) * 0.35), transparent var(--r));
     }
     .summary-nums { display: flex; text-shadow: var(--wall-halo); }
-    .cover-bar .summary-value, .cover-bar .summary-label { color: var(--wall-text); }
+    .cover-bar .summary-value { color: var(--wall-text); }
     .cover-bar .summary-item + .summary-item { border-left: 0; }
     .cover-bar .summary-link { touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
     .global-summary.cover-bar::after { opacity: 0.85; color: var(--wall-text); display: block; text-shadow: var(--wall-halo); }
@@ -834,16 +820,13 @@
       const el = document.getElementById('globalSummary');
       document.getElementById('summaryNums').innerHTML = `
         <div class="summary-item">
-          <span class="summary-value">${totals.totalBooks}</span>
-          <span class="summary-label">累计本数</span>
+          <span class="summary-value">${totals.totalBooks}<span class="value-unit">本</span></span>
         </div>
         <div class="summary-item">
           <span class="summary-value">${totals.years}<span class="value-unit">年</span></span>
-          <span class="summary-label">持续阅读</span>
         </div>
         <div class="summary-item">
-          <span class="summary-value">${fmt(totals.totalPages)}</span>
-          <span class="summary-label">累计页数</span>
+          <span class="summary-value">${fmt(totals.totalPages)}<span class="value-unit">页</span></span>
         </div>`;
 
       // 整条统计 = 全部年份总览入口
@@ -977,16 +960,13 @@
       ).join('');
       document.getElementById('summaryNums').innerHTML = `
         <div class="summary-item">
-          <div class="skeleton-line" style="width:52px;height:28px;border-radius:7px;display:inline-block;"></div>
-          <span class="summary-label" style="margin-top:0.35rem;">累计本数</span>
-        </div>
-        <div class="summary-item">
           <div class="skeleton-line" style="width:60px;height:28px;border-radius:7px;display:inline-block;"></div>
-          <span class="summary-label" style="margin-top:0.35rem;">持续阅读</span>
         </div>
         <div class="summary-item">
-          <div class="skeleton-line" style="width:76px;height:28px;border-radius:7px;display:inline-block;"></div>
-          <span class="summary-label" style="margin-top:0.35rem;">累计页数</span>
+          <div class="skeleton-line" style="width:40px;height:28px;border-radius:7px;display:inline-block;"></div>
+        </div>
+        <div class="summary-item">
+          <div class="skeleton-line" style="width:100px;height:28px;border-radius:7px;display:inline-block;"></div>
         </div>`;
 
       const totals = { totalBooks: 0, years: 0, totalPages: 0 };
