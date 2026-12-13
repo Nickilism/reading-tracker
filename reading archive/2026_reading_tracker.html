@@ -1482,12 +1482,12 @@
         const item = document.createElement('div');
         item.className = 'cover-item';
         item.innerHTML = `
-          <div class="cover-link" onclick="openBookPanel(${allBooks.indexOf(b)})" title="${b.title}">
+          <div class="cover-link" onclick="openBookPanel(${allBooks.indexOf(b)})" title="${escapeAttr(b.title)}">
             <div class="cover-img-wrap">
-              <img src="${b.cover}" alt="${b.title}" loading="lazy" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 150%22><rect fill=%22%23f6f5f4%22 width=%22100%22 height=%22150%22/><text x=%2250%22 y=%2280%22 text-anchor=%22middle%22 fill=%22%23a39e98%22 font-size=%2210%22>${b.title}</text></svg>'">
+              <img src="${escapeAttr(b.cover)}" alt="${escapeAttr(b.title)}" loading="lazy" onerror="coverFallback(this,${allBooks.indexOf(b)})">
               <div class="cover-overlay">
-                <div class="cover-title">${b.title}</div>
-                <div class="cover-author">${b.author}</div>
+                <div class="cover-title">${escapeHtml(b.title)}</div>
+                <div class="cover-author">${escapeHtml(b.author)}</div>
                 <div class="cover-rating">${stars(b.rating)} ${b.rating}</div>
               </div>
             </div>
@@ -1507,22 +1507,22 @@
           const truncatedText = needsTruncation ? b.review.substring(0, 60) + '...' : b.review;
           reviewSection = `
             <div class="book-review" id="review-${idx}" data-full="${encodeURIComponent(b.review)}" data-truncated="${needsTruncation}">
-              ${truncatedText.replace(/\n/g, '<br>')}
+              ${escapeText(truncatedText).replace(/\n/g, '<br>')}
             </div>
             ${needsTruncation ? `<button class="review-more-btn" onclick="toggleReview(${idx}, this)">展开</button>` : ''}
           `;
         }
         const reportBtn = b.report
-          ? `<a class="report-btn" href="${b.report}" target="_blank" rel="noopener">阅读报告</a>`
+          ? `<a class="report-btn" href="${escapeAttr(b.report)}" target="_blank" rel="noopener">阅读报告</a>`
           : '';
         return `<div class="book-row">
           <div class="book-info">
             <div class="book-dates">${b.start}<br>${b.finish}</div>
             <div class="book-title-row">
-              <div class="book-title"><a href="${b.doubanLink}" target="_blank" style="color:inherit;text-decoration:none;">${b.title}</a></div>
+              <div class="book-title"><a href="${escapeAttr(b.doubanLink)}" target="_blank" style="color:inherit;text-decoration:none;">${escapeHtml(b.title)}</a></div>
               ${reportBtn}
             </div>
-            <div class="book-author">${b.author}</div>
+            <div class="book-author">${escapeHtml(b.author)}</div>
             <div class="book-meta">
               <span class="month-tag" style="background:${m.bg};color:${m.color}">${m.label}</span>
               <span class="star-rating">${stars(b.rating)}</span>
@@ -1541,10 +1541,10 @@
       const fullText = decodeURIComponent(review.dataset.full);
 
       if (isCollapsed) {
-        review.innerHTML = fullText.replace(/\n/g, '<br>');
+        review.innerHTML = escapeText(fullText).replace(/\n/g, '<br>');
         btn.textContent = '收起';
       } else {
-        review.innerHTML = fullText.substring(0, 60) + '...';
+        review.innerHTML = escapeText(fullText.substring(0, 60)) + '...';
         btn.textContent = '展开';
       }
     }
@@ -1738,15 +1738,15 @@
 
     function renderPanelContent(book, weread) {
       const coverHtml = book.doubanLink
-        ? '<a href="' + book.doubanLink + '" target="_blank" style="display:block;flex-shrink:0;"><img class="panel-cover" src="' + book.cover + '" alt="' + book.title + '" onerror="this.style.display=\'none\'"></a>'
-        : '<img class="panel-cover" src="' + book.cover + '" alt="' + book.title + '" onerror="this.style.display=\'none\'">';
+        ? '<a href="' + escapeAttr(book.doubanLink) + '" target="_blank" style="display:block;flex-shrink:0;"><img class="panel-cover" src="' + escapeAttr(book.cover) + '" alt="' + escapeAttr(book.title) + '" onerror="this.style.display=\'none\'"></a>'
+        : '<img class="panel-cover" src="' + escapeAttr(book.cover) + '" alt="' + escapeAttr(book.title) + '" onerror="this.style.display=\'none\'">';
       panelHeader.innerHTML =
         coverHtml +
         '<div class="panel-book-info">' +
-          '<div class="panel-title">' + book.title + '</div>' +
-          '<div class="panel-author">' + book.author + '</div>' +
+          '<div class="panel-title">' + escapeHtml(book.title) + '</div>' +
+          '<div class="panel-author">' + escapeHtml(book.author) + '</div>' +
           (book.report
-            ? '<a class="report-btn panel-report-btn" href="' + book.report + '" target="_blank" rel="noopener">阅读报告</a>'
+            ? '<a class="report-btn panel-report-btn" href="' + escapeAttr(book.report) + '" target="_blank" rel="noopener">阅读报告</a>'
             : '') +
           (weread && weread.rating
             ? '<div class="panel-rating">微信读书推荐值 <span class="panel-rating-score">' +
@@ -1766,7 +1766,7 @@
         html += '<span class="panel-summary-arrow">▼</span>';
         html += '</div>';
         html += '<div class="panel-summary-text' + (needsCollapse ? ' collapsed' : '') + '" id="panelSummaryText">' +
-          book.summary.replace(/\n/g, '<br>') + '</div>';
+          escapeText(book.summary).replace(/\n/g, '<br>') + '</div>';
         html += '</div>';
       }
 
@@ -1777,7 +1777,7 @@
         html += '<div class="panel-review-card">';
         const needsCollapse = book.review.length > 200;
         html += '<div class="panel-review-text' + (needsCollapse ? ' collapsed' : '') + '" id="panelReviewText">' +
-          book.review.replace(/\n/g, '<br>') + '</div>';
+          escapeText(book.review).replace(/\n/g, '<br>') + '</div>';
         if (needsCollapse) {
           html += '<button class="panel-review-toggle" onclick="togglePanelReview(this)">展开全文</button>';
         }
@@ -1898,6 +1898,29 @@
       var div = document.createElement('div');
       div.textContent = str;
       return div.innerHTML;
+    }
+
+    // 属性值转义：在 escapeHtml 基础上再转义双引号，可安全放进 title="..." / href="..." 等属性
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/"/g, '&quot;');
+    }
+
+    // 正文转义（简介/短评）：全部转义，但保留豆瓣简介里既有的 <br/> 换行与 &nbsp; 空格
+    function escapeText(str) {
+      return escapeHtml(str)
+        .replace(/&lt;br\s*\/?&gt;/gi, '<br>')
+        .replace(/&amp;nbsp;/gi, '&nbsp;');
+    }
+
+    // 封面加载失败时的占位图：书名先 XML 转义再整体编码，避免书名里的引号/尖括号破坏 onerror
+    function coverFallback(img, idx) {
+      img.onerror = null;
+      var title = (allBooks[idx] && allBooks[idx].title) || '';
+      img.src = 'data:image/svg+xml,' + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150">' +
+        '<rect fill="#f6f5f4" width="100" height="150"/>' +
+        '<text x="50" y="80" text-anchor="middle" fill="#a39e98" font-size="10">' +
+        escapeHtml(title) + '</text></svg>');
     }
 
     // ===== 初始渲染 =====
