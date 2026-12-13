@@ -1287,13 +1287,13 @@ const template = `<!DOCTYPE html>
     let booklistOpen = true;
 
     // ===== 搜索 + 筛选组合逻辑 =====
-    let selCountry = null, selMonth = null;
+    const selCountries = new Set(), selMonths = new Set(); // 国家/月份多选：同维度内为或，跨维度为且
     // skip：计算某个维度自己的数量时，忽略它自己的选择
     function facet(skip) {
       return getSearchOnlyBooks().filter(b =>
         (skip === 'rating' || currentFilter === 'all' || filterMap[currentFilter](b)) &&
-        (skip === 'country' || !selCountry || b.country === selCountry) &&
-        (skip === 'month' || !selMonth || b.month === selMonth));
+        (skip === 'country' || !selCountries.size || selCountries.has(b.country)) &&
+        (skip === 'month' || !selMonths.size || selMonths.has(b.month)));
     }
     function getFilteredBooks() { return facet(null); }
 
@@ -1333,14 +1333,14 @@ const template = `<!DOCTYPE html>
         const badge = document.createElement('button');
         badge.type = 'button';
         badge.className = 'country-badge';
-        badge.setAttribute('aria-pressed', country === selCountry);
-        badge.disabled = !count && country !== selCountry;
+        badge.setAttribute('aria-pressed', selCountries.has(country));
+        badge.disabled = !count && !selCountries.has(country);
         badge.innerHTML = `<span class="country-flag">${COUNTRY_FLAGS[country] || ''}</span>${country}<span class="country-count">×${count}</span>`;
-        badge.onclick = () => { selCountry = selCountry === country ? null : country; applySearchAndFilter(); };
+        badge.onclick = () => { selCountries.has(country) ? selCountries.delete(country) : selCountries.add(country); applySearchAndFilter(); };
         cg.appendChild(badge);
       });
       updateFilterCounts(facet('rating'));
-      const picked = [selCountry, selMonth && selMonth + '月'].filter(Boolean);
+      const picked = [...selCountries, ...[...selMonths].sort((a, b) => a - b).map(m => m + '月')];
       const clear = document.getElementById('clearPicked');
       if (clear) { clear.hidden = !picked.length; clear.textContent = picked.join(' · ') + '  ✕'; }
     }
@@ -1352,7 +1352,7 @@ const template = `<!DOCTYPE html>
       facet('month').forEach(b => { if (counts[b.month] !== undefined) counts[b.month]++; });
       const data = monthChart.data.datasets[0];
       data.data = actualMonths.map(m => counts[m]);
-      const dim = m => selMonth && m !== selMonth;
+      const dim = m => selMonths.size && !selMonths.has(m);
       data.backgroundColor = actualMonths.map(m => dim(m) ? 'rgba(150,145,140,0.22)' : MONTH_COLORS[m - 1].bg);
       data.borderColor = actualMonths.map(m => dim(m) ? 'rgba(150,145,140,0.35)' : MONTH_COLORS[m - 1].color);
       monthChart.options.scales.y.max = Math.max(Math.max(...data.data) + 1, 4);
@@ -1996,6 +1996,7 @@ const template = `<!DOCTYPE html>
       if (!wallCycle.queue.length) refillWallQueue();
       const next = wallCycle.queue.shift();
       if (!next) return;
+      wallCycle.cells[pick] = next; // 先登记再淡出，避免队列重建时把同一本再分给另一格
       wallCycle.busy[pick] = true;
       try {
         // 先预加载并解码，成功才淡出替换，避免闪白；加载失败则跳过这本
@@ -2005,7 +2006,6 @@ const template = `<!DOCTYPE html>
         const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
         imgs.forEach(img => { img.classList.add('wall-swapping'); img.style.opacity = '0'; });
         await new Promise(resolve => setTimeout(resolve, 620));
-        wallCycle.cells[pick] = next; // 两层与点封面映射同步更新
         imgs.forEach(img => { img.src = wallCoverUrl(next); img.style.opacity = ''; });
         setTimeout(() => imgs.forEach(img => img.classList.remove('wall-swapping')), 650);
       } catch (e) { /* 加载失败就跳过这本 */ }
@@ -2061,14 +2061,14 @@ const template = `<!DOCTYPE html>
     clearBtn.id = 'clearPicked';
     clearBtn.className = 'filter-btn';
     clearBtn.hidden = true;
-    clearBtn.onclick = () => { selCountry = selMonth = null; applySearchAndFilter(); };
+    clearBtn.onclick = () => { selCountries.clear(); selMonths.clear(); applySearchAndFilter(); };
     document.getElementById('filters').appendChild(clearBtn);
     if (monthChart) {
       monthChart.options.onClick = evt => {
         const hit = monthChart.getElementsAtEventForMode(evt, 'index', { intersect: false }, false)[0];
         if (!hit) return;
         const m = actualMonths[hit.index];
-        selMonth = selMonth === m ? null : m;
+        selMonths.has(m) ? selMonths.delete(m) : selMonths.add(m);
         applySearchAndFilter();
       };
     }
@@ -2081,17 +2081,17 @@ const template = `<!DOCTYPE html>
       initWallExport({
         getBooks: function () { return getSortedList(getFilteredBooks()); },
         getTitle: function () {
-          if (searchQuery && currentFilter === 'all' && !selCountry && !selMonth) return 'Reading';
+          if (searchQuery && currentFilter === 'all' && !selCountries.size && !selMonths.size) return 'Reading';
           return 'Reading in ' + YEAR;
         },
         getFilename: function () {
-          if (searchQuery && currentFilter === 'all' && !selCountry && !selMonth) return 'my-reading.jpg';
+          if (searchQuery && currentFilter === 'all' && !selCountries.size && !selMonths.size) return 'my-reading.jpg';
           return 'my-reading-' + YEAR + '.jpg';
         },
         // 选中“全部”时返回 null；其余返回不带 emoji 与数量的干净标签
         getFilterLabel: function () {
           const ratingLabels = { high: '高分', normal: '普通', low: '低分', report: '阅读报告' };
-          return [ratingLabels[currentFilter], selCountry, selMonth && selMonth + '月']
+          return [ratingLabels[currentFilter], ...selCountries, ...[...selMonths].sort((a, b) => a - b).map(m => m + '月')]
             .filter(Boolean).join(' · ') || null;
         },
         getTotal: function () { return allBooks.length; }

@@ -165,12 +165,12 @@ test('模板：引用 export-wall.js，标题按筛选状态切换，导出接�
   assert.match(html, /return 'my-reading-' \+ YEAR \+ '\.jpg';/);
   assert.match(html, /\.wall-header h2\.wall-export/);
   // 有标签筛选时标题仍带年份（副标题带标签）；仅搜索（无标签）时标题才是 Reading
-  assert.match(html, /if \(searchQuery && currentFilter === 'all' && !selCountry && !selMonth\) return 'Reading';/);
+  assert.match(html, /if \(searchQuery && currentFilter === 'all' && !selCountries\.size && !selMonths\.size\) return 'Reading';/);
   // 仅搜索（无标签）时仍用通用文件名；有标签时用年份名，导出脚本再加标签
-  assert.match(html, /if \(searchQuery && currentFilter === 'all' && !selCountry && !selMonth\) return 'my-reading\.jpg';/);
+  assert.match(html, /if \(searchQuery && currentFilter === 'all' && !selCountries\.size && !selMonths\.size\) return 'my-reading\.jpg';/);
   // 筛选标签：评分/报告按钮与点选的国家、月份可叠加，全部未选时返回 null
   assert.match(html, /getFilterLabel: function \(\) \{/);
-  assert.match(html, /\[ratingLabels\[currentFilter\], selCountry, selMonth && selMonth \+ '月'\]/);
+  assert.match(html, /\[ratingLabels\[currentFilter\], \.\.\.selCountries, \.\.\.\[\.\.\.selMonths\]/);
   assert.match(html, /\.filter\(Boolean\)\.join\(' · '\) \|\| null;/);
   assert.match(html, /getTotal: function \(\) \{ return allBooks\.length; \}/);
   const m = html.match(/<script>([\s\S]*?)<\/script>/);
