@@ -683,13 +683,13 @@
       -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) * 0.35), transparent var(--r));
       mask-image: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) * 0.35), transparent var(--r));
     }
-    /* 三个数字左侧纵排，右侧整片留给封面与光斑 */
+    /* 三个数字左下角一行小字，像图注，封面墙是主角 */
     .summary-nums {
-      display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-      padding-left: 18px; gap: 3px; text-shadow: var(--wall-halo);
+      display: flex; justify-content: flex-start; align-items: flex-end;
+      padding: 0 14px 10px; gap: 16px; text-shadow: var(--wall-halo);
     }
     .cover-bar .summary-item { flex: none; padding: 0; min-width: 0; text-align: left; }
-    .cover-bar .summary-value { color: var(--wall-text); font-size: 1.12rem; line-height: 1.25; }
+    .cover-bar .summary-value { color: var(--wall-text); font-size: 1.05rem; line-height: 1.25; }
     .cover-bar .summary-item + .summary-item { border-left: 0; }
     .cover-bar .summary-link { touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
     .global-summary.cover-bar::after { content: none; }
