@@ -543,8 +543,8 @@
     }
 
     .card {
-      transition: box-shadow 0.25s cubic-bezier(0.25, 0.1, 0.25, 1), border-color 0.25s ease,
-        opacity 0.25s ease;
+      transition: transform 0.25s ease, box-shadow 0.25s cubic-bezier(0.25, 0.1, 0.25, 1),
+        border-color 0.25s ease, opacity 0.25s ease;
     }
 
     /* ── Footer ────────────────────── */
@@ -660,6 +660,50 @@
     .global-summary:hover::after,
     .global-summary:focus-within::after { opacity: 1; }
     @media (max-width: 520px) { .global-summary::after { display: none; } }
+    /* ===== 封面墙横条 ===== */
+    @property --r { syntax: '<length>'; inherits: true; initial-value: 0px; }
+    .cover-bar {
+      --wall-base: #efedea; --wall-veil: rgba(244, 242, 239, 0.80); --wall-text: #1a1817;
+      --wall-halo: 0 0 10px rgba(255, 255, 255, 0.95), 0 0 3px rgba(255, 255, 255, 0.9);
+      --wall-color-filter: saturate(0.95) brightness(1.2); --wall-color-opacity: 0.62;
+    }
+    @media (prefers-color-scheme: dark) {
+      .cover-bar {
+        --wall-base: #1c1917; --wall-veil: rgba(28, 25, 23, 0.76); --wall-text: #fff;
+        --wall-halo: 0 1px 8px rgba(0, 0, 0, 0.75);
+        --wall-color-filter: brightness(0.68); --wall-color-opacity: 1;
+      }
+    }
+    .global-summary.cover-bar {
+      height: 132px; flex-wrap: nowrap; background: var(--wall-base);
+      border-color: var(--border-strong);
+      --x: 50%; --y: 50%; --spot: 220px; transition: --r 0.5s ease;
+    }
+    .cover-bar.lit { --r: var(--spot); }
+    .cover-bar:focus-within { --r: 2400px; }
+    .wall, .wall::after, .summary-nums { position: absolute; inset: 0; }
+    .wall { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .wall img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+    .wall-bw img { filter: grayscale(1); }
+    .wall-bw::after { content: ''; background: var(--wall-veil); }
+    .wall-color {
+      filter: var(--wall-color-filter);
+      opacity: var(--wall-color-opacity);
+      -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) * 0.35), transparent var(--r));
+      mask-image: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) * 0.35), transparent var(--r));
+    }
+    .summary-nums { display: flex; text-shadow: var(--wall-halo); }
+    .cover-bar .summary-value, .cover-bar .summary-label { color: var(--wall-text); }
+    .cover-bar .summary-item + .summary-item { border-left: 0; }
+    .cover-bar .summary-link { touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    .global-summary.cover-bar::after { opacity: 0.85; color: var(--wall-text); display: block; text-shadow: var(--wall-halo); }
+    @media (max-width: 520px) {
+      .global-summary.cover-bar { --spot: 150px; }
+      .wall { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+      .wall img:nth-child(n+17) { display: none; }
+      .global-summary.cover-bar::after { content: '全部年份 →'; }
+    }
+    @media (prefers-reduced-motion: reduce) { .global-summary.cover-bar { transition: none; } }
   </style>
 </head>
 <body>
@@ -680,7 +724,11 @@
       <button class="search-clear" id="searchClear" aria-label="清除搜索">✕</button>
     </div>
 
-    <div class="global-summary" id="globalSummary"></div>
+    <div class="global-summary cover-bar" id="globalSummary">
+      <div class="wall wall-bw" aria-hidden="true"></div>
+      <div class="wall wall-color" aria-hidden="true"></div>
+      <div class="summary-nums" id="summaryNums"></div>
+    </div>
 
     <div class="card-grid-wrap">
       <div class="card-grid" id="cardGrid"></div>
@@ -781,7 +829,7 @@
 
     function renderGlobalSummary(totals) {
       const el = document.getElementById('globalSummary');
-      el.innerHTML = `
+      document.getElementById('summaryNums').innerHTML = `
         <div class="summary-item">
           <span class="summary-value">${totals.totalBooks}</span>
           <span class="summary-label">累计本数</span>
@@ -800,6 +848,7 @@
       if (!link) {
         link = document.createElement('a');
         link.className = 'summary-link';
+        link.draggable = false;
         link.setAttribute('aria-label', '查看全部年份总览');
         el.appendChild(link);
       }
@@ -809,6 +858,7 @@
     async function loadYear(year) {
       const path = `reading%20archive/${year}_reading_tracker.html`;
       const resp = await fetch(path);
+      if (resp.status === 404 && year === CURRENT_YEAR) return null; // 新年度页尚未生成
       if (!resp.ok && resp.status !== 0) throw new Error(resp.status);
       const html = await resp.text();
       const json = extractBooksJson(html);
@@ -834,6 +884,77 @@
 
     const yearBooks = {};
 
+    // ── 封面墙：8.5 分及以上随机抽 32 本 ──
+    const WALL_MIN_RATING = 8.5;
+    const WALL_SIZE = 32;
+
+    function renderCoverWall() {
+      const pool = Object.values(yearBooks).flat()
+        .filter(b => b.cover && b.rating >= WALL_MIN_RATING);
+      if (!pool.length) return;
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      document.querySelectorAll('.wall').forEach(wall => {
+        wall.replaceChildren(...Array.from({ length: WALL_SIZE }, (_, i) => {
+          const img = new Image();
+          img.alt = '';
+          img.draggable = false;
+          img.src = pool[i % pool.length].cover;
+          return img;
+        }));
+      });
+    }
+
+    // 彩色光斑：空闲时自动巡游，手指或鼠标放上去时跟随
+    function initCoverBar() {
+      const bar = document.getElementById('globalSummary');
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let held = false, visible = true, idleAt = 0, timer, startX = 0, startY = 0, moved = false;
+      const place = (x, y) => {
+        bar.style.setProperty('--x', x + 'px');
+        bar.style.setProperty('--y', y + 'px');
+      };
+      const follow = e => {
+        clearTimeout(timer);
+        held = true;
+        const rect = bar.getBoundingClientRect();
+        place(e.clientX - rect.left, e.clientY - rect.top);
+        bar.classList.add('lit');
+      };
+      const release = delay => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          held = false;
+          idleAt = performance.now();
+          if (still) bar.classList.remove('lit');
+        }, delay);
+      };
+      bar.addEventListener('pointerdown', e => { startX = e.clientX; startY = e.clientY; moved = false; follow(e); });
+      bar.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse' && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) moved = true;
+        follow(e);
+      });
+      bar.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') release(1400); });
+      bar.addEventListener('pointercancel', () => release(300));
+      bar.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') release(300); });
+      // 划动看封面后抬手，不跳转
+      bar.addEventListener('click', e => { if (moved && e.detail) e.preventDefault(); moved = false; });
+
+      if (still) return;
+      bar.classList.add('lit');
+      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(bar);
+      const cruise = t => {
+        if (!held && visible && t - idleAt > 600) {
+          place(bar.clientWidth * (0.5 - 0.45 * Math.cos(t / 1600)),
+                bar.clientHeight * (0.5 + 0.25 * Math.sin(t / 1050)));
+        }
+        requestAnimationFrame(cruise);
+      };
+      requestAnimationFrame(cruise);
+    }
+
     async function init() {
       const grid = document.getElementById('cardGrid');
       const summaryEl = document.getElementById('globalSummary');
@@ -851,7 +972,7 @@
       grid.innerHTML = YEARS.map((y, i) =>
         `<div class="skeleton-card" id="slot-${y}">${skeletonHTML(i === 0)}</div>`
       ).join('');
-      summaryEl.innerHTML = `
+      document.getElementById('summaryNums').innerHTML = `
         <div class="summary-item">
           <div class="skeleton-line" style="width:52px;height:28px;border-radius:7px;display:inline-block;"></div>
           <span class="summary-label" style="margin-top:0.35rem;">累计本数</span>
@@ -871,6 +992,11 @@
         let stats = null;
         try {
           stats = await loadYear(year);
+          if (!stats) {
+            document.getElementById('slot-' + year)?.remove();
+            document.getElementById('yearBadge').textContent = `${START_YEAR}-${year - 1}`;
+            return;
+          }
           yearBooks[year] = stats.books || [];
           totals.totalBooks += stats.count;
           totals.years++;
@@ -886,6 +1012,7 @@
       });
 
       await Promise.all(tasks);
+      renderCoverWall();
     }
 
     // ── Search ─────────────────────
@@ -1137,7 +1264,7 @@
       }
     });
 
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', () => { initCoverBar(); init(); });
   </script>
 </body>
 </html>
