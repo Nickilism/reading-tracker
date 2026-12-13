@@ -186,13 +186,11 @@ test('全部年份页：引用 export-wall.js，标题为 2019–当年，导出
   assert.match(html, /return 'Reading in ' \+ START_YEAR \+ '–' \+ CURRENT_YEAR;/);
   assert.match(html, /\.wall-header h2\.wall-export/);
   // 有标签筛选时标题仍带年份范围；仅搜索（无标签）时标题才是 Reading
-  assert.match(html, /if \(searchQuery && currentFilter === 'all'\) return 'Reading';/);
-  assert.match(html, /if \(searchQuery && currentFilter === 'all'\) return 'my-reading\.jpg';/);
+  assert.match(html, /if \(searchQuery && currentFilter === 'all' && !selCountries\.size && !selYears\.size\) return 'Reading';/);
+  assert.match(html, /if \(searchQuery && currentFilter === 'all' && !selCountries\.size && !selYears\.size\) return 'my-reading\.jpg';/);
   assert.match(html, /getFilterLabel: function \(\) \{/);
-  assert.match(html, /if \(currentFilter === 'all'\) return null;/);
-  assert.match(html, /if \(currentFilter === 'top10'\) return 'Selected Reads';/);
-  assert.match(html, /if \(currentFilter\.indexOf\('year-'\) === 0\) return currentFilter\.slice\(5\) \+ '年';/);
-  assert.match(html, /if \(currentFilter\.indexOf\('country-'\) === 0\) return currentFilter\.slice\(8\);/);
+  assert.match(html, /\[ratingLabels\[currentFilter\], \.\.\.selCountries,/);
+  assert.match(html, /\.filter\(Boolean\)\.join\(' · '\) \|\| null;/);
   assert.match(html, /getTotal: function \(\) \{ return allBooks\.length; \}/);
   const m = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(m, '应存在内嵌 script');

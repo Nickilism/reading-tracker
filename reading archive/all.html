@@ -294,7 +294,7 @@
 
     /* ===== Country Stats ===== */
     .country-section {
-      background: var(--bg-alt);
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 1.25rem;
@@ -1072,6 +1072,67 @@
     .foot a:hover { color: var(--accent); }
     .panel-meta { margin-top: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--text-muted); }
     .panel-dates { font-variant-numeric: tabular-nums; }
+    /* ===== 封面墙横条 ===== */
+    @property --r { syntax: '<length>'; inherits: true; initial-value: 0px; }
+    .cover-bar {
+      --wall-base: #efedea; --wall-veil: rgba(244, 242, 239, 0.80); --wall-text: #1a1817;
+      --wall-halo: 0 0 10px rgba(255, 255, 255, 0.95), 0 0 3px rgba(255, 255, 255, 0.9);
+      --wall-color-filter: saturate(0.95) brightness(1.2); --wall-color-opacity: 0.62;
+    }
+    @media (prefers-color-scheme: dark) {
+      .cover-bar {
+        --wall-base: #1c1917; --wall-veil: rgba(28, 25, 23, 0.76); --wall-text: #fff;
+        --wall-halo: 0 1px 8px rgba(0, 0, 0, 0.75);
+        --wall-color-filter: brightness(0.68); --wall-color-opacity: 1;
+      }
+    }
+    .global-summary.cover-bar {
+      flex-wrap: nowrap; background: var(--wall-base);
+      border-color: var(--border-strong);
+      --x: 50%; --y: 50%; --spot: 220px; transition: --r 0.5s ease;
+    }
+    .cover-bar.lit { --r: var(--spot); }
+    .cover-bar:focus-within { --r: 2400px; }
+    /* 格子比例锁定封面中位宽高比 0.692，封面完整显示不裁切；横条高度由封面墙撑起，随宽度走 */
+    .wall-color, .wall::after, .summary-nums { position: absolute; inset: 0; }
+    .wall { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .wall-bw { position: relative; flex: 1; aspect-ratio: 5.536; } /* 16 列 × 0.692 ÷ 2 行，数据未到时先占位 */
+    .wall img { width: 100%; aspect-ratio: 0.692; object-fit: contain; }
+    .wall-bw img { filter: grayscale(1); }
+    .wall-bw::after { content: ''; background: var(--wall-veil); }
+    .wall-color {
+      filter: var(--wall-color-filter);
+      opacity: var(--wall-color-opacity);
+      -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) * 0.35), transparent var(--r));
+      mask-image: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) * 0.35), transparent var(--r));
+    }
+    .wall img.wall-swapping { transition: opacity 0.6s ease; }
+    /* 三个数字左下角一行小字，像图注，封面墙是主角（对齐首页） */
+    .summary-nums {
+      display: flex; justify-content: flex-start; align-items: flex-end;
+      padding: 0 14px 10px; gap: 16px; text-shadow: var(--wall-halo); pointer-events: none;
+    }
+    .cover-bar .summary-value { color: var(--wall-text); font-size: 1.05rem; line-height: 1.25; }
+    /* 年初书少（有封面 1–7 本）：整张横幅卡片不显示 */
+    .global-summary.cover-bar.cover-bar-plain { display: none; }
+    @media (max-width: 520px) {
+      .global-summary.cover-bar { --spot: 150px; }
+      .wall { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+      .wall-bw { aspect-ratio: 2.768; } /* 8 列 × 0.692 ÷ 2 行 */
+      .wall img:nth-child(n+17) { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .global-summary.cover-bar { transition: none; } }
+    .global-summary { position: relative; display: flex; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-strong); margin-bottom: 1.5rem; cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    .global-summary.cover-bar { isolation: isolate; contain: paint; }
+    .summary-value { font-family: 'DM Serif Display', serif; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .unit { font-family: 'DM Serif Display', 'Noto Serif SC', serif; font-size: 0.75em; font-weight: 900; }
+
+    button.country-badge { font: inherit; color: inherit; cursor: pointer; min-height: 40px; }
+    button.country-badge[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.country-badge[aria-pressed="true"] .country-count { color: #fff; }
+    button.country-badge:disabled { opacity: .35; cursor: default; }
+    #yearChart { cursor: pointer; }
+    #clearPicked { border-color: var(--accent); color: var(--accent); }
   </style>
 </head>
 <body>
@@ -1094,21 +1155,14 @@
       <button class="search-clear" id="searchClear" aria-label="清除搜索">✕</button>
     </div>
 
-    <!-- ===== Stats Grid ===== -->
-    <div class="stats-grid">
-      <div class="stat">
-        <div class="stat-value" id="total-books">—</div>
-        <div class="stat-label">已读书目</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="total-pages">—</div>
-        <div class="stat-label">总页数</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="avg-reading-time">—</div>
-        <div class="stat-label">阅读天数中位数</div>
-      </div>
-    </div>
+    <!-- ===== 封面墙横条 ===== -->
+    <div class="global-summary cover-bar" id="globalSummary" aria-label="全部年份书封墙">
+    <div class="wall wall-bw" aria-hidden="true"></div><div class="wall wall-color" aria-hidden="true"></div>
+    <div class="summary-nums">
+    <span class="summary-value"><span id="total-books">—</span><span class="unit">本</span></span>
+    <span class="summary-value"><span id="avg-reading-time">—</span><span class="unit">国</span></span>
+    <span class="summary-value"><span id="total-pages">—</span><span class="unit">页</span></span>
+    </div></div>
 
     <!-- ===== Country Stats ===== -->
     <div class="country-section">
@@ -1192,6 +1246,8 @@
     let currentSortDir = 'desc';
     let booklistOpen = true;
     const filterMap = { all: () => true };
+    const selCountries = new Set(), selYears = new Set(); // 国家/年份多选：同维度内为或，跨维度为且
+    const countryOrder = []; // 国家固定顺序（按全量数量降序，未标注最后）
     let currentTop10Set = new Set();
 
     // 每年柱状图配色（与年度页 MONTH_COLORS 一致）
@@ -1341,37 +1397,28 @@
       bindSearch();
       buildFilters();
       initChart();
+      initCoverBarWall();
       applySearchAndFilter();
     }
 
     // ===== 统计计算 =====
-    function computeMedianDays(list) {
-      const days = [];
-      list.forEach(function (b) {
-        if (!b.start || !b.finish) return;
-        const s = new Date(b.start);
-        const f = new Date(b.finish);
-        if (isNaN(s.getTime()) || isNaN(f.getTime())) return;
-        const d = (f - s) / (1000 * 60 * 60 * 24);
-        if (d >= 0) days.push(d);
-      });
-      if (!days.length) return null;
-      days.sort(function (a, b) { return a - b; });
-      return days.length % 2 === 0
-        ? (days[days.length / 2 - 1] + days[days.length / 2]) / 2
-        : days[Math.floor(days.length / 2)];
-    }
-
-    function renderCountryGrid(list) {
+    function renderCountryGrid() {
       const cc = {};
-      list.forEach(function (b) { if (b.country) cc[b.country] = (cc[b.country] || 0) + 1; });
+      facet('country').forEach(function (b) { if (b.country) cc[b.country] = (cc[b.country] || 0) + 1; });
       const cg = $('country-grid');
       cg.innerHTML = '';
-      Object.keys(cc).sort(function (a, b) { return (a === '未标注') - (b === '未标注') || cc[b] - cc[a]; }).forEach(function (country) {
-        const count = cc[country];
-        const badge = document.createElement('div');
+      countryOrder.forEach(function (country) {
+        const count = cc[country] || 0;
+        const badge = document.createElement('button');
+        badge.type = 'button';
         badge.className = 'country-badge';
+        badge.setAttribute('aria-pressed', selCountries.has(country));
+        badge.disabled = !count && !selCountries.has(country);
         badge.innerHTML = '<span class="country-flag">' + (COUNTRY_FLAGS[country] || '') + '</span>' + country + '<span class="country-count">×' + count + '</span>';
+        badge.onclick = function () {
+          if (selCountries.has(country)) selCountries.delete(country); else selCountries.add(country);
+          applySearchAndFilter();
+        };
         cg.appendChild(badge);
       });
     }
@@ -1379,10 +1426,14 @@
     function updateStats(list) {
       $('total-books').textContent = list.length;
       $('total-pages').textContent = list.reduce(function (s, b) { return s + (parseInt(b.pages, 10) || 0); }, 0).toLocaleString('zh-CN');
-      const median = computeMedianDays(list);
-      $('avg-reading-time').textContent = median === null ? '—' : median.toFixed(1);
-      renderCountryGrid(list);
-      updateFilterCounts(getSearchOnlyBooks());
+      $('avg-reading-time').textContent =
+        new Set(list.map(function (b) { return b.country; }).filter(function (c) { return c && c !== '未标注'; })).size;
+      renderCountryGrid();
+      updateFilterCounts(facet('rating'));
+      const picked = [...selCountries, ...[...selYears].sort(function (a, b) { return a - b; }).map(function (y) { return y + '年'; })];
+      const clear = $('clearPicked');
+      if (clear) { clear.hidden = !picked.length; clear.textContent = picked.join(' · ') + '  ✕'; }
+      updateYearPageLink();
     }
     // ===== 图表：每年阅读量柱 + 累计趋势线（合并一张图） =====
     let yearChart = null;
@@ -1409,11 +1460,13 @@
           maintainAspectRatio: false,
           layout: { padding: { top: 14 } },
           plugins: { legend: { display: false } },
-          onClick: function (evt, els) {
-            if (els && els.length && els[0].datasetIndex === 0) {
-              const y = yearsAsc[els[0].index];
-              if (y !== undefined) selectYearFilter(y);
-            }
+          onClick: function (evt) {
+            const hit = yearChart.getElementsAtEventForMode(evt, 'index', { intersect: false }, false)[0];
+            if (!hit) return;
+            const y = yearsAsc[hit.index];
+            if (y === undefined) return;
+            if (selYears.has(y)) selYears.delete(y); else selYears.add(y);
+            applySearchAndFilter();
           },
           scales: {
             y: {
@@ -1458,16 +1511,24 @@
       });
     }
 
-    function updateChart(list) {
+    function updateChart() {
       if (!yearChart) return;
       const counts = {};
       yearsAsc.forEach(function (y) { counts[y] = 0; });
-      list.forEach(function (b) { if (counts[b.year] !== undefined) counts[b.year]++; });
+      facet('year').forEach(function (b) { if (counts[b.year] !== undefined) counts[b.year]++; });
       const barData = yearsAsc.map(function (y) { return counts[y]; });
       const cum = [];
       let acc = 0;
       barData.forEach(function (v) { acc += v; cum.push(acc); });
-      yearChart.data.datasets[0].data = barData;
+      const bar = yearChart.data.datasets[0];
+      bar.data = barData;
+      const dim = function (y) { return selYears.size && !selYears.has(y); };
+      bar.backgroundColor = yearsAsc.map(function (y) {
+        return dim(y) ? 'rgba(150,145,140,0.22)' : YEAR_COLORS[(y - START_YEAR) % YEAR_COLORS.length].bg;
+      });
+      bar.borderColor = yearsAsc.map(function (y) {
+        return dim(y) ? 'rgba(150,145,140,0.35)' : YEAR_COLORS[(y - START_YEAR) % YEAR_COLORS.length].color;
+      });
       yearChart.data.datasets[1].data = cum;
       yearChart.options.scales.y.max = Math.max(Math.max.apply(null, barData) + 2, 5);
       yearChart.update();
@@ -1498,25 +1559,23 @@
 
       const cc = {};
       allBooks.forEach(function (b) { if (b.country) cc[b.country] = (cc[b.country] || 0) + 1; });
-      Object.keys(cc).sort(function (a, b) { return (a === '未标注') - (b === '未标注') || cc[b] - cc[a]; }).forEach(function (country) {
-        const key = 'country-' + country;
-        filterMap[key] = function (b) { return b.country === country; };
-        addFilterButton(filtersEl, key, (COUNTRY_FLAGS[country] || '') + ' ' + country);
-      });
+      countryOrder.length = 0;
+      Object.keys(cc).sort(function (a, b) { return (a === '未标注') - (b === '未标注') || cc[b] - cc[a]; })
+        .forEach(function (c) { countryOrder.push(c); });
 
-      // 年份筛选：降序（最新在前），范围随加载到的年份动态变化
-      yearsAsc.slice().reverse().forEach(function (y) {
-        const key = 'year-' + y;
-        filterMap[key] = function (b) { return b.year === y; };
-        addFilterButton(filtersEl, key, y + '年');
-      });
+      // 清除国家/年份多选的按钮（有选中时出现在筛选栏末尾）
+      const clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.id = 'clearPicked';
+      clearBtn.className = 'filter-btn';
+      clearBtn.hidden = true;
+      clearBtn.onclick = function () { selCountries.clear(); selYears.clear(); applySearchAndFilter(); };
+      filtersEl.appendChild(clearBtn);
 
       // 深链：?year=2020
       const urlParams = new URLSearchParams(window.location.search);
-      const yearParam = urlParams.get('year');
-      if (yearParam && filterMap['year-' + yearParam]) {
-        currentFilter = 'year-' + yearParam;
-      }
+      const yearParam = parseInt(urlParams.get('year'), 10);
+      if (yearParam && yearsAsc.indexOf(yearParam) !== -1) selYears.add(yearParam);
 
       syncActiveFilter();
     }
@@ -1540,13 +1599,12 @@
       document.querySelectorAll('.filter-btn').forEach(function (b) {
         b.classList.toggle('active', b.dataset.filterKey === currentFilter);
       });
-      updateYearPageLink();
     }
 
     function updateYearPageLink() {
       let link = $('yearPageLink');
-      if (currentFilter.indexOf('year-') === 0) {
-        const y = currentFilter.slice(5);
+      if (selYears.size === 1) {
+        const y = [...selYears][0];
         if (!link) {
           link = document.createElement('a');
           link.id = 'yearPageLink';
@@ -1562,13 +1620,6 @@
       }
     }
 
-    function selectYearFilter(y) {
-      const key = 'year-' + y;
-      currentFilter = (currentFilter === key) ? 'all' : key;
-      syncActiveFilter();
-      applySearchAndFilter();
-    }
-
     function updateFilterCounts(list) {
       document.querySelectorAll('.filter-btn').forEach(function (btn) {
         const key = btn.dataset.filterKey;
@@ -1581,21 +1632,16 @@
       });
     }
 
-    // ===== 搜索 + 筛选组合逻辑（与年度页一致） =====
-    function getFilteredBooks() {
-      let result = allBooks;
-      if (searchQuery) {
-        const q = searchQuery.toLowerCase();
-        result = result.filter(function (b) {
-          return (b.title && b.title.toLowerCase().indexOf(q) !== -1) ||
-                 (b.author && b.author.toLowerCase().indexOf(q) !== -1);
-        });
-      }
-      if (currentFilter !== 'all') {
-        result = result.filter(filterMap[currentFilter]);
-      }
-      return result;
+    // ===== 搜索 + 筛选组合逻辑（与年度页一致：国家/年份多选） =====
+    // skip：计算某个维度自己的数量时，忽略它自己的选择
+    function facet(skip) {
+      return getSearchOnlyBooks().filter(function (b) {
+        return (skip === 'rating' || currentFilter === 'all' || filterMap[currentFilter](b)) &&
+          (skip === 'country' || !selCountries.size || selCountries.has(b.country)) &&
+          (skip === 'year' || !selYears.size || selYears.has(b.year));
+      });
     }
+    function getFilteredBooks() { return facet(null); }
 
     function getSearchOnlyBooks() {
       if (!searchQuery) return allBooks;
@@ -1611,7 +1657,7 @@
       refreshTop10Set();
       const filtered = getFilteredBooks();
       updateStats(filtered);
-      updateChart(filtered);
+      updateChart();
       if (filtered.length > 0) {
         renderWall(filtered);
         renderBooklist(getSortedList(filtered));
@@ -1674,7 +1720,7 @@
     }
 
     function refreshTop10Set() {
-      currentTop10Set = new Set(topBooksWithTies(getSearchOnlyBooks()));
+      currentTop10Set = new Set(topBooksWithTies(facet('rating')));
     }
 
     // ===== 书影留存 =====
@@ -2050,6 +2096,178 @@
       }
     }
 
+    // 彩色光斑：空闲时自动巡游，手指或鼠标放上去时跟随
+    function initCoverBar() {
+      const bar = document.getElementById('globalSummary');
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let held = false, visible = true, idleAt = 0, timer, startX = 0, startY = 0, moved = false;
+      const place = (x, y) => {
+        wallCycle.lightX = x;
+        wallCycle.lightY = y;
+        bar.style.setProperty('--x', x + 'px');
+        bar.style.setProperty('--y', y + 'px');
+      };
+      const follow = e => {
+        clearTimeout(timer);
+        held = true;
+        const rect = bar.getBoundingClientRect();
+        place(e.clientX - rect.left, e.clientY - rect.top);
+        bar.classList.add('lit');
+      };
+      const release = delay => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          held = false;
+          idleAt = performance.now();
+          if (still) bar.classList.remove('lit');
+        }, delay);
+      };
+      bar.addEventListener('pointerdown', e => { startX = e.clientX; startY = e.clientY; moved = false; follow(e); });
+      bar.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse' && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) moved = true;
+        follow(e);
+      });
+      bar.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') release(1400); });
+      bar.addEventListener('pointercancel', () => release(300));
+      bar.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') release(300); });
+      // 划动看封面后抬手，不跳转
+      bar.addEventListener('click', e => { if (moved && e.detail) e.preventDefault(); moved = false; });
+
+      if (still) return;
+      bar.classList.add('lit');
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        wallCycle.visible = entry.isIntersecting;
+      }).observe(bar);
+      const cruise = t => {
+        if (!held && visible && t - idleAt > 600) {
+          place(bar.clientWidth * (0.5 - 0.45 * Math.cos(t / 1600)),
+                bar.clientHeight * (0.5 + 0.25 * Math.sin(t / 1050)));
+        }
+        requestAnimationFrame(cruise);
+      };
+      requestAnimationFrame(cruise);
+    }
+
+    // ===== 封面墙横条：每次打开从全部年份的书里随机抽 32 本，按读完顺序排列 =====
+    // 分档：有封面 1–7 本不铺墙（纯色底 + 数字）；8–31 本循环重复填满、静态；
+    // ≥32 本正常铺满，>32 本时被光斑扫过的封面进入阴影后轮换成没出现过的（对齐首页）。
+    const WALL_SIZE = 32;
+    // 轮换状态：cells[i] 为第 i 格当前展示的书（点封面开面板也读它，随轮换更新），
+    // queue 为还没出现过的书；litOnce[i] 表示当前封面已被光斑扫过一次；busy[i] 表示该格正在换图
+    const wallCycle = {
+      pool: [], queue: [], cells: [],
+      bwImgs: [], colorImgs: [],
+      litOnce: new Array(WALL_SIZE).fill(false),
+      busy: new Array(WALL_SIZE).fill(false),
+      lightX: -9999, lightY: -9999, visible: true
+    };
+
+    // 横条封面用独立 URL，与下方书墙封面区分，避免 iOS Safari 共用图片资源闪动
+    function wallCoverUrl(book) {
+      if (book.cover.startsWith('data:')) return book.cover;
+      return book.cover + (book.cover.includes('?') ? '&wall' : '?wall');
+    }
+
+    function shuffleWall(list) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    }
+
+    // 队列用完后重新洗牌（避开当前正在展示的书，保证不与墙面重复）
+    function refillWallQueue() {
+      const onWall = new Set(wallCycle.cells);
+      wallCycle.queue = shuffleWall(wallCycle.pool.filter(b => !onWall.has(b)));
+    }
+
+    // 没被扫过的封面保持不变；被扫过一次后进入阴影区域，就换成队列里下一本
+    function watchWallSweep() {
+      const bar = document.getElementById('globalSummary');
+      if (!bar || !wallCycle.visible || document.hidden) return;
+      const narrow = window.matchMedia('(max-width: 520px)').matches;
+      const cols = narrow ? 8 : 16;
+      const spot = narrow ? 150 : 220; // 与 CSS --spot 一致
+      const cellW = bar.clientWidth / cols;
+      const cellH = bar.clientHeight / 2;
+      for (let i = 0; i < cols * 2; i++) {
+        const cx = (i % cols + 0.5) * cellW;
+        const cy = (Math.floor(i / cols) + 0.5) * cellH;
+        const dist = Math.hypot(cx - wallCycle.lightX, cy - wallCycle.lightY);
+        if (dist < spot * 0.6) {
+          wallCycle.litOnce[i] = true; // 被扫过一次
+        } else if (dist > spot && wallCycle.litOnce[i] && !wallCycle.busy[i]) {
+          wallCycle.litOnce[i] = false; // 进入阴影，换图；新封面重新等待被扫
+          swapWallCell(i);
+        }
+      }
+    }
+
+    async function swapWallCell(pick) {
+      if (!wallCycle.queue.length) refillWallQueue();
+      const next = wallCycle.queue.shift();
+      if (!next) return;
+      wallCycle.cells[pick] = next; // 先登记再淡出，避免队列重建时把同一本再分给另一格
+      wallCycle.busy[pick] = true;
+      try {
+        // 先预加载并解码，成功才淡出替换，避免闪白；加载失败则跳过这本
+        const pre = new Image();
+        pre.src = wallCoverUrl(next);
+        await pre.decode();
+        const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
+        imgs.forEach(img => { img.classList.add('wall-swapping'); img.style.opacity = '0'; });
+        await new Promise(resolve => setTimeout(resolve, 620));
+        imgs.forEach(img => { img.src = wallCoverUrl(next); img.style.opacity = ''; });
+        setTimeout(() => imgs.forEach(img => img.classList.remove('wall-swapping')), 650);
+      } catch (e) { /* 加载失败就跳过这本 */ }
+      finally { wallCycle.busy[pick] = false; }
+    }
+
+    function initCoverBarWall() {
+      const bar = document.getElementById('globalSummary');
+      const pool = shuffleWall(allBooks.filter(b => b.cover));
+      wallCycle.pool = pool;
+      if (pool.length < 8) {
+        // 年初书少：整张横幅卡片不显示
+        bar.classList.add('cover-bar-plain');
+        return;
+      }
+      const picks = pool.slice(0, WALL_SIZE).sort((a, b) => String(a.finish).localeCompare(String(b.finish)));
+      wallCycle.cells = Array.from({ length: WALL_SIZE }, (_, i) => picks[i % picks.length]);
+      wallCycle.queue = pool.slice(WALL_SIZE);
+      const layers = [
+        [document.querySelector('.wall-bw'), 'bwImgs'],
+        [document.querySelector('.wall-color'), 'colorImgs']
+      ];
+      for (const [wall, key] of layers) {
+        if (!wall) continue;
+        wallCycle[key] = wallCycle.cells.map(book => {
+          const img = new Image();
+          img.alt = '';
+          img.draggable = false;
+          img.src = wallCoverUrl(book);
+          return img;
+        });
+        wall.replaceChildren(...wallCycle[key]);
+      }
+      initCoverBar();
+      // 池子比格子多、且用户没开「减少动态效果」时，启动扫过轮换
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!still && pool.length > WALL_SIZE) {
+        setInterval(watchWallSweep, 100);
+      }
+      bar.addEventListener('click', e => {
+        if (e.defaultPrevented) return; // 划动看封面后抬手
+        const n = [...document.querySelectorAll('.wall-bw img')].findIndex(img => {
+          const r = img.getBoundingClientRect();
+          return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom;
+        });
+        if (n >= 0) openBookPanel(allBooks.indexOf(wallCycle.cells[n]));
+      });
+    }
+
     // ===== 启动 =====
     bindSort();
     loadAll();
@@ -2059,24 +2277,19 @@
       initWallExport({
         getBooks: function () { return getSortedList(getFilteredBooks()); },
         getTitle: function () {
-          if (searchQuery && currentFilter === 'all') return 'Reading';
+          if (searchQuery && currentFilter === 'all' && !selCountries.size && !selYears.size) return 'Reading';
           return 'Reading in ' + START_YEAR + '–' + CURRENT_YEAR;
         },
         getFilename: function () {
-          if (searchQuery && currentFilter === 'all') return 'my-reading.jpg';
+          if (searchQuery && currentFilter === 'all' && !selCountries.size && !selYears.size) return 'my-reading.jpg';
           return 'my-reading-' + START_YEAR + '-' + CURRENT_YEAR + '.jpg';
         },
-        // 选中“全部”时返回 null；其余返回不带 emoji 与数量的干净标签
+        // 评分/报告按钮与点选的国家、年份可叠加，全部未选时返回 null
         getFilterLabel: function () {
-          if (currentFilter === 'all') return null;
-          if (currentFilter === 'top10') return 'Selected Reads';
-          if (currentFilter === 'high') return '高分';
-          if (currentFilter === 'normal') return '普通';
-          if (currentFilter === 'low') return '低分';
-          if (currentFilter === 'report') return '阅读报告';
-          if (currentFilter.indexOf('year-') === 0) return currentFilter.slice(5) + '年';
-          if (currentFilter.indexOf('country-') === 0) return currentFilter.slice(8);
-          return null;
+          const ratingLabels = { top10: 'Selected Reads', high: '高分', normal: '普通', low: '低分', report: '阅读报告' };
+          return [ratingLabels[currentFilter], ...selCountries,
+                  ...[...selYears].sort(function (a, b) { return a - b; }).map(function (y) { return y + '年'; })]
+            .filter(Boolean).join(' · ') || null;
         },
         getTotal: function () { return allBooks.length; }
       });
