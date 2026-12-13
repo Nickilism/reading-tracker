@@ -539,6 +539,12 @@ async function fetchWeReadData(books, noCache) {
   return wereadData;
 }
 
+// JSON 注入 <script> 前把 < 转成 \u003c，防止字段里的 </script> 提前闭合脚本；
+// replace 用函数形式，避免 JSON 里的 $&、$' 等被当作替换模式
+function jsonForScript(value) {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+
 function generate(year, books, wereadData) {
   const countryMapStr = JSON.stringify(COUNTRY_PREFIX_MAP).replace(/"/g, "'");
   // 所有年度页面统一存放在 reading archive/ 目录，favicon 固定使用 ../ 前缀
@@ -546,9 +552,9 @@ function generate(year, books, wereadData) {
   let output = TEMPLATE
     .replace(/\{\{YEAR\}\}/g, String(year))
     .replace(/\{\{GENERATED_DATE\}\}/g, new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' }))
-    .replace('{{COUNTRY_PREFIX_MAP}}', countryMapStr)
-    .replace('{{BOOKS_JSON}}', JSON.stringify(books))
-    .replace('{{WEREAD_JSON}}', JSON.stringify(wereadData))
+    .replace('{{COUNTRY_PREFIX_MAP}}', () => countryMapStr)
+    .replace('{{BOOKS_JSON}}', () => jsonForScript(books))
+    .replace('{{WEREAD_JSON}}', () => jsonForScript(wereadData))
     .replace(/\{\{FAVICON_PREFIX\}\}/g, faviconPrefix);
   return output;
 }

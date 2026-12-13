@@ -38,7 +38,7 @@ test('模板包含报告按钮渲染逻辑', () => {
     report: 'reports/2026/recAAA.html'
   }]);
   assert.match(html, /class="report-btn"/);
-  assert.match(html, /\$\{b\.report\}/);
+  assert.match(html, /escapeAttr\(b\.report\)/);
 });
 
 test('模板包含「阅读报告」筛选按钮及过滤逻辑', () => {
