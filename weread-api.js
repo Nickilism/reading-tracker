@@ -3,6 +3,7 @@
  */
 
 const https = require('https');
+const { collectBody } = require('./http-body');
 
 const WEREAD_API_KEY = process.env.WEAREAD_API_KEY || process.env.WEREAD_API_KEY;
 const GATEWAY_HOST = 'i.weread.qq.com';
@@ -23,21 +24,24 @@ function gatewayRequest(body) {
         'Content-Length': Buffer.byteLength(payload)
       }
     };
-    const req = https.request(options, (res) => {
-      let data = '';
-      res.on('data', (chunk) => data += chunk);
-      res.on('end', () => {
-        try {
-          const json = JSON.parse(data);
-          if (json.errcode && json.errcode !== 0) {
-            reject(new Error('WeRead API error: ' + (json.errmsg || json.errcode)));
-          } else {
-            resolve(json);
-          }
-        } catch (e) {
-          reject(new Error('Failed to parse WeRead response: ' + data.substring(0, 200)));
+    const req = https.request(options, async (res) => {
+      let data;
+      try {
+        data = await collectBody(res);
+      } catch (e) {
+        reject(e);
+        return;
+      }
+      try {
+        const json = JSON.parse(data);
+        if (json.errcode && json.errcode !== 0) {
+          reject(new Error('WeRead API error: ' + (json.errmsg || json.errcode)));
+        } else {
+          resolve(json);
         }
-      });
+      } catch (e) {
+        reject(new Error('Failed to parse WeRead response: ' + data.substring(0, 200)));
+      }
     });
     req.on('error', reject);
     req.write(payload);
