@@ -25,6 +25,7 @@
 | `template.js` | 年度页面的唯一模板 | 修改 UI 或客户端行为时的主入口 |
 | `index.html` | 跨年度归档入口与视觉规范源 | 与 `template.js` 共同维护，优先在此确定视觉规范 |
 | `weread-api.js` | 微信读书 API 客户端 | 仅负责请求封装与接口参数 |
+| `http-body.js` | HTTP 响应体收集 | 先收集全部 Buffer 再整体 UTF-8 解码，避免多字节字符被分块切坏（`data += chunk` 会产生乱码 `�`）；两个生成器与 `weread-api.js` 共用 |
 | `weread-match.js` | Airtable/微信读书书籍匹配 | 保持匹配规则可解释，避免无依据地降低匹配门槛 |
 | `weread-cache.js` / `weread-cache.json` | 微信读书增量缓存 | JSON 是构建产物兼缓存；CI 自动回写，本地只在需要刷新数据时更新 |
 | `reading archive/YYYY_reading_tracker.html` | 年度生成页面（含当年） | 由主生成器生成，统一存放在此目录；当年页（1 月含上一年）由 CI 自动回写 main |

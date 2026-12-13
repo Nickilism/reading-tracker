@@ -31,6 +31,7 @@ const { mirrorCovers } = require('./cover-mirror');
 const { fetchShelf, fetchBookInfo, fetchHighlights, fetchThoughts, fetchPopularHighlights, fetchNotebooks, searchBooks, sleep } = require('./weread-api');
 const { matchBooks, normalize } = require('./weread-match');
 const { loadCache, saveCache, isCached } = require('./weread-cache');
+const { collectBody } = require('./http-body');
 
 // API Key 从环境变量读取
 const AIRTABLE_API_KEY = process.env.AIRTABLE_API_KEY;
@@ -564,13 +565,16 @@ function airtableRequest(path, method = 'GET') {
         'Content-Type': 'application/json'
       }
     };
-    const req = https.request(options, (res) => {
-      let data = '';
-      res.on('data', (chunk) => data += chunk);
-      res.on('end', () => {
-        try { resolve(JSON.parse(data)); }
-        catch (e) { reject(new Error('Failed to parse response: ' + data)); }
-      });
+    const req = https.request(options, async (res) => {
+      let data;
+      try {
+        data = await collectBody(res);
+      } catch (e) {
+        reject(e);
+        return;
+      }
+      try { resolve(JSON.parse(data)); }
+      catch (e) { reject(new Error('Failed to parse response: ' + data)); }
     });
     req.on('error', reject);
     req.end();
@@ -585,7 +589,7 @@ async function fetchAirtableRecords(year) {
       'filterByFormula': 'YEAR({Finish Time})=' + year,
       'sort[0][field]': 'Finish Time',
       'sort[0][direction]': 'asc',
-      'maxRecords': '100'
+      'pageSize': '100'
     });
     if (offset) { params.append('offset', offset); }
     const url = '/v0/' + BASE_ID + '/' + encodeURIComponent(TABLE_NAME) + '?' + params.toString();
