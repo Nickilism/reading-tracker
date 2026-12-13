@@ -256,35 +256,36 @@
       border-radius: 8px;
       object-fit: cover;
       filter: drop-shadow(2px 3px 6px rgba(0, 0, 0, 0.15));
+      backface-visibility: hidden;
       transition: transform 0.3s ease;
     }
 
     /* Back covers: fan left, each showing ~30% */
-    .card-cover:nth-child(1) { right: 65%; z-index: 1; transform: rotate(-8deg); }
-    .card-cover:nth-child(2) { right: 50%; z-index: 2; transform: rotate(-6deg); }
-    .card-cover:nth-child(3) { right: 35%; z-index: 3; transform: rotate(-4deg); }
-    .card-cover:nth-child(4) { right: 20%; z-index: 4; transform: rotate(-2deg); }
+    .card-cover:nth-child(1) { right: 65%; z-index: 1; transform: rotate(-8deg) translateZ(0); }
+    .card-cover:nth-child(2) { right: 50%; z-index: 2; transform: rotate(-6deg) translateZ(0); }
+    .card-cover:nth-child(3) { right: 35%; z-index: 3; transform: rotate(-4deg) translateZ(0); }
+    .card-cover:nth-child(4) { right: 20%; z-index: 4; transform: rotate(-2deg) translateZ(0); }
 
     /* Front cover: always the last (highest-rated), fully visible */
     .card-cover:last-child {
       right: 2%;
       z-index: 10;
-      transform: rotate(-8deg);
+      transform: rotate(-8deg) translateZ(0);
       filter: drop-shadow(2px 3px 8px rgba(0, 0, 0, 0.2));
     }
 
     .card:hover .card-cover {
-      transform: rotate(0deg);
+      transform: rotate(0deg) translateZ(0);
     }
 
     .card-cover--matched {
       outline: 2px solid var(--accent);
       outline-offset: -1px;
-      transform: rotate(var(--rot, -8deg));
+      transform: rotate(var(--rot, -8deg)) translateZ(0);
     }
 
     .card:hover .card-cover--matched {
-      transform: rotate(0deg);
+      transform: rotate(0deg) translateZ(0);
     }
 
     .card-top {
@@ -662,6 +663,7 @@
     }
     .global-summary.cover-bar {
       flex-wrap: nowrap; background: var(--wall-base);
+      isolation: isolate; contain: paint;
       border-color: var(--border-strong);
       --x: 50%; --y: 50%; --spot: 220px; transition: --r 0.5s ease;
     }
@@ -671,7 +673,8 @@
     .wall-color, .wall::after, .summary-nums { position: absolute; inset: 0; }
     .wall { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
     .wall-bw { position: relative; flex: 1; aspect-ratio: 5.536; } /* 16 列 × 0.692 ÷ 2 行，数据未到时先占位 */
-    .wall img { width: 100%; aspect-ratio: 0.692; object-fit: contain; transition: opacity 0.6s ease; }
+    .wall img { width: 100%; aspect-ratio: 0.692; object-fit: contain; }
+    .wall img.wall-swapping { transition: opacity 0.6s ease; }
     .wall-bw img { filter: grayscale(1); }
     .wall-bw::after { content: ''; background: var(--wall-veil); }
     .wall-color {
@@ -883,6 +886,10 @@
       lightX: -9999, lightY: -9999, visible: true
     };
 
+    function wallCoverUrl(book) {
+      return book.cover.includes('/covers/') ? book.cover + '?wall' : book.cover;
+    }
+
     function shuffleWall(list) {
       for (let i = list.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -909,7 +916,7 @@
           const img = new Image();
           img.alt = '';
           img.draggable = false;
-          img.src = book.cover;
+          img.src = wallCoverUrl(book);
           return img;
         });
         wall.replaceChildren(...wallCycle[key]);
@@ -958,13 +965,14 @@
       try {
         // 先预加载并解码，成功才淡出替换，避免闪白；加载失败则跳过这本
         const pre = new Image();
-        pre.src = next.cover;
+        pre.src = wallCoverUrl(next);
         await pre.decode();
         const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
-        imgs.forEach(img => { img.style.opacity = '0'; });
+        imgs.forEach(img => { img.classList.add('wall-swapping'); img.style.opacity = '0'; });
         await new Promise(resolve => setTimeout(resolve, 620));
         wallCycle.cells[pick] = next;
-        imgs.forEach(img => { img.src = next.cover; img.style.opacity = ''; });
+        imgs.forEach(img => { img.src = wallCoverUrl(next); img.style.opacity = ''; });
+        setTimeout(() => imgs.forEach(img => img.classList.remove('wall-swapping')), 650);
       } catch (e) { /* 加载失败就跳过这本 */ }
       finally { wallCycle.busy[pick] = false; }
     }
