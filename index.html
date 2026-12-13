@@ -683,17 +683,21 @@
       -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) * 0.35), transparent var(--r));
       mask-image: radial-gradient(circle at var(--x) var(--y), #000 calc(var(--r) * 0.35), transparent var(--r));
     }
-    .summary-nums { display: flex; text-shadow: var(--wall-halo); }
-    .cover-bar .summary-value { color: var(--wall-text); }
+    /* 三个数字左侧纵排，右侧整片留给封面与光斑 */
+    .summary-nums {
+      display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+      padding-left: 18px; gap: 3px; text-shadow: var(--wall-halo);
+    }
+    .cover-bar .summary-item { flex: none; padding: 0; min-width: 0; text-align: left; }
+    .cover-bar .summary-value { color: var(--wall-text); font-size: 1.12rem; line-height: 1.25; }
     .cover-bar .summary-item + .summary-item { border-left: 0; }
     .cover-bar .summary-link { touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-    .global-summary.cover-bar::after { opacity: 0.85; color: var(--wall-text); display: block; text-shadow: var(--wall-halo); }
+    .global-summary.cover-bar::after { content: none; }
     @media (max-width: 520px) {
       .global-summary.cover-bar { --spot: 150px; }
       .wall { grid-template-columns: repeat(8, minmax(0, 1fr)); }
       .wall-bw { aspect-ratio: 2.768; } /* 8 列 × 0.692 ÷ 2 行 */
       .wall img:nth-child(n+17) { display: none; }
-      .global-summary.cover-bar::after { content: '全部年份 →'; }
     }
     @media (prefers-reduced-motion: reduce) { .global-summary.cover-bar { transition: none; } }
   </style>
