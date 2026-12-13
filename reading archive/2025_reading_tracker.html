@@ -1925,8 +1925,8 @@
     }
 
     // ===== 封面墙横条：每次打开从本年的书里随机抽 32 本，按读完顺序排列 =====
-    // 分档：有封面 1–7 本不铺墙（纯色底 + 数字）；8–31 本循环重复填满、静态；
-    // ≥32 本正常铺满，>32 本时被光斑扫过的封面进入阴影后轮换成没出现过的（对齐首页）。
+    // 分档：有封面 1–7 本整张横幅不显示；池子不超过可见格子数时循环重复填满、静态；
+    // 超过可见格子数（手机 16 格、桌面 32 格）时，被光斑扫过的封面进入阴影后轮换成没出现过的。
     const WALL_SIZE = 32;
     // 轮换状态：cells[i] 为第 i 格当前展示的书（点封面开面板也读它，随轮换更新），
     // queue 为还没出现过的书；litOnce[i] 表示当前封面已被光斑扫过一次；busy[i] 表示该格正在换图
@@ -1952,9 +1952,15 @@
       return list;
     }
 
-    // 队列用完后重新洗牌（避开当前正在展示的书，保证不与墙面重复）
+    // 当前可见格子数：手机 8 列 × 2 行 = 16，桌面 16 列 × 2 行 = 32
+    function visibleWallCount() {
+      return window.matchMedia('(max-width: 520px)').matches ? 16 : WALL_SIZE;
+    }
+
+    // 队列用完后重新洗牌（只避开当前可见格子上的书，保证不与可见墙面重复；
+    // 手机上被隐藏的后 16 格不算上墙，其中的书可以进队列轮换进来）
     function refillWallQueue() {
-      const onWall = new Set(wallCycle.cells);
+      const onWall = new Set(wallCycle.cells.slice(0, visibleWallCount()));
       wallCycle.queue = shuffleWall(wallCycle.pool.filter(b => !onWall.has(b)));
     }
 
@@ -1964,6 +1970,7 @@
       if (!bar || !wallCycle.visible || document.hidden) return;
       const narrow = window.matchMedia('(max-width: 520px)').matches;
       const cols = narrow ? 8 : 16;
+      if (wallCycle.pool.length <= cols * 2) return; // 池子不超过可见格子数，不轮换
       const spot = narrow ? 150 : 220; // 与 CSS --spot 一致
       const cellW = bar.clientWidth / cols;
       const cellH = bar.clientHeight / 2;
@@ -2009,28 +2016,38 @@
         bar.classList.add('cover-bar-plain');
         return;
       }
-      const picks = pool.slice(0, WALL_SIZE).sort((a, b) => String(a.finish).localeCompare(String(b.finish)));
-      wallCycle.cells = Array.from({ length: WALL_SIZE }, (_, i) => picks[i % picks.length]);
-      wallCycle.queue = pool.slice(WALL_SIZE);
-      const layers = [
-        [document.querySelector('.wall-bw'), 'bwImgs'],
-        [document.querySelector('.wall-color'), 'colorImgs']
-      ];
-      for (const [wall, key] of layers) {
-        if (!wall) continue;
-        wallCycle[key] = wallCycle.cells.map(book => {
-          const img = new Image();
-          img.alt = '';
-          img.draggable = false;
-          img.src = wallCoverUrl(book);
-          return img;
-        });
-        wall.replaceChildren(...wallCycle[key]);
-      }
+      // 铺墙：随机抽 32 本按读完顺序排；队列为不在可见格子上的书（洗牌）
+      const buildWall = () => {
+        const picks = shuffleWall([...pool]).slice(0, WALL_SIZE)
+          .sort((a, b) => String(a.finish).localeCompare(String(b.finish)));
+        wallCycle.cells = Array.from({ length: WALL_SIZE }, (_, i) => picks[i % picks.length]);
+        const onWall = new Set(wallCycle.cells.slice(0, visibleWallCount()));
+        wallCycle.queue = shuffleWall(pool.filter(b => !onWall.has(b)));
+        wallCycle.litOnce.fill(false);
+        const layers = [
+          [document.querySelector('.wall-bw'), 'bwImgs'],
+          [document.querySelector('.wall-color'), 'colorImgs']
+        ];
+        for (const [wall, key] of layers) {
+          if (!wall) continue;
+          wallCycle[key] = wallCycle.cells.map(book => {
+            const img = new Image();
+            img.alt = '';
+            img.draggable = false;
+            img.src = wallCoverUrl(book);
+            return img;
+          });
+          wall.replaceChildren(...wallCycle[key]);
+        }
+      };
+      buildWall();
+      // 横竖屏跨过手机/桌面断点时重铺，避免隐藏格与可见格出现重复封面
+      window.matchMedia('(max-width: 520px)').addEventListener('change', buildWall);
       initCoverBar();
-      // 池子比格子多、且用户没开「减少动态效果」时，启动扫过轮换
+      // 池子比手机可见格子（16）多、且用户没开「减少动态效果」时，启动扫过轮换；
+      // 是否真换由 watchWallSweep 按当前可见格子数判断
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!still && pool.length > WALL_SIZE) {
+      if (!still && pool.length > 16) {
         setInterval(watchWallSweep, 100);
       }
       bar.addEventListener('click', e => {
