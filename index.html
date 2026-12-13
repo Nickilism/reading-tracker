@@ -671,7 +671,7 @@
     .wall-color, .wall::after, .summary-nums { position: absolute; inset: 0; }
     .wall { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
     .wall-bw { position: relative; flex: 1; aspect-ratio: 5.536; } /* 16 列 × 0.692 ÷ 2 行，数据未到时先占位 */
-    .wall img { width: 100%; aspect-ratio: 0.692; object-fit: contain; }
+    .wall img { width: 100%; aspect-ratio: 0.692; object-fit: contain; transition: opacity 0.6s ease; }
     .wall-bw img { filter: grayscale(1); }
     .wall-bw::after { content: ''; background: var(--wall-veil); }
     .wall-color {
@@ -870,27 +870,103 @@
 
     const yearBooks = {};
 
-    // ── 封面墙：8.5 分及以上随机抽 32 本 ──
+    // ── 封面墙：8.5 分及以上随机抽 32 本；被光斑扫过一次的封面进入阴影后换成没出现过的 ──
     const WALL_MIN_RATING = 8.5;
     const WALL_SIZE = 32;
+    // 轮换状态：cells[i] 为第 i 格当前展示的书，queue 为还没出现过的书（洗牌后顺序）
+    // litOnce[i] 表示当前封面已被光斑扫过一次；busy[i] 表示该格正在淡入淡出换图
+    const wallCycle = {
+      pool: [], queue: [], cells: [],
+      bwImgs: [], colorImgs: [],
+      litOnce: new Array(WALL_SIZE).fill(false),
+      busy: new Array(WALL_SIZE).fill(false),
+      lightX: -9999, lightY: -9999, visible: true
+    };
+
+    function shuffleWall(list) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    }
 
     function renderCoverWall() {
       const pool = Object.values(yearBooks).flat()
         .filter(b => b.cover && b.rating >= WALL_MIN_RATING);
       if (!pool.length) return;
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-      document.querySelectorAll('.wall').forEach(wall => {
-        wall.replaceChildren(...Array.from({ length: WALL_SIZE }, (_, i) => {
+      shuffleWall(pool);
+      wallCycle.pool = pool;
+      wallCycle.cells = Array.from({ length: WALL_SIZE }, (_, i) => pool[i % pool.length]);
+      wallCycle.queue = pool.slice(WALL_SIZE);
+      const layers = [
+        [document.querySelector('.wall-bw'), 'bwImgs'],
+        [document.querySelector('.wall-color'), 'colorImgs']
+      ];
+      for (const [wall, key] of layers) {
+        if (!wall) continue;
+        wallCycle[key] = wallCycle.cells.map(book => {
           const img = new Image();
           img.alt = '';
           img.draggable = false;
-          img.src = pool[i % pool.length].cover;
+          img.src = book.cover;
           return img;
-        }));
-      });
+        });
+        wall.replaceChildren(...wallCycle[key]);
+      }
+      // 池子比格子多、且用户没开「减少动态效果」时，启动扫过轮换
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!still && pool.length > WALL_SIZE && !wallCycle.timer) {
+        wallCycle.timer = setInterval(watchWallSweep, 100);
+      }
+    }
+
+    // 队列用完后重新洗牌（避开当前正在展示的书，保证不与墙面重复）
+    function refillWallQueue() {
+      const onWall = new Set(wallCycle.cells);
+      wallCycle.queue = shuffleWall(wallCycle.pool.filter(b => !onWall.has(b)));
+    }
+
+    // 没被扫过的封面保持不变；被扫过一次后进入阴影区域，就换成队列里下一本
+    function watchWallSweep() {
+      const bar = document.getElementById('globalSummary');
+      if (!bar || !wallCycle.visible || document.hidden) return;
+      if (bar.matches(':focus-within')) return; // 键盘聚焦时整条点亮，不换图
+      const narrow = window.matchMedia('(max-width: 520px)').matches;
+      const cols = narrow ? 8 : 16;
+      const spot = narrow ? 150 : 220; // 与 CSS --spot 一致
+      const cellW = bar.clientWidth / cols;
+      const cellH = bar.clientHeight / 2;
+      for (let i = 0; i < cols * 2; i++) {
+        const cx = (i % cols + 0.5) * cellW;
+        const cy = (Math.floor(i / cols) + 0.5) * cellH;
+        const dist = Math.hypot(cx - wallCycle.lightX, cy - wallCycle.lightY);
+        if (dist < spot * 0.6) {
+          wallCycle.litOnce[i] = true; // 被扫过一次
+        } else if (dist > spot && wallCycle.litOnce[i] && !wallCycle.busy[i]) {
+          wallCycle.litOnce[i] = false; // 进入阴影，换图；新封面重新等待被扫
+          swapWallCell(i);
+        }
+      }
+    }
+
+    async function swapWallCell(pick) {
+      if (!wallCycle.queue.length) refillWallQueue();
+      const next = wallCycle.queue.shift();
+      if (!next) return;
+      wallCycle.busy[pick] = true;
+      try {
+        // 先预加载并解码，成功才淡出替换，避免闪白；加载失败则跳过这本
+        const pre = new Image();
+        pre.src = next.cover;
+        await pre.decode();
+        const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
+        imgs.forEach(img => { img.style.opacity = '0'; });
+        await new Promise(resolve => setTimeout(resolve, 620));
+        wallCycle.cells[pick] = next;
+        imgs.forEach(img => { img.src = next.cover; img.style.opacity = ''; });
+      } catch (e) { /* 加载失败就跳过这本 */ }
+      finally { wallCycle.busy[pick] = false; }
     }
 
     // 彩色光斑：空闲时自动巡游，手指或鼠标放上去时跟随
@@ -899,6 +975,8 @@
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       let held = false, visible = true, idleAt = 0, timer, startX = 0, startY = 0, moved = false;
       const place = (x, y) => {
+        wallCycle.lightX = x;
+        wallCycle.lightY = y;
         bar.style.setProperty('--x', x + 'px');
         bar.style.setProperty('--y', y + 'px');
       };
@@ -930,7 +1008,10 @@
 
       if (still) return;
       bar.classList.add('lit');
-      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(bar);
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        wallCycle.visible = entry.isIntersecting;
+      }).observe(bar);
       const cruise = t => {
         if (!held && visible && t - idleAt > 600) {
           place(bar.clientWidth * (0.5 - 0.45 * Math.cos(t / 1600)),
