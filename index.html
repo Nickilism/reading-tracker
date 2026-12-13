@@ -257,7 +257,7 @@
       object-fit: cover;
       filter: drop-shadow(2px 3px 6px rgba(0, 0, 0, 0.15));
       backface-visibility: hidden;
-      transition: transform 0.3s ease;
+      transition: right 0.6s ease, transform 0.6s ease, opacity 0.6s ease;
     }
 
     /* Back covers: fan left, each showing ~30% */
@@ -1068,6 +1068,7 @@
         let stats = null;
         try {
           stats = await loadYear(year);
+          if (stats && year === CURRENT_YEAR && stats.count === 0) stats = null;
           if (!stats) {
             document.getElementById('slot-' + year)?.remove();
             document.getElementById('yearBadge').textContent = `${START_YEAR}-${year - 1}`;
@@ -1082,6 +1083,7 @@
         const slot = document.getElementById('slot-' + year);
         if (slot) {
           slot.outerHTML = renderCard(year, stats);
+          if (stats) setupCardCycle(year);
         }
 
         renderGlobalSummary(totals);
@@ -1089,6 +1091,121 @@
 
       await Promise.all(tasks);
       renderCoverWall();
+    }
+
+    // ── 年度卡片封面轮换：该年 ≥8.5 分队列（不足 8 本补位），步进左移 ──
+    const CARD_SLOTS = [
+      { right: 65, rot: -8, z: 1 }, { right: 50, rot: -6, z: 2 },
+      { right: 35, rot: -4, z: 3 }, { right: 20, rot: -2, z: 4 },
+      { right: 2, rot: -8, z: 10 }
+    ];
+    const CARD_EXIT = { right: 82, rot: -10, z: 0 };
+    const CARD_ENTER = { right: -16, rot: -8, z: 11 };
+    const cardCycles = new Map();
+    let cardCycleSearching = false;
+
+    function buildCardQueue(books) {
+      const withCover = books.filter(b => b.cover);
+      let queue = withCover.filter(b => b.rating >= 8.5);
+      if (queue.length < 8) {
+        const rest = withCover.filter(b => b.rating < 8.5)
+          .sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        queue = queue.concat(rest.slice(0, 8 - queue.length));
+      }
+      queue.sort((a, b) => (a.finish || '').localeCompare(b.finish || ''));
+      return queue.map(b => b.cover);
+    }
+
+    function placeCardCover(img, slot, opacity) {
+      img.style.right = slot.right + '%';
+      img.style.transform = `rotate(${slot.rot}deg) translateZ(0)`;
+      img.style.zIndex = slot.z;
+      img.style.opacity = opacity;
+    }
+
+    function setupCardCycle(year) {
+      const card = document.getElementById('card-' + year);
+      const wrap = card && card.querySelector('.card-cover-wrap');
+      if (!wrap) return;
+      const queue = buildCardQueue(yearBooks[year] || []);
+      if (!queue.length) { wrap.remove(); return; }
+      const state = {
+        queue, nodes: [], visible: false, paused: false,
+        k: Math.floor(Math.random() * queue.length)
+      };
+      wrap.replaceChildren();
+      for (let i = 0; i < 6; i++) {
+        const img = new Image();
+        img.className = 'card-cover';
+        img.alt = '';
+        img.draggable = false;
+        wrap.appendChild(img);
+        state.nodes.push(img);
+      }
+      if (queue.length < 6) {
+        // 队列不足 6 本：静止显示，靠右排开
+        queue.forEach((src, i) => {
+          state.nodes[i].src = src;
+          placeCardCover(state.nodes[i], CARD_SLOTS[5 - queue.length + i], 1);
+        });
+        for (let i = queue.length; i < 6; i++) placeCardCover(state.nodes[i], CARD_ENTER, 0);
+      } else {
+        for (let s = 0; s < 5; s++) {
+          state.nodes[s].src = queue[(state.k + s) % queue.length];
+          placeCardCover(state.nodes[s], CARD_SLOTS[s], 1);
+        }
+        placeCardCover(state.nodes[5], CARD_ENTER, 0);
+        const pre = new Image();
+        pre.src = queue[(state.k + 5) % queue.length];
+      }
+      cardCycles.set(year, state);
+      card.addEventListener('pointerenter', () => { state.paused = true; });
+      card.addEventListener('pointerleave', () => { state.paused = false; });
+      card.addEventListener('touchstart', () => { state.paused = true; }, { passive: true });
+      card.addEventListener('touchend', () => { state.paused = false; });
+      new IntersectionObserver(es => { state.visible = es[0].isIntersecting; }).observe(card);
+    }
+
+    function stepCardCycle(state) {
+      const { queue, nodes } = state;
+      const entering = nodes[5];
+      entering.src = queue[(state.k + 5) % queue.length];
+      // 复用的节点上一轮停在左侧出口，先无过渡瞬移到右侧入口
+      entering.style.transition = 'none';
+      placeCardCover(entering, CARD_ENTER, 0);
+      void entering.offsetWidth;
+      entering.style.transition = '';
+      placeCardCover(nodes[0], CARD_EXIT, 0);
+      for (let s = 1; s < 5; s++) placeCardCover(nodes[s], CARD_SLOTS[s - 1], 1);
+      placeCardCover(entering, CARD_SLOTS[4], 1);
+      state.k = (state.k + 1) % queue.length;
+      nodes.push(nodes.shift());
+      const pre = new Image();
+      pre.src = queue[(state.k + 5) % queue.length];
+    }
+
+    // 搜索恢复封面后，重新绑定轮换节点（innerHTML 恢复会换掉节点）
+    function refreshCardCycle(card) {
+      const year = parseInt(card.id.replace('card-', ''), 10);
+      const state = cardCycles.get(year);
+      const wrap = card.querySelector('.card-cover-wrap');
+      if (!state || !wrap) return;
+      state.nodes = [...wrap.querySelectorAll('.card-cover')];
+      if (state.nodes.length !== 6 || state.queue.length < 6) return;
+      for (let s = 0; s < 5; s++) {
+        state.nodes[s].src = state.queue[(state.k + s) % state.queue.length];
+        placeCardCover(state.nodes[s], CARD_SLOTS[s], 1);
+      }
+      placeCardCover(state.nodes[5], CARD_ENTER, 0);
+    }
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setInterval(() => {
+        if (document.hidden || cardCycleSearching) return;
+        for (const state of cardCycles.values()) {
+          if (state.visible && !state.paused && state.queue.length >= 6) stepCardCycle(state);
+        }
+      }, 3500);
     }
 
     // ── Search ─────────────────────
@@ -1154,6 +1271,7 @@
 
     function applySearch(query) {
       const q = query.toLowerCase().trim();
+      cardCycleSearching = !!q;
       const clearBtn = document.getElementById('searchClear');
       const cardGrid = document.getElementById('cardGrid');
 
@@ -1169,7 +1287,7 @@
         // Restore original covers for any cards that had them replaced
         originalCoverMap.forEach((html, card) => {
           const wrap = card.querySelector('.card-cover-wrap');
-          if (wrap) wrap.innerHTML = html;
+          if (wrap) { wrap.innerHTML = html; refreshCardCycle(card); }
         });
         originalCoverMap.clear();
         // Restore original stats
@@ -1254,7 +1372,7 @@
           // Restore covers if this card was previously matched
           if (originalCoverMap.has(card)) {
             const wrap = card.querySelector('.card-cover-wrap');
-            if (wrap) wrap.innerHTML = originalCoverMap.get(card);
+            if (wrap) { wrap.innerHTML = originalCoverMap.get(card); refreshCardCycle(card); }
             originalCoverMap.delete(card);
           }
         }
