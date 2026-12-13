@@ -779,7 +779,7 @@
 
       if (stats) {
         const coverHTML = stats.topCovers?.length
-          ? `<div class="card-cover-wrap">${stats.topCovers.map(url => `<img class="card-cover" src="${url}" alt="" loading="lazy">`).join('')}</div>`
+          ? `<div class="card-cover-wrap">${stats.topCovers.map(url => `<img class="card-cover" src="${url.replace(/"/g, '&quot;')}" alt="" loading="lazy">`).join('')}</div>`
           : '';
         return `
           <a href="${href}" class="card" id="card-${year}">

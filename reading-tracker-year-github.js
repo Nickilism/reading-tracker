@@ -237,13 +237,19 @@ async function fetchReports(books, year) {
   if (reportCount > 0) console.log('阅读报告生成完成: ' + reportCount + ' 本');
 }
 
+// JSON 注入 <script> 前把 < 转成 \u003c，防止字段里的 </script> 提前闭合脚本；
+// replace 用函数形式，避免 JSON 里的 $&、$' 等被当作替换模式
+function jsonForScript(value) {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+
 function generate(year, books) {
   const countryMapStr = JSON.stringify(COUNTRY_PREFIX_MAP).replace(/"/g, "'");
   let output = TEMPLATE
     .replace(/\{\{YEAR\}\}/g, String(year))
     .replace(/\{\{GENERATED_DATE\}\}/g, new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' }))
-    .replace('{{COUNTRY_PREFIX_MAP}}', countryMapStr)
-    .replace('{{BOOKS_JSON}}', JSON.stringify(books))
+    .replace('{{COUNTRY_PREFIX_MAP}}', () => countryMapStr)
+    .replace('{{BOOKS_JSON}}', () => jsonForScript(books))
     .replace('{{WEREAD_JSON}}', '{}')
     .replace(/\{\{FAVICON_PREFIX\}\}/g, '../');
   return output;
