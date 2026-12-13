@@ -290,6 +290,7 @@
   // 阅读报告→“有阅读报告”，月份（3月）/年份（2024年）→“3月读过”，
   // Selected Reads 直接用标签本身。
   function filterSubtitle(label) {
+    if (label.indexOf(' · ') !== -1) return label.split(' · ').map(filterSubtitle).join(' · ');
     if (label === '阅读报告') return '有阅读报告';
     if (/^\d{1,2}月$/.test(label)) return label + '读过';
     if (/^\d{4}年$/.test(label)) return label + '读过';
