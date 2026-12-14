@@ -126,6 +126,8 @@ const template = `<!DOCTYPE html>
       gap: 1rem;
     }
 
+    .title-block h1 a { color: inherit; text-decoration: none; }
+    .title-block h1 a:hover { opacity: 0.75; }
     .title-block h1 {
       font-size: 1.75rem;
       font-weight: 700;
@@ -1030,7 +1032,7 @@ const template = `<!DOCTYPE html>
     <!-- ===== Header ===== -->
     <header>
       <div class="title-block">
-        <h1>阅读记录</h1>
+        <h1><a class="home-link" href="../index.html">阅读记录</a></h1>
         <p id="subtitle">{{MONTH_RANGE}} {{YEAR}}</p>
       </div>
       <div class="year-badge">{{YEAR}}</div>
