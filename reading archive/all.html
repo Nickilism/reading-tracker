@@ -1899,11 +1899,13 @@
         history.pushState({ panel: true }, '');
       } else {
         const scrollY = window.scrollY;
+        // 必须在 position = 'fixed' 之前测量滚动条宽度和原有右内边距
+        const scrollbarW = window.innerWidth - document.documentElement.clientWidth;
+        const basePadding = parseFloat(getComputedStyle(document.body).paddingRight);
         document.body.style.position = 'fixed';
         document.body.style.top = '-' + scrollY + 'px';
         document.body.style.width = '100%';
-        const scrollbarW = window.innerWidth - document.documentElement.clientWidth;
-        document.body.style.paddingRight = scrollbarW + 'px';
+        document.body.style.paddingRight = (basePadding + scrollbarW) + 'px';
         document.body.dataset.scrollY = scrollY;
         panelOverlay.classList.add('active');
       }
