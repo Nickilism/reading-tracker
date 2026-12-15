@@ -1110,7 +1110,7 @@
         if (dist < litR) {
           wallCycle.litOnce[i] = true; // 被扫过一次
         } else if (dist > darkR && wallCycle.litOnce[i] && !wallCycle.busy[i]
-            && !(rows === 3 && Math.floor(i / cols) === 0 && cx > bar.clientWidth * 0.52)) {
+            && !(rows === 3 && Math.floor(i / cols) === 0 && cx > bar.clientWidth * 0.38)) {
           // 墨纸版年份下方（第一行右半）的封面冻结不轮换，半透明年份不跳变
           wallCycle.litOnce[i] = false; // 进入阴影，换图；新封面重新等待被扫
           swapWallCell(i);
