@@ -1046,13 +1046,91 @@
     button.country-badge:disabled { opacity: .35; cursor: default; }
     #monthChart { cursor: pointer; }
     #clearPicked { border-color: var(--accent); color: var(--accent); }
+
+    /* ===== 墨纸版：封面铺满标题卡背景（点统计「页」切换墨纸/窗景，与首页共用选择） ===== */
+    .masthead-card { position: relative; }
+    .masthead-toggle-label { cursor: pointer; pointer-events: auto; position: relative; z-index: 3; }
+    .masthead-card.cover-bg {
+      overflow: hidden; padding: 0; aspect-ratio: 3.691;
+      --wall-color-filter: saturate(1.3) brightness(1) contrast(1.1); --wall-color-opacity: 1;
+    }
+    .masthead-card.cover-bg header { position: relative; z-index: 4; min-height: 0; margin: 0; padding: 22px 22px 0; pointer-events: none; }
+    .masthead-card.cover-bg .title-block a { pointer-events: auto; }
+    .masthead-card.cover-bg .title-block h1 { line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,0.55), 0 0 14px rgba(250,249,246,0.75); }
+    .masthead-card.cover-bg .title-block p { color: #6f6a61; }
+    .masthead-card.cover-bg .year-badge { color: rgba(26,24,23,0.20); font-weight: 900; inset-block-start: 11px; inset-inline-end: 22px; transform: translateZ(0); }
+    .masthead-card.cover-bg .global-summary { position: absolute; inset: 0; border: 0; border-radius: 0; margin: 0; }
+    .masthead-card.cover-bg .wall { grid-template-rows: repeat(3, minmax(0, 1fr)); height: 100%; }
+    .masthead-card.cover-bg .wall-bw { display: none; }
+    .masthead-card.cover-bg .wall-color { -webkit-mask-image: none; mask-image: none; }
+    .masthead-card.cover-bg .wall img { height: 100%; min-height: 0; aspect-ratio: auto; object-fit: cover; }
+    .masthead-card.cover-bg .wall img:nth-child(n+49) { display: none; }
+    .masthead-card.cover-bg .wall-color img { filter: grayscale(1); opacity: 0.5; transition: filter 0.6s ease, opacity 0.6s ease; }
+    .masthead-card.cover-bg .wall-color img.on { filter: none; opacity: 1; }
+    .masthead-card.cover-bg .cover-bar:focus-within .wall-color img { filter: none; opacity: 1; }
+    .masthead-card.cover-bg .global-summary::after {
+      content: ''; display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 1;
+      background: linear-gradient(180deg, rgba(250,249,246,0.05) 0%, rgba(250,249,246,0.05) 60%, rgba(250,249,246,0.05) 100%);
+    }
+    .masthead-card.cover-bg .summary-nums { z-index: 3; padding: 0 22px 16px; text-shadow: 0 1px 0 rgba(255,255,255,0.8), 0 0 12px rgba(250,249,246,0.9), 0 0 22px rgba(250,249,246,0.7); }
+    /* 书少横幅隐藏时墨纸版退回普通标题卡 */
+    .masthead-card.cover-bg:has(> .cover-bar-plain) { aspect-ratio: auto; padding: 22px; }
+    .masthead-card.cover-bg:has(> .cover-bar-plain) header { padding: 0; }
+    /* 窗景版显式声明，防止 Safari 切换后残留墨纸版格高 */
+    .masthead-card:not(.cover-bg) { aspect-ratio: auto; }
+    .masthead-card:not(.cover-bg) .global-summary { position: relative; inset: auto; }
+    .masthead-card:not(.cover-bg) .wall { grid-template-rows: repeat(2, minmax(0, 1fr)); height: auto; align-content: start; }
+    .masthead-card:not(.cover-bg) .wall-bw { height: auto; aspect-ratio: 5.536; }
+    .masthead-card:not(.cover-bg) .wall img { height: 100%; min-height: 0; aspect-ratio: 0.692; object-fit: contain; object-position: center; }
+    .masthead-card:not(.cover-bg) .wall-color { top: 0; left: 0; right: 0; bottom: auto; height: 100%; }
+    .masthead-card:not(.cover-bg) .wall img:nth-child(n+33) { display: none; }
+    @media (prefers-color-scheme: dark) {
+      .masthead-card.cover-bg .title-block h1 { text-shadow: 0 1px 8px rgba(0,0,0,0.55); }
+      .masthead-card.cover-bg .title-block p { color: #b8b2aa; }
+      .masthead-card.cover-bg .year-badge { color: rgba(255,255,255,0.20); }
+      .masthead-card.cover-bg { --wall-color-filter: saturate(1.3) brightness(1) contrast(1.1); --wall-color-opacity: 1; }
+      .masthead-card.cover-bg .global-summary::after { background: linear-gradient(180deg, rgba(15,15,17,0.05) 0%, rgba(15,15,17,0.05) 60%, rgba(15,15,17,0.05) 100%); }
+      .masthead-card.cover-bg .summary-nums { text-shadow: 0 1px 8px rgba(0,0,0,0.75); }
+    }
+    @media (max-width: 520px) {
+      .masthead-card.cover-bg { aspect-ratio: 1.845; }
+      .masthead-card.cover-bg header { padding: 18px 20px 0; }
+      .masthead-card.cover-bg .year-badge { inset-block-start: 12px; inset-inline-end: 20px; }
+      .masthead-card.cover-bg .summary-nums { padding: 0 20px 12px; }
+      .masthead-card.cover-bg .wall img:nth-child(n+17) { display: block; }
+      .masthead-card.cover-bg .wall img:nth-child(n+25) { display: none; }
+      .masthead-card:not(.cover-bg) .wall-bw { aspect-ratio: 2.768; }
+      .masthead-card.cover-bg:has(> .cover-bar-plain) { padding: 18px; }
+    }
+    /* ===== 翻页钟：墨纸版随机格子翻页 ===== */
+    .flip { position: absolute; inset: 0; z-index: 1; perspective: 200px; pointer-events: none; }
+    .flip::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: #000; opacity: 0.3; z-index: 5; animation: flipSeam 1s linear forwards; }
+    .flip-half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .flip-half > i { position: absolute; left: 0; right: 0; height: 200%; background-size: cover; background-position: center; background-repeat: no-repeat; }
+    .flip-top { top: 0; transform-origin: 50% 100%; }
+    .flip-top > i { top: 0; }
+    .flip-bottom { bottom: 0; transform-origin: 50% 0; }
+    .flip-bottom > i { bottom: 0; }
+    .flip-half::after { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; }
+    .flip-static { z-index: 1; }
+    .flip-flap-top { z-index: 3; animation: flipTop 0.46s ease-in forwards; }
+    .flip-flap-top::after { animation: flipShadeIn 0.46s ease-in forwards; }
+    .flip-flap-bottom { z-index: 2; transform: rotateX(90deg); animation: flipBottom 0.46s 0.46s ease-out forwards; }
+    .flip-flap-bottom::after { opacity: 0.5; animation: flipShadeOut 0.46s 0.46s ease-out forwards; }
+    @keyframes flipTop { to { transform: rotateX(-90deg); } }
+    @keyframes flipBottom { to { transform: rotateX(0deg); } }
+    @keyframes flipShadeIn { to { opacity: 0.5; } }
+    @keyframes flipShadeOut { to { opacity: 0; } }
+    @keyframes flipSeam { 0%, 85% { opacity: 0.3; } 100% { opacity: 0; } }
+    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1); opacity: 0.5; }
+    .masthead-card.cover-bg .flip-half > i.look-c { filter: none; opacity: 1; }
   </style>
 </head>
 <body>
   <div class="page">
 
     <!-- ===== Header ===== -->
-    <section class="masthead-card">
+    <section class="masthead-card cover-bg" id="mastheadCard">
     <header>
       <div class="title-block">
         <h1><a class="home-link" href="../index.html">阅读记录</a></h1>
@@ -1067,9 +1145,36 @@
     <div class="summary-nums">
     <span class="summary-value"><span id="total-books">—</span><span class="unit">本</span></span>
     <span class="summary-value"><span id="avg-reading-time">—</span><span class="unit">国</span></span>
-    <span class="summary-value"><span id="total-pages">—</span><span class="unit">页</span></span>
+    <span class="summary-value masthead-toggle-label"><span id="total-pages">—</span><span class="unit">页</span></span>
     </div></div>
     </section>
+    <script>
+      // 隐蔽开关：默认墨纸版，点统计里的「页」切换墨纸/窗景，选择与首页共用
+      (function () {
+        var card = document.getElementById('mastheadCard');
+        try {
+          if (localStorage.getItem('reading-tracker-masthead') === 'old') card.classList.remove('cover-bg');
+        } catch (e) {}
+        card.addEventListener('click', function (e) {
+          var label = document.querySelector('.masthead-toggle-label');
+          if (!label) return;
+          var r = label.getBoundingClientRect();
+          if (!(e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          var isNew = card.classList.toggle('cover-bg');
+          var bar = document.getElementById('globalSummary');
+          bar.style.display = 'none';
+          void bar.offsetHeight;
+          bar.style.display = '';
+          bar.querySelectorAll('.wall').forEach(function (wall) {
+            Array.from(wall.children).forEach(function (img) { wall.appendChild(img); });
+          });
+          void bar.offsetHeight;
+          try { localStorage.setItem('reading-tracker-masthead', isNew ? 'new' : 'old'); } catch (err) {}
+        }, true);
+      })();
+    </script>
 
     <div class="search-wrap" id="searchWrap">
       <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -1967,7 +2072,7 @@
     // ===== 封面墙横条：每次打开从本年的书里随机抽 32 本，按读完顺序排列 =====
     // 分档：有封面 1–7 本整张横幅不显示；池子不超过可见格子数时循环重复填满、静态；
     // 超过可见格子数（手机 16 格、桌面 32 格）时，被光斑扫过的封面进入阴影后轮换成没出现过的。
-    const WALL_SIZE = 32;
+    const WALL_SIZE = 48; // 墨纸版桌面 16×3；窗景版只显示前 32 格、手机墨纸版前 24 格
     // 轮换状态：cells[i] 为第 i 格当前展示的书（点封面开面板也读它，随轮换更新），
     // queue 为还没出现过的书；litOnce[i] 表示当前封面已被光斑扫过一次；busy[i] 表示该格正在换图
     const wallCycle = {
@@ -1975,6 +2080,9 @@
       bwImgs: [], colorImgs: [],
       litOnce: new Array(WALL_SIZE).fill(false),
       busy: new Array(WALL_SIZE).fill(false),
+      color: new Array(WALL_SIZE).fill(false),
+      hold: new Array(WALL_SIZE).fill(0),
+      pending: new Set(),
       lightX: -9999, lightY: -9999, visible: true
     };
 
@@ -1994,13 +2102,15 @@
 
     // 当前可见格子数：手机 8 列 × 2 行 = 16，桌面 16 列 × 2 行 = 32
     function visibleWallCount() {
-      return window.matchMedia('(max-width: 520px)').matches ? 16 : WALL_SIZE;
+      const cols = window.matchMedia('(max-width: 520px)').matches ? 8 : 16;
+      const ink = document.getElementById('mastheadCard').classList.contains('cover-bg');
+      return cols * (ink ? 3 : 2);
     }
 
     // 队列用完后重新洗牌（只避开当前可见格子上的书，保证不与可见墙面重复；
     // 手机上被隐藏的后 16 格不算上墙，其中的书可以进队列轮换进来）
     function refillWallQueue() {
-      const onWall = new Set(wallCycle.cells.slice(0, visibleWallCount()));
+      const onWall = new Set([...wallCycle.cells.slice(0, visibleWallCount()), ...wallCycle.pending]);
       wallCycle.queue = shuffleWall(wallCycle.pool.filter(b => !onWall.has(b)));
     }
 
@@ -2008,6 +2118,7 @@
     function watchWallSweep() {
       const bar = document.getElementById('globalSummary');
       if (!bar || !wallCycle.visible || document.hidden) return;
+      if (document.getElementById('mastheadCard').classList.contains('cover-bg')) return; // 墨纸版由翻页钟换图
       const narrow = window.matchMedia('(max-width: 520px)').matches;
       const cols = narrow ? 8 : 16;
       if (wallCycle.pool.length <= cols * 2) return; // 池子不超过可见格子数，不轮换
@@ -2044,7 +2155,119 @@
         imgs.forEach(img => { img.src = wallCoverUrl(next); img.style.opacity = ''; });
         setTimeout(() => imgs.forEach(img => img.classList.remove('wall-swapping')), 650);
       } catch (e) { /* 加载失败就跳过这本 */ }
-      finally { wallCycle.busy[pick] = false; }
+      finally { wallCycle.busy[pick] = false; wallCycle.pending.delete(next); }
+    }
+
+
+    // 铺墙选书：池子≥48 随机抽 48 本按读完顺序；池子<48 贪心重复填满，
+    // 避开左邻与上邻同封面，并尽量让每本出现次数均匀
+    function fillWallCells(pool) {
+      const cols = window.matchMedia('(max-width: 520px)').matches ? 8 : 16;
+      if (pool.length >= WALL_SIZE) {
+        return shuffleWall([...pool]).slice(0, WALL_SIZE)
+          .sort((a, b) => String(a.finish).localeCompare(String(b.finish)));
+      }
+      const counts = new Map(pool.map(b => [b, 0]));
+      const cells = [];
+      for (let i = 0; i < WALL_SIZE; i++) {
+        const left = i % cols ? cells[i - 1] : null;
+        const up = i >= cols ? cells[i - cols] : null;
+        let cand = pool.filter(b => b !== left && b !== up);
+        if (!cand.length) cand = pool;
+        cand.sort((a, b) => counts.get(a) - counts.get(b) || Math.random() - 0.5);
+        const pick = cand[0];
+        counts.set(pick, counts.get(pick) + 1);
+        cells.push(pick);
+      }
+      return cells;
+    }
+
+    // ── 翻页钟（墨纸版）：池子≥48 翻页换书；池子<48 只翻同一本、彩色停留后回黑白 ──
+    const WALL_FLIP = { ms: 1000, persp: 4 };
+    function scheduleWallFlip() {
+      if (wallCycle.flipTimer) return;
+      const narrow = window.matchMedia('(max-width: 520px)').matches;
+      const gap = (narrow ? 600 : 250) + Math.random() * (narrow ? 900 : 1250);
+      wallCycle.flipTimer = setTimeout(() => { wallCycle.flipTimer = null; flipRandomWallCells(); scheduleWallFlip(); }, gap);
+    }
+    function flipRandomWallCells() {
+      const card = document.getElementById('mastheadCard');
+      const bar = document.getElementById('globalSummary');
+      if (!card || !bar || !card.classList.contains('cover-bg')) return;
+      if (bar.classList.contains('cover-bar-plain')) return;
+      if (!wallCycle.visible || document.hidden || bar.matches(':focus-within')) return;
+      const narrow = window.matchMedia('(max-width: 520px)').matches;
+      const cols = narrow ? 8 : 16;
+      const cellW = bar.clientWidth / cols;
+      const candidates = [];
+      for (let i = 0; i < cols * 3; i++) {
+        if (wallCycle.busy[i] || !wallCycle.cells[i]) continue;
+        const cx = (i % cols + 0.5) * cellW;
+        if (Math.floor(i / cols) === 0 && cx > bar.clientWidth * 0.38) continue; // 年份下方冻结
+        candidates.push(i);
+      }
+      const picks = shuffleWall(candidates).slice(0, narrow ? 2 : 5);
+      picks.forEach(i => {
+        let next = wallCycle.cells[i]; // 书少时翻同一本，不换书
+        if (wallCycle.pool.length >= WALL_SIZE) {
+          if (!wallCycle.queue.length) refillWallQueue();
+          next = wallCycle.queue.shift() || next;
+          if (next !== wallCycle.cells[i]) wallCycle.pending.add(next);
+        }
+        flipWallCell(i, cols, cellW, next);
+      });
+    }
+    function buildWallFlip(prevUrl, nextUrl, col, row, persp, wasColor) {
+      const el = document.createElement('div');
+      el.className = 'flip';
+      el.style.gridColumn = col + ' / ' + (col + 1);
+      el.style.gridRow = row + ' / ' + (row + 1);
+      el.style.perspective = persp + 'px';
+      const half = (cls, url, look) => {
+        const h = document.createElement('div');
+        h.className = 'flip-half ' + cls;
+        const i = document.createElement('i');
+        i.className = look;
+        i.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
+        h.appendChild(i);
+        return h;
+      };
+      el.append(
+        half('flip-top flip-static', nextUrl, 'look-c'),
+        half('flip-bottom flip-static', prevUrl, wasColor ? 'look-c' : 'look-g'),
+        half('flip-bottom flip-flap-bottom', nextUrl, 'look-c'),
+        half('flip-top flip-flap-top', prevUrl, wasColor ? 'look-c' : 'look-g')
+      );
+      return el;
+    }
+    async function flipWallCell(pick, cols, cellW, next) {
+      wallCycle.busy[pick] = true;
+      let overlays = [];
+      try {
+        const nextUrl = wallCoverUrl(next);
+        const pre = new Image();
+        pre.src = nextUrl;
+        await pre.decode();
+        const prevUrl = wallCoverUrl(wallCycle.cells[pick]);
+        const col = pick % cols + 1, row = Math.floor(pick / cols) + 1;
+        const wasColor = wallCycle.color[pick];
+        clearTimeout(wallCycle.hold[pick]);
+        const wall = document.querySelector('.wall-color');
+        const el = buildWallFlip(prevUrl, nextUrl, col, row, WALL_FLIP.persp * cellW, wasColor);
+        wall.appendChild(el); overlays = [el];
+        wallCycle.color[pick] = true;
+        if (wallCycle.colorImgs[pick]) wallCycle.colorImgs[pick].classList.add('on');
+        await new Promise(resolve => setTimeout(resolve, WALL_FLIP.ms));
+        wallCycle.cells[pick] = next;
+        const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
+        imgs.forEach(img => { img.src = nextUrl; });
+        await Promise.all(imgs.map(img => img.decode().catch(() => {})));
+        wallCycle.hold[pick] = setTimeout(() => {
+          if (wallCycle.colorImgs[pick]) wallCycle.colorImgs[pick].classList.remove('on');
+          wallCycle.color[pick] = false;
+        }, 3000);
+      } catch (e) { /* 加载失败就跳过这本 */ }
+      finally { overlays.forEach(el => el.remove()); wallCycle.busy[pick] = false; wallCycle.pending.delete(next); }
     }
 
     (function () {
@@ -2058,12 +2281,12 @@
       }
       // 铺墙：随机抽 32 本按读完顺序排；队列为不在可见格子上的书（洗牌）
       const buildWall = () => {
-        const picks = shuffleWall([...pool]).slice(0, WALL_SIZE)
-          .sort((a, b) => String(a.finish).localeCompare(String(b.finish)));
-        wallCycle.cells = Array.from({ length: WALL_SIZE }, (_, i) => picks[i % picks.length]);
-        const onWall = new Set(wallCycle.cells.slice(0, visibleWallCount()));
+        wallCycle.cells = fillWallCells(pool);
+        const onWall = new Set(wallCycle.cells);
         wallCycle.queue = shuffleWall(pool.filter(b => !onWall.has(b)));
         wallCycle.litOnce.fill(false);
+        wallCycle.color.fill(false);
+        wallCycle.hold.forEach(t => clearTimeout(t));
         const layers = [
           [document.querySelector('.wall-bw'), 'bwImgs'],
           [document.querySelector('.wall-color'), 'colorImgs']
@@ -2090,9 +2313,10 @@
       if (!still && pool.length > 16) {
         setInterval(watchWallSweep, 100);
       }
+      if (!still) scheduleWallFlip();
       bar.addEventListener('click', e => {
         if (e.defaultPrevented) return; // 划动看封面后抬手
-        const n = [...document.querySelectorAll('.wall-bw img')].findIndex(img => {
+        const n = [...document.querySelectorAll('.wall-color img')].findIndex(img => {
           const r = img.getBoundingClientRect();
           return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom;
         });
