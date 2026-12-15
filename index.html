@@ -1201,7 +1201,6 @@
       for (let i = 0; i < cols * 3; i++) {
         if (wallCycle.busy[i]) continue;
         const cx = (i % cols + 0.5) * cellW;
-        if (!narrow && Math.floor(i / cols) === 0 && cx > bar.clientWidth * 0.38) continue;
         candidates.push(i);
       }
       // 同步预取新书，避免并发 refill 重复取书
