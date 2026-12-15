@@ -2224,7 +2224,7 @@ const template = `<!DOCTYPE html>
       picks.forEach(i => {
         const next = newCount-- > 0 && wallCycle.spare.length ? wallCycle.spare.shift() : wallCycle.cells[i]; // 备用均匀分散到各批
         if (next !== wallCycle.cells[i]) wallCycle.pending.add(next);
-        setTimeout(() => flipWallCell(i, cols, cellW, next), Math.random() * 800); // 每批3张0-0.8秒错落
+        setTimeout(() => flipWallCell(i, cols, cellW, next, true, false), Math.random() * 800); // 每批3张0-0.8秒错落
       });
       if (!wallCycle.remaining.size) { // 攒满全彩：停1秒后全体翻灰，开始下一轮
         wallCycle.phase = 'full';
