@@ -857,6 +857,11 @@
           bar.style.display = 'none';
           void bar.offsetHeight;
           bar.style.display = '';
+          // Safari 切换后封面格位置残留，把封面节点逐个摘下再放回，逼它重新排版
+          bar.querySelectorAll('.wall').forEach(function (wall) {
+            Array.from(wall.children).forEach(function (img) { wall.appendChild(img); });
+          });
+          void bar.offsetHeight;
           try { localStorage.setItem('reading-tracker-masthead', isNew ? 'new' : 'old'); } catch (err) {}
         });
       })();
