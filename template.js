@@ -1108,7 +1108,7 @@ const template = `<!DOCTYPE html>
     @media (max-width: 520px) {
       .masthead-card.cover-bg { aspect-ratio: 1.845; }
       .masthead-card.cover-bg header { padding: 18px 20px 0; }
-      .masthead-card.cover-bg .title-block p { transform: translateY(6px); }
+      .masthead-card.cover-bg .title-block p { transform: translateY(-3px); }
       .masthead-card.cover-bg .year-badge { inset-block-start: 12px; inset-inline-end: 20px; }
       .masthead-card.cover-bg .summary-nums { padding: 0 20px 12px; }
       .masthead-card.cover-bg .wall img:nth-child(n+17) { display: block; }
@@ -1136,8 +1136,8 @@ const template = `<!DOCTYPE html>
     @keyframes flipShadeIn { to { opacity: 0.5; } }
     @keyframes flipShadeOut { to { opacity: 0; } }
     @keyframes flipSeam { 0%, 85% { opacity: 0.3; } 100% { opacity: 0; } }
-    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1); opacity: 0.5; } /* 与静止灰同配方：灰度50%压墙底色 */
-    .masthead-card.cover-bg .flip-half > i.look-c { filter: saturate(1.3) brightness(1) contrast(1.1); opacity: 1; } /* 与静止彩色同滤镜 */
+    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1) contrast(0.909); opacity: 0.5; } /* 与静止灰同配方：灰度50%压墙底色 */
+    .masthead-card.cover-bg .flip-half > i.look-c { filter: none; opacity: 1; } /* 与静止彩色同滤镜 */
   </style>
 </head>
 <body>
