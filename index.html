@@ -755,7 +755,7 @@
     .masthead-card.cover-bg {
       overflow: hidden; padding: 0; aspect-ratio: 3.691; /* 桌面 16 列 × 3 行封面自然高度 */
       /* 彩色层参数对齐原型：窗景版的 brightness(1.2)/0.62 在整卡背景上太泛白 */
-      --wall-color-filter: saturate(1.07) brightness(1.03); --wall-color-opacity: 0.93;
+      --wall-color-filter: saturate(1.07) brightness(1.1); --wall-color-opacity: 1;
     }
     .masthead-card.cover-bg header {
       position: relative; z-index: 4; min-height: 0; margin: 0; padding: 22px 22px 0;
@@ -797,7 +797,7 @@
     .masthead-card:not(.cover-bg) .wall img:nth-child(n+33) { display: none; }
     .masthead-card.cover-bg .global-summary::after {
       content: ''; display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 1;
-      background: linear-gradient(180deg, rgba(250,249,246,0.60) 0%, rgba(250,249,246,0.48) 30%, rgba(250,249,246,0.10) 60%, rgba(250,249,246,0.03) 82%, rgba(250,249,246,0.25) 100%);
+      background: linear-gradient(180deg, rgba(250,249,246,0.20) 0%, rgba(250,249,246,0.20) 60%, rgba(250,249,246,0.20) 100%);
     }
     .masthead-card.cover-bg .summary-nums {
       z-index: 3; padding: 0 22px 16px;
@@ -850,10 +850,10 @@
     /* 墨纸版逐格彩色：去光带，翻上来的封面彩色停留 3 秒后回黑白 */
     .masthead-card.cover-bg .wall-bw { display: none; }
     .masthead-card.cover-bg .wall-color { -webkit-mask-image: none; mask-image: none; }
-    .masthead-card.cover-bg .wall-color img { filter: grayscale(1); opacity: 0.8; transition: filter 0.6s ease, opacity 0.6s ease; }
+    .masthead-card.cover-bg .wall-color img { filter: grayscale(1); opacity: 0.5; transition: filter 0.6s ease, opacity 0.6s ease; }
     .masthead-card.cover-bg .wall-color img.on { filter: none; opacity: 1; }
     .masthead-card.cover-bg .cover-bar:focus-within .wall-color img { filter: none; opacity: 1; }
-    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1); opacity: 0.8; }
+    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1); opacity: 0.5; }
     .masthead-card.cover-bg .flip-half > i.look-c { filter: none; opacity: 1; }
   </style>
 </head>
