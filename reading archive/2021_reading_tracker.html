@@ -2208,13 +2208,7 @@
       const picks = shuffleWall([...wallCycle.remaining]).slice(0, 3); // 集合制：挑中即移除，绝不重复翻
       picks.forEach(i => wallCycle.remaining.delete(i));
       picks.forEach(i => {
-        let next = wallCycle.cells[i]; // 书少时翻同一本，不换书
-        if (wallCycle.pool.length >= WALL_SIZE) {
-          if (!wallCycle.queue.length) refillWallQueue();
-          next = wallCycle.queue.shift() || next;
-          if (next !== wallCycle.cells[i]) wallCycle.pending.add(next);
-        }
-        flipWallCell(i, cols, cellW, next);
+        flipWallCell(i, cols, cellW, wallCycle.cells[i]); // 年度页池子小，翻页不换书，只翻同一本变彩色
       });
       if (!wallCycle.remaining.size) { // 攒满全彩：停1秒后全体翻灰，开始下一轮
         wallCycle.phase = 'full';
