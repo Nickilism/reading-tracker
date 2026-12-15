@@ -1057,7 +1057,7 @@
     .masthead-card.cover-bg header { position: relative; z-index: 4; min-height: 0; margin: 0; padding: 22px 22px 0; pointer-events: none; }
     .masthead-card.cover-bg .title-block a { pointer-events: auto; }
     .masthead-card.cover-bg .title-block h1 { line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,0.55), 0 0 14px rgba(250,249,246,0.75); }
-    .masthead-card.cover-bg .title-block p { color: #6f6a61; }
+    .masthead-card.cover-bg .title-block p { color: #6f6a61; transform: translateY(-4px); /* 下边缘与第一行封面下边缘对齐 */ }
     .masthead-card.cover-bg .year-badge { color: rgba(26,24,23,0.20); font-weight: 900; inset-block-start: 11px; inset-inline-end: 22px; transform: translateZ(0); }
     .masthead-card.cover-bg .global-summary { position: absolute; inset: 0; border: 0; border-radius: 0; margin: 0; }
     .masthead-card.cover-bg .wall { grid-template-rows: repeat(3, minmax(0, 1fr)); height: 100%; }
@@ -1096,6 +1096,7 @@
     @media (max-width: 520px) {
       .masthead-card.cover-bg { aspect-ratio: 1.845; }
       .masthead-card.cover-bg header { padding: 18px 20px 0; }
+      .masthead-card.cover-bg .title-block p { transform: translateY(-6px); }
       .masthead-card.cover-bg .year-badge { inset-block-start: 12px; inset-inline-end: 20px; }
       .masthead-card.cover-bg .summary-nums { padding: 0 20px 12px; }
       .masthead-card.cover-bg .wall img:nth-child(n+17) { display: block; }
