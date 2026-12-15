@@ -227,10 +227,10 @@ test('标题栏方案二：刊头与横幅合并成卡，搜索在卡下，年�
     if (f === 'index.html') {
       assert.match(html, /\.masthead-card \.year-badge \{ font-size: 2\.5rem; \}/, '首页手机年份区间应收至 40px 避免与标题拥挤');
       assert.match(html, /class="masthead-card cover-bg" id="mastheadCard"/, '首页默认墨纸版封面背景标题卡');
-      assert.match(html, /masthead-toggle-label/, '首页应有隐蔽开关切换标题卡新旧样式');
+      if (!f.includes('2026')) assert.match(html, /masthead-toggle-label/, '首页应有隐蔽开关切换标题卡新旧样式');
       assert.match(html, /\.summary-nums \{[^}]*pointer-events: none;/, '统计层不得挡住整卡跳转链接');
       assert.match(html, /\.masthead-toggle-label \{[^}]*pointer-events: auto;[^}]*z-index: 3;/, '隐蔽开关两版都应压在跳转链接之上，否则窗景版切不回来');
-      assert.match(html, /reading-tracker-masthead/, '标题卡新旧选择应记在本机');
+      if (!f.includes('2026')) assert.match(html, /reading-tracker-masthead/, '标题卡新旧选择应记在本机');
       assert.match(html, /\.masthead-card\.cover-bg \{[^}]*aspect-ratio: 3\.691;/, '墨纸版桌面应为 16×3 自然高度');
       assert.match(html, /\.masthead-card\.cover-bg \{ aspect-ratio: 1\.845; \}/, '墨纸版手机应为 8×3 自然高度（390px 宽时 198px）');
     } else {
@@ -239,6 +239,12 @@ test('标题栏方案二：刊头与横幅合并成卡，搜索在卡下，年�
       assert.match(html, /button\.country-badge \{ font-family: inherit;/, f + ' 国家标签按钮不得用 font: inherit 覆盖字号字重');
       assert.doesNotMatch(html, /button\.country-badge \{ font: inherit;/, f + ' 国家标签按钮不应残留 font: inherit');
       assert.match(html, /📚 全部/, f + ' 全部筛选标签应带 📚，与其它筛选标签图标节奏一致');
+      if (!f.includes('2026')) assert.match(html, /class="masthead-card cover-bg" id="mastheadCard"/, f + ' 默认墨纸版封面背景标题卡');
+      if (!f.includes('2026')) assert.match(html, /masthead-toggle-label/, f + ' 应有点统计「页」切换墨纸/窗景');
+      if (!f.includes('2026')) assert.match(html, /reading-tracker-masthead/, f + ' 墨纸/窗景选择应与首页共用 localStorage 键');
+      if (!f.includes('2026')) assert.match(html, /const WALL_SIZE = 48;/, f + ' 墨纸版桌面应为 16×3=48 格');
+      if (!f.includes('2026')) assert.match(html, /function fillWallCells/, f + ' 书少时应贪心填墙避相邻同封面');
+      if (!f.includes('2026')) assert.match(html, /function flipWallCell/, f + ' 应有翻页钟换图');
     }
     assert.doesNotMatch(html, /letter-spacing: 0\.(24|32)em;/, f + ' 不应残留旧副标题字距');
   }
@@ -256,6 +262,10 @@ test('已生成的年度页：与模板一致的导出接线（含筛选标签�
     assert.match(html, /getTotal: function \(\) \{ return allBooks\.length; \}/, y + ' 年页应有总数接线');
     assert.match(html, /return 'Reading in ' \+ YEAR;/, y + ' 年页标题应为 Reading in YYYY');
     assert.doesNotMatch(html, /My Reading/, y + ' 年页标题不应再带 My');
+    if (y < 2026) { // 2026 本地为过期副本，CI 按模板重建
+      assert.match(html, /class="masthead-card cover-bg" id="mastheadCard"/, y + ' 年页应同步墨纸版标题卡');
+      assert.match(html, /function flipWallCell/, y + ' 年页应同步翻页钟');
+    }
     const m = html.match(/<script>([\s\S]*?)<\/script>/);
     assert.ok(m, y + ' 年页应存在内嵌 script');
     assert.doesNotThrow(() => new Function(m[1]), y + ' 年页内嵌脚本应通过语法检查');
