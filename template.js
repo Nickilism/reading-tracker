@@ -1079,6 +1079,7 @@ const template = `<!DOCTYPE html>
     .masthead-card.cover-bg .wall img:nth-child(n+49) { display: none; }
     .masthead-card.cover-bg .wall-color img { filter: grayscale(1); opacity: 0.5; transition: filter 0.6s ease, opacity 0.6s ease; }
     .masthead-card.cover-bg .wall-color img.on { filter: none; opacity: 1; }
+    .masthead-card.cover-bg .wall-color img.no-trans { transition: none; }
     .masthead-card.cover-bg .cover-bar:focus-within .wall-color img { filter: none; opacity: 1; }
     .masthead-card.cover-bg .global-summary::after {
       content: ''; display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 1;
@@ -2269,7 +2270,7 @@ const template = `<!DOCTYPE html>
         const el = buildWallFlip(prevUrl, nextUrl, col, row, WALL_FLIP.persp * cellW, wasColor, toColor);
         wall.appendChild(el); overlays = [el];
         wallCycle.color[pick] = toColor;
-        if (wallCycle.colorImgs[pick]) wallCycle.colorImgs[pick].classList.toggle('on', toColor);
+        if (wallCycle.colorImgs[pick]) { const ci = wallCycle.colorImgs[pick]; ci.classList.add('no-trans'); ci.classList.toggle('on', toColor); requestAnimationFrame(() => ci.classList.remove('no-trans')); }
         await new Promise(resolve => setTimeout(resolve, WALL_FLIP.ms));
         wallCycle.cells[pick] = next;
         const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
@@ -2287,7 +2288,7 @@ const template = `<!DOCTYPE html>
       finally { overlays.forEach(el => el.remove()); wallCycle.busy[pick] = false; wallCycle.pending.delete(next); }
     }
 
-    // ── 10 秒循环：整面彩色 3 秒 → 全体翻黑白 → 随机翻页 → 第10秒黑白格翻彩色 ──
+    // ── 15 秒循环：整面彩色 3 秒 → 全体翻黑白 → 随机翻页 → 第15秒黑白格翻彩色 ──
     function setAllWallColor(on) {
       const cols = window.matchMedia('(max-width: 520px)').matches ? 8 : 16;
       for (let i = 0; i < cols * 3; i++) {
@@ -2335,7 +2336,7 @@ const template = `<!DOCTYPE html>
         wallCycle.cycleTimers.push(setTimeout(tick, ms));
       };
       later(3000, () => flipAllWall(false));
-      later(10000, () => { flipAllWall(true); wallCycleRound(false); });
+      later(15000, () => { flipAllWall(true); wallCycleRound(false); });
     }
     function startWallCycle() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
