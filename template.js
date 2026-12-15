@@ -1118,7 +1118,7 @@ const template = `<!DOCTYPE html>
     /* ===== 翻页钟：墨纸版随机格子翻页 ===== */
     .flip { position: absolute; inset: 0; z-index: 1; perspective: 200px; pointer-events: none; }
     .flip::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: #000; opacity: 0.3; z-index: 5; animation: flipSeam 1s linear forwards; }
-    .flip-half { background: var(--bg-card, #fff); position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .flip-half { background: #d8d4ce; position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
     .flip-half > i { position: absolute; left: 0; right: 0; height: 200%; background-size: cover; background-position: center; background-repeat: no-repeat; }
     .flip-top { top: 0; transform-origin: 50% 100%; }
     .flip-top > i { top: 0; }
