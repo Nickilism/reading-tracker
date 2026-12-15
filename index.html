@@ -724,6 +724,7 @@
       padding: 0 14px 10px; gap: 16px; text-shadow: var(--wall-halo);
     }
     .cover-bar .summary-item { flex: none; padding: 0; min-width: 0; text-align: left; }
+    .masthead-toggle-label { cursor: pointer; }
     .cover-bar .summary-value { color: var(--wall-text); font-size: 1.05rem; line-height: 1.25; }
     .cover-bar .summary-item + .summary-item { border-left: 0; }
     .cover-bar .summary-link { touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -840,17 +841,18 @@
       <div class="wall wall-color" aria-hidden="true"></div>
       <div class="summary-nums" id="summaryNums"></div>
     </div>
-    <button type="button" class="masthead-toggle" id="mastheadToggle" aria-label="切换标题卡新旧样式" title="切换标题卡新旧样式">◐</button>
     </section>
     <script>
-      // 隐蔽开关：默认墨纸新版，点右下角小圆钮切回旧版，选择记在本机
+      // 隐蔽开关：默认墨纸新版，点统计里的「页」切换新旧版，选择记在本机
       (function () {
         var card = document.getElementById('mastheadCard');
-        var btn = document.getElementById('mastheadToggle');
+        var btn = document.getElementById('summaryNums');
         try {
           if (localStorage.getItem('reading-tracker-masthead') === 'old') card.classList.remove('cover-bg');
         } catch (e) {}
         btn.addEventListener('click', function (e) {
+          if (!e.target.closest('.masthead-toggle-label')) return;
+          e.preventDefault();
           e.stopPropagation();
           var isNew = card.classList.toggle('cover-bg');
           // Safari 切换后不重算横幅高度，强制一次重排
@@ -982,7 +984,7 @@
         <div class="summary-item">
           <span class="summary-value">${totals.years}<span class="value-unit">年</span></span>
         </div>
-        <div class="summary-item">
+        <div class="summary-item masthead-toggle-label" title="切换标题卡新旧样式">
           <span class="summary-value">${fmt(totals.totalPages)}<span class="value-unit">页</span></span>
         </div>`;
 
