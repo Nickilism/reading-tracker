@@ -847,6 +847,14 @@
     @keyframes flipShadeIn { to { opacity: 0.5; } }
     @keyframes flipShadeOut { to { opacity: 0; } }
     @keyframes flipSeam { 0%, 85% { opacity: 0.3; } 100% { opacity: 0; } }
+    /* 墨纸版逐格彩色：去光带，翻上来的封面彩色停留 3 秒后回黑白 */
+    .masthead-card.cover-bg .wall-bw { display: none; }
+    .masthead-card.cover-bg .wall-color { -webkit-mask-image: none; mask-image: none; }
+    .masthead-card.cover-bg .wall-color img { filter: grayscale(1); opacity: 0.8; transition: filter 0.6s ease, opacity 0.6s ease; }
+    .masthead-card.cover-bg .wall-color img.on { filter: none; opacity: 1; }
+    .masthead-card.cover-bg .cover-bar:focus-within .wall-color img { filter: none; opacity: 1; }
+    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1); opacity: 0.8; }
+    .masthead-card.cover-bg .flip-half > i.look-c { filter: none; opacity: 1; }
   </style>
 </head>
 <body>
@@ -1066,6 +1074,8 @@
       bwImgs: [], colorImgs: [],
       litOnce: new Array(WALL_SIZE).fill(false),
       busy: new Array(WALL_SIZE).fill(false),
+      color: new Array(WALL_SIZE).fill(false),
+      hold: new Array(WALL_SIZE).fill(0),
       lightX: -9999, lightY: -9999, visible: true
     };
 
@@ -1201,25 +1211,26 @@
         if (next) flipWallCell(i, cols, cellW, next);
       });
     }
-    function buildWallFlip(prevUrl, nextUrl, col, row, persp) {
+    function buildWallFlip(prevUrl, nextUrl, col, row, persp, wasColor) {
       const el = document.createElement('div');
       el.className = 'flip';
       el.style.gridColumn = col + ' / ' + (col + 1);
       el.style.gridRow = row + ' / ' + (row + 1);
       el.style.perspective = persp + 'px';
-      const half = (cls, url) => {
+      const half = (cls, url, look) => {
         const h = document.createElement('div');
         h.className = 'flip-half ' + cls;
         const i = document.createElement('i');
+        i.className = look;
         i.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
         h.appendChild(i);
         return h;
       };
       el.append(
-        half('flip-top flip-static', nextUrl),
-        half('flip-bottom flip-static', prevUrl),
-        half('flip-bottom flip-flap-bottom', nextUrl),
-        half('flip-top flip-flap-top', prevUrl)
+        half('flip-top flip-static', nextUrl, 'look-c'),
+        half('flip-bottom flip-static', prevUrl, wasColor ? 'look-c' : 'look-g'),
+        half('flip-bottom flip-flap-bottom', nextUrl, 'look-c'),
+        half('flip-top flip-flap-top', prevUrl, wasColor ? 'look-c' : 'look-g')
       );
       return el;
     }
@@ -1233,14 +1244,22 @@
         await pre.decode();
         const prevUrl = wallCoverUrl(wallCycle.cells[pick]);
         const col = pick % cols + 1, row = Math.floor(pick / cols) + 1;
-        overlays = [document.querySelector('.wall-bw'), document.querySelector('.wall-color')]
-          .filter(Boolean)
-          .map(wall => { const el = buildWallFlip(prevUrl, nextUrl, col, row, WALL_FLIP.persp * cellW); wall.appendChild(el); return el; });
+        const wasColor = wallCycle.color[pick];
+        clearTimeout(wallCycle.hold[pick]);
+        const wall = document.querySelector('.wall-color');
+        const el = buildWallFlip(prevUrl, nextUrl, col, row, WALL_FLIP.persp * cellW, wasColor);
+        wall.appendChild(el); overlays = [el];
+        wallCycle.color[pick] = true;
+        if (wallCycle.colorImgs[pick]) wallCycle.colorImgs[pick].classList.add('on');
         await new Promise(resolve => setTimeout(resolve, WALL_FLIP.ms));
         wallCycle.cells[pick] = next;
         const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
         imgs.forEach(img => { img.src = nextUrl; });
         await Promise.all(imgs.map(img => img.decode().catch(() => {})));
+        wallCycle.hold[pick] = setTimeout(() => {
+          if (wallCycle.colorImgs[pick]) wallCycle.colorImgs[pick].classList.remove('on');
+          wallCycle.color[pick] = false;
+        }, 3000);
       } catch (e) { /* 加载失败就跳过这本 */ }
       finally { overlays.forEach(el => el.remove()); wallCycle.busy[pick] = false; }
     }
