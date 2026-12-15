@@ -831,7 +831,7 @@
     .flip { position: absolute; z-index: 1; perspective: 200px; pointer-events: none; }
     .wall-bw .flip { filter: grayscale(1); }
     .flip::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: #000; opacity: 0.3; z-index: 5; animation: flipSeam 1s linear forwards; }
-    .flip-half { background: var(--wall-base); filter: saturate(1.05) brightness(1) contrast(1.02); position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .flip-half { background: var(--wall-base); filter: saturate(1) brightness(1.01) contrast(0.85); opacity: 0.83; position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
     .flip-half > i { position: absolute; left: 0; right: 0; height: 200%; background-size: cover; background-position: center; background-repeat: no-repeat; }
     .flip-top { top: 0; transform-origin: 50% 100%; }
     .flip-top > i { top: 0; }
@@ -850,6 +850,7 @@
     @keyframes flipSeam { 0%, 85% { opacity: 0.3; } 100% { opacity: 0; } }
     /* 墨纸版逐格彩色：去光带，翻上来的封面彩色停留 3 秒后回黑白 */
     .masthead-card.cover-bg .wall-bw { display: none; }
+    .masthead-card.cover-bg .cover-bar { --wall-color-filter: saturate(1) brightness(1.01) contrast(0.85); --wall-color-opacity: 0.83; }
     .masthead-card.cover-bg .wall-color { -webkit-mask-image: none; mask-image: none; }
     .masthead-card.cover-bg .wall-color img { filter: grayscale(1); opacity: 0.5; transition: filter 0.6s ease, opacity 0.6s ease; }
     .masthead-card.cover-bg .wall-color img.on { filter: none; opacity: 1; }

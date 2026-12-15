@@ -1062,6 +1062,7 @@
     .masthead-card.cover-bg .global-summary { position: absolute; inset: 0; border: 0; border-radius: 0; margin: 0; }
     .masthead-card.cover-bg .wall { grid-template-rows: repeat(3, minmax(0, 1fr)); height: 100%; }
     .masthead-card.cover-bg .wall-bw { display: none; }
+    .masthead-card.cover-bg .cover-bar { --wall-color-filter: saturate(1) brightness(1.01) contrast(0.85); --wall-color-opacity: 0.83; }
     .masthead-card.cover-bg .wall-color { -webkit-mask-image: none; mask-image: none; }
     .masthead-card.cover-bg .wall img { height: 100%; min-height: 0; aspect-ratio: auto; object-fit: cover; }
     .masthead-card.cover-bg .wall img:nth-child(n+49) { display: none; }
@@ -1107,7 +1108,7 @@
     /* ===== 翻页钟：墨纸版随机格子翻页 ===== */
     .flip { position: absolute; z-index: 1; perspective: 200px; pointer-events: none; }
     .flip::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: #000; opacity: 0.3; z-index: 5; animation: flipSeam 1s linear forwards; }
-    .flip-half { background: var(--wall-base); filter: saturate(1.05) brightness(1) contrast(1.02); position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .flip-half { background: var(--wall-base); filter: saturate(1) brightness(1.01) contrast(0.85); opacity: 0.83; position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
     .flip-half > i { position: absolute; left: 0; right: 0; height: 200%; background-size: cover; background-position: center; background-repeat: no-repeat; }
     .flip-top { top: 0; transform-origin: 50% 100%; }
     .flip-top > i { top: 0; }
