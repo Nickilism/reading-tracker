@@ -1076,6 +1076,7 @@
       busy: new Array(WALL_SIZE).fill(false),
       color: new Array(WALL_SIZE).fill(false),
       hold: new Array(WALL_SIZE).fill(0),
+      pending: new Set(),
       lightX: -9999, lightY: -9999, visible: true
     };
 
@@ -1124,7 +1125,7 @@
 
     // 队列用完后重新洗牌（避开当前正在展示的书，保证不与墙面重复）
     function refillWallQueue() {
-      const onWall = new Set(wallCycle.cells);
+      const onWall = new Set([...wallCycle.cells, ...wallCycle.pending]);
       wallCycle.queue = shuffleWall(wallCycle.pool.filter(b => !onWall.has(b)));
     }
 
@@ -1208,7 +1209,7 @@
       picks.forEach(i => {
         if (!wallCycle.queue.length) refillWallQueue();
         const next = wallCycle.queue.shift();
-        if (next) flipWallCell(i, cols, cellW, next);
+        if (next) { wallCycle.pending.add(next); flipWallCell(i, cols, cellW, next); }
       });
     }
     function buildWallFlip(prevUrl, nextUrl, col, row, persp, wasColor) {
@@ -1261,7 +1262,7 @@
           wallCycle.color[pick] = false;
         }, 3000);
       } catch (e) { /* 加载失败就跳过这本 */ }
-      finally { overlays.forEach(el => el.remove()); wallCycle.busy[pick] = false; }
+      finally { overlays.forEach(el => el.remove()); wallCycle.busy[pick] = false; wallCycle.pending.delete(next); }
     }
 
     // 彩色光斑：空闲时自动巡游，手指或鼠标放上去时跟随
