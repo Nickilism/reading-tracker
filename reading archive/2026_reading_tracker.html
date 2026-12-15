@@ -1052,7 +1052,7 @@
     .masthead-toggle-label { cursor: pointer; pointer-events: auto; position: relative; z-index: 3; }
     .masthead-card.cover-bg {
       overflow: hidden; padding: 0; aspect-ratio: 3.691;
-      --wall-color-filter: saturate(1.3) brightness(1) contrast(1.1); --wall-color-opacity: 1;
+      --wall-color-filter: saturate(1.05) brightness(1) contrast(1.02); --wall-color-opacity: 1;
     }
     .masthead-card.cover-bg header { position: relative; z-index: 4; min-height: 0; margin: 0; padding: 22px 22px 0; pointer-events: none; }
     .masthead-card.cover-bg .title-block a { pointer-events: auto; }
@@ -1071,7 +1071,7 @@
     .masthead-card.cover-bg .cover-bar:focus-within .wall-color img { filter: none; opacity: 1; }
     .masthead-card.cover-bg .global-summary::after {
       content: ''; display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 1;
-      background: linear-gradient(180deg, rgba(250,249,246,0.05) 0%, rgba(250,249,246,0.05) 60%, rgba(250,249,246,0.05) 100%);
+      background: radial-gradient(ellipse 55% 45% at 22% 18%, rgba(250,249,246,0.75), rgba(250,249,246,0.25) 55%, transparent 75%), rgba(250,249,246,0.05);
     }
     .masthead-card.cover-bg .summary-nums { z-index: 3; padding: 0 22px 16px; text-shadow: 0 1px 0 rgba(255,255,255,0.8), 0 0 12px rgba(250,249,246,0.9), 0 0 22px rgba(250,249,246,0.7); }
     /* 书少横幅隐藏时墨纸版退回普通标题卡 */
@@ -1089,7 +1089,7 @@
       .masthead-card.cover-bg .title-block h1 { text-shadow: 0 1px 8px rgba(0,0,0,0.55); }
       .masthead-card.cover-bg .title-block p { color: #b8b2aa; }
       .masthead-card.cover-bg .year-badge { color: rgba(255,255,255,0.20); }
-      .masthead-card.cover-bg { --wall-color-filter: saturate(1.3) brightness(1) contrast(1.1); --wall-color-opacity: 1; }
+      .masthead-card.cover-bg { --wall-color-filter: saturate(1.05) brightness(1) contrast(1.02); --wall-color-opacity: 1; }
       .masthead-card.cover-bg .global-summary::after { background: linear-gradient(180deg, rgba(15,15,17,0.05) 0%, rgba(15,15,17,0.05) 60%, rgba(15,15,17,0.05) 100%); }
       .masthead-card.cover-bg .summary-nums { text-shadow: 0 1px 8px rgba(0,0,0,0.75); }
     }
@@ -1107,7 +1107,7 @@
     /* ===== 翻页钟：墨纸版随机格子翻页 ===== */
     .flip { position: absolute; z-index: 1; perspective: 200px; pointer-events: none; }
     .flip::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: #000; opacity: 0.3; z-index: 5; animation: flipSeam 1s linear forwards; }
-    .flip-half { background: var(--wall-base); filter: saturate(1.3) brightness(1) contrast(1.1); position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .flip-half { background: var(--wall-base); filter: saturate(1.05) brightness(1) contrast(1.02); position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
     .flip-half > i { position: absolute; left: 0; right: 0; height: 200%; background-size: cover; background-position: center; background-repeat: no-repeat; }
     .flip-top { top: 0; transform-origin: 50% 100%; }
     .flip-top > i { top: 0; }
