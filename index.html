@@ -722,9 +722,12 @@
     .summary-nums {
       display: flex; justify-content: flex-start; align-items: flex-end;
       padding: 0 14px 10px; gap: 16px; text-shadow: var(--wall-halo);
+      /* 统计层铺满整卡但不挡点击：整卡跳转靠底下的 summary-link，只有「页」标签自己接点击 */
+      pointer-events: none;
     }
     .cover-bar .summary-item { flex: none; padding: 0; min-width: 0; text-align: left; }
-    .masthead-toggle-label { cursor: pointer; }
+    /* 隐蔽开关：两版都压在 summary-link（z-index:1）之上，否则窗景版点「页」会跳转、切不回来 */
+    .masthead-toggle-label { cursor: pointer; pointer-events: auto; position: relative; z-index: 3; }
     .cover-bar .summary-value { color: var(--wall-text); font-size: 1.05rem; line-height: 1.25; }
     .cover-bar .summary-item + .summary-item { border-left: 0; }
     .cover-bar .summary-link { touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -987,7 +990,7 @@
         <div class="summary-item">
           <span class="summary-value">${totals.years}<span class="value-unit">年</span></span>
         </div>
-        <div class="summary-item masthead-toggle-label" title="切换标题卡新旧样式">
+        <div class="summary-item masthead-toggle-label">
           <span class="summary-value">${fmt(totals.totalPages)}<span class="value-unit">页</span></span>
         </div>`;
 

@@ -228,6 +228,8 @@ test('标题栏方案二：刊头与横幅合并成卡，搜索在卡下，年�
       assert.match(html, /\.masthead-card \.year-badge \{ font-size: 2\.5rem; \}/, '首页手机年份区间应收至 40px 避免与标题拥挤');
       assert.match(html, /class="masthead-card cover-bg" id="mastheadCard"/, '首页默认墨纸版封面背景标题卡');
       assert.match(html, /masthead-toggle-label/, '首页应有隐蔽开关切换标题卡新旧样式');
+      assert.match(html, /\.summary-nums \{[^}]*pointer-events: none;/, '统计层不得挡住整卡跳转链接');
+      assert.match(html, /\.masthead-toggle-label \{[^}]*pointer-events: auto;[^}]*z-index: 3;/, '隐蔽开关两版都应压在跳转链接之上，否则窗景版切不回来');
       assert.match(html, /reading-tracker-masthead/, '标题卡新旧选择应记在本机');
       assert.match(html, /\.masthead-card\.cover-bg \{[^}]*aspect-ratio: 3\.691;/, '墨纸版桌面应为 16×3 自然高度');
       assert.match(html, /\.masthead-card\.cover-bg \{ aspect-ratio: 1\.845; \}/, '墨纸版手机应为 8×3 自然高度（390px 宽时 198px）');
