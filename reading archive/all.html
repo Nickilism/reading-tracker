@@ -2427,13 +2427,9 @@
       const narrow = window.matchMedia('(max-width: 520px)').matches;
       const cols = narrow ? 8 : 16;
       const cellW = bar.clientWidth / cols;
-      const candidates = [];
-      for (let i = 0; i < cols * 3; i++) {
-        if (wallCycle.busy[i] || !wallCycle.cells[i]) continue;
-        const cx = (i % cols + 0.5) * cellW;
-        candidates.push(i);
-      }
-      const picks = shuffleWall(candidates).slice(0, 3); // 累积式：每批随机3格变彩色后保持
+      if (!wallCycle.remaining) wallCycle.remaining = new Set(Array.from({length: cols * 3}, (_, i) => i).filter(i => wallCycle.cells[i]));
+      const picks = shuffleWall([...wallCycle.remaining]).slice(0, 3); // 集合制：挑中即移除，绝不重复翻
+      picks.forEach(i => wallCycle.remaining.delete(i));
       picks.forEach(i => {
         let next = wallCycle.cells[i]; // 书少时翻同一本，不换书
         if (wallCycle.pool.length >= WALL_SIZE) {
