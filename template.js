@@ -63,6 +63,7 @@ const template = `<!DOCTYPE html>
       --summary-shadow: 0 1px 3px rgba(0, 0, 0, 0.03), 0 4px 12px rgba(0, 0, 0, 0.04);
       --divider: rgba(0, 0, 0, 0.08);
       --header-dot: #0066cc;
+      --year-watermark: #e9e5e0;
       --star-empty: rgba(0, 0, 0, 0.15);
     }
 
@@ -92,6 +93,7 @@ const template = `<!DOCTYPE html>
         --summary-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 6px 16px rgba(0, 0, 0, 0.3);
         --divider: rgba(255, 255, 255, 0.08);
         --header-dot: #5ba4f0;
+        --year-watermark: #242428;
         --star-empty: rgba(255, 255, 255, 0.15);
       }
     }
@@ -102,7 +104,7 @@ const template = `<!DOCTYPE html>
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 2.5rem 1rem 2rem;
+      padding: 1.25rem 1rem 2rem;
       line-height: 1.5;
       transition: background 0.25s ease, color 0.25s ease;
       -webkit-font-smoothing: antialiased;
@@ -115,23 +117,50 @@ const template = `<!DOCTYPE html>
     }
 
     /* ===== Header ===== */
-    header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 1.25rem;
-      margin-bottom: 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 1rem;
+    /* 方案二：刊头与轮转光影横幅合并为一张卡，搜索移到卡下 */
+    .masthead-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 18px;
+      box-shadow: var(--card-shadow);
+      padding: 22px;
+      margin-bottom: 1rem;
+    }
+    .masthead-card header {
+      position: relative;
+      min-height: 64px;
+      margin-bottom: 18px;
+    }
+    .masthead-card:has(> .cover-bar-plain) header { margin-bottom: 0; }
+    .masthead-card .global-summary {
+      margin-bottom: 0;
+      border-radius: 12px;
+    }
+    .masthead-card .summary-link { border-radius: 12px; }
+    .title-block {
+      position: relative;
+      z-index: 1;
+    }
+    @media (max-width: 520px) {
+      .masthead-card {
+        border-radius: 16px;
+        padding: 18px;
+      }
+      .masthead-card header {
+        min-height: 58px;
+        margin-bottom: 16px;
+      }
+      .masthead-card .title-block h1 { font-size: 1.75rem; }
+      .masthead-card .title-block p { letter-spacing: 0.12em; }
     }
 
     .title-block h1 a { color: inherit; text-decoration: none; }
     .title-block h1 a:hover { opacity: 0.75; }
     .title-block h1 {
+      font-family: 'Noto Serif SC', serif;
       font-size: 1.75rem;
-      font-weight: 700;
-      letter-spacing: -0.625px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
       color: var(--text);
       line-height: 1.1;
     }
@@ -139,8 +168,8 @@ const template = `<!DOCTYPE html>
     .title-block p {
       font-size: 12px;
       color: var(--text-muted);
-      margin-top: 4px;
-      letter-spacing: 0.08em;
+      margin-top: 8px;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       font-weight: 500;
     }
@@ -149,11 +178,14 @@ const template = `<!DOCTYPE html>
       font-family: 'DM Serif Display', serif;
       font-size: 3rem;
       font-weight: 900;
-      color: var(--bg-alt);
+      color: var(--year-watermark);
       line-height: 1;
       user-select: none;
       letter-spacing: -1px;
-      margin-left: auto;
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block-start: -0.16em; /* DM Serif 数字字形在行框内偏低，上移与中文标题顶边光学对齐 */
+      pointer-events: none;
     }
 
     /* ── Search Input ───────────────── */
@@ -166,7 +198,7 @@ const template = `<!DOCTYPE html>
       width: 100%;
       padding: 0.7rem 2.6rem 0.7rem 2.6rem;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 1rem;
       color: var(--text);
       background: var(--bg-alt);
       border: none;
@@ -248,7 +280,7 @@ const template = `<!DOCTYPE html>
     }
 
     @media (min-width: 768px) {
-      .title-block h1 { font-size: 2.25rem; letter-spacing: -1px; }
+      .title-block h1 { font-size: 2.25rem; letter-spacing: 0.01em; }
       .year-badge { font-size: 4rem; }
     }
 
@@ -650,7 +682,7 @@ const template = `<!DOCTYPE html>
     @media (max-width: 480px) {
       /* Mobile: compact top header to match homepage (index.html) */
       body {
-        padding: 1.5rem 0.75rem 1.5rem;
+        padding: 1.25rem 0.75rem 1.5rem;
       }
       .title-block h1 {
         font-size: 1.55rem;
@@ -1030,6 +1062,7 @@ const template = `<!DOCTYPE html>
   <div class="page">
 
     <!-- ===== Header ===== -->
+    <section class="masthead-card">
     <header>
       <div class="title-block">
         <h1><a class="home-link" href="../index.html">阅读记录</a></h1>
@@ -1037,12 +1070,6 @@ const template = `<!DOCTYPE html>
       </div>
       <div class="year-badge">{{YEAR}}</div>
     </header>
-
-    <div class="search-wrap" id="searchWrap">
-      <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" class="search-input" id="searchInput" placeholder="搜索书名或作者..." aria-label="搜索书名或作者" autocomplete="off">
-      <button class="search-clear" id="searchClear" aria-label="清除搜索">✕</button>
-    </div>
 
     <!-- ===== Stats Grid ===== -->
     <div class="global-summary cover-bar" id="globalSummary" aria-label="本年书封墙">
@@ -1052,6 +1079,13 @@ const template = `<!DOCTYPE html>
     <span class="summary-value"><span id="avg-reading-time">—</span><span class="unit">国</span></span>
     <span class="summary-value"><span id="total-pages">—</span><span class="unit">页</span></span>
     </div></div>
+    </section>
+
+    <div class="search-wrap" id="searchWrap">
+      <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="搜索书名或作者..." aria-label="搜索书名或作者" autocomplete="off">
+      <button class="search-clear" id="searchClear" aria-label="清除搜索">✕</button>
+    </div>
 
     <!-- ===== Country Stats ===== -->
     <div class="country-section">

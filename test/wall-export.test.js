@@ -197,6 +197,35 @@ test('全部年份页：引用 export-wall.js，标题为 2019–当年，导出
   assert.doesNotThrow(() => new Function(m[1]), '接线后内嵌脚本仍应通过语法检查');
 });
 
+test('标题栏方案二：刊头与横幅合并成卡，搜索在卡下，年份字体不变', () => {
+  const files = [
+    'index.html',
+    'template.js',
+    'reading archive/all.html',
+    ...[2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026].map(y => 'reading archive/' + y + '_reading_tracker.html')
+  ];
+  for (const f of files) {
+    const html = fs.readFileSync(f, 'utf8');
+    const card = html.indexOf('<section class="masthead-card">');
+    const header = html.indexOf('<header>', card);
+    const banner = html.indexOf('id="globalSummary"', header);
+    const cardEnd = html.indexOf('</section>', banner);
+    const search = html.indexOf('class="search-wrap"', cardEnd);
+    assert.ok(card !== -1 && header > card && banner > header && cardEnd > banner && search > cardEnd,
+      f + ' 应为刊头卡（标题 + 横幅）在前、搜索框在卡后');
+    assert.match(html, /\.year-badge \{\n      font-family: 'DM Serif Display', serif;\n      font-size: 3rem;\n      font-weight: 900;\n      color: var\(--year-watermark\);/,
+      f + ' 年份应保留 DM Serif Display、3rem 与 900 字重');
+    assert.match(html, /--year-watermark: #e9e5e0;/, f + ' 浅色年份水印色应为 #e9e5e0');
+    assert.match(html, /--year-watermark: #242428;/, f + ' 深色年份水印色应为 #242428');
+    assert.match(html, /inset-block-start: -0\.16em;/, f + ' 年份数字应上移与中文标题顶边光学对齐');
+    assert.match(html, /\.title-block h1 \{\n      font-family: 'Noto Serif SC', serif;\n      font-size: 1\.75rem;\n      font-weight: 900;\n      letter-spacing: 0\.01em;/,
+      f + ' 标题应为 Noto Serif SC 900');
+    assert.match(html, /\.title-block p \{[\s\S]*?letter-spacing: 0\.16em;/, f + ' 桌面副标题字距应收紧到 0.16em');
+    assert.match(html, /\.masthead-card \.title-block p \{ letter-spacing: 0\.12em; \}/, f + ' 手机副标题字距应再收紧到 0.12em');
+    assert.doesNotMatch(html, /letter-spacing: 0\.(24|32)em;/, f + ' 不应残留旧副标题字距');
+  }
+});
+
 test('已生成的年度页：与模板一致的导出接线（含筛选标签与新标题）', () => {
   const years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
   for (const y of years) {
