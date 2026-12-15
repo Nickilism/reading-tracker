@@ -775,7 +775,10 @@
     .masthead-card.cover-bg .wall-bw::after { background: rgba(244,242,239,0.30); }
     .masthead-card.cover-bg .wall img { height: 100%; aspect-ratio: auto; object-fit: cover; }
     .masthead-card.cover-bg .wall img:nth-child(n+49) { display: none; }
-    .masthead-card:not(.cover-bg) .wall { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .masthead-card:not(.cover-bg) { aspect-ratio: auto; }
+    .masthead-card:not(.cover-bg) .global-summary { position: relative; inset: auto; }
+    .masthead-card:not(.cover-bg) .wall { grid-template-rows: repeat(2, minmax(0, 1fr)); height: auto; }
+    .masthead-card:not(.cover-bg) .wall-bw { height: auto; }
     .masthead-card:not(.cover-bg) .wall img:nth-child(n+33) { display: none; }
     .masthead-card.cover-bg .global-summary::after {
       content: ''; display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 1;
@@ -836,6 +839,11 @@
         btn.addEventListener('click', function (e) {
           e.stopPropagation();
           var isNew = card.classList.toggle('cover-bg');
+          // Safari 切换后不重算横幅高度，强制一次重排
+          var bar = document.getElementById('globalSummary');
+          bar.style.display = 'none';
+          void bar.offsetHeight;
+          bar.style.display = '';
           try { localStorage.setItem('reading-tracker-masthead', isNew ? 'new' : 'old'); } catch (err) {}
         });
       })();
