@@ -2309,7 +2309,7 @@ const template = `<!DOCTYPE html>
       for (let i = 0; i < cols * 3; i++) {
         if (!wallCycle.cells[i] || wallCycle.busy[i]) continue;
         if (wallCycle.color[i] === toColor) continue; // 已是目标色不动
-        jobs.push(new Promise(r => setTimeout(r, ((i % cols) + Math.floor(i / cols)) * 45)).then(() => flipWallCell(i, cols, cellW, wallCycle.cells[i], toColor, false))); // 波浪错峰，避免整面同时变色太突然
+        jobs.push(flipWallCell(i, cols, cellW, wallCycle.cells[i], toColor, false));
       }
       await Promise.all(jobs);
       if (!toColor && wallCycle.phase === 'toGray') {
