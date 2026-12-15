@@ -785,8 +785,9 @@
     .masthead-card.cover-bg .wall img:nth-child(n+49) { display: none; }
     .masthead-card:not(.cover-bg) { aspect-ratio: auto; }
     .masthead-card:not(.cover-bg) .global-summary { position: relative; inset: auto; }
-    .masthead-card:not(.cover-bg) .wall { grid-template-rows: repeat(2, minmax(0, 1fr)); height: auto; }
-    .masthead-card:not(.cover-bg) .wall-bw { height: auto; }
+    .masthead-card:not(.cover-bg) .wall { grid-template-rows: repeat(2, minmax(0, 1fr)); height: auto; align-content: start; }
+    .masthead-card:not(.cover-bg) .wall-bw { height: auto; aspect-ratio: 5.536; }
+    .masthead-card:not(.cover-bg) .wall img { height: 100%; aspect-ratio: 0.692; object-fit: contain; object-position: center; }
     .masthead-card:not(.cover-bg) .wall img:nth-child(n+33) { display: none; }
     .masthead-card.cover-bg .global-summary::after {
       content: ''; display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 1;
@@ -814,6 +815,7 @@
       .masthead-card.cover-bg .year-badge { inset-block-start: 12px; inset-inline-end: 20px; }
       .masthead-card.cover-bg .global-summary.cover-bar { --spot: 170px; }
       .masthead-card.cover-bg .wall-color { --band: calc(100% / 8 * 2.5); }
+      .masthead-card:not(.cover-bg) .wall-bw { aspect-ratio: 2.768; }
       .masthead-card.cover-bg .summary-nums { padding: 0 20px 12px; }
       .masthead-card.cover-bg .wall img:nth-child(n+17) { display: block; }
       .masthead-card.cover-bg .wall img:nth-child(n+25) { display: none; }
