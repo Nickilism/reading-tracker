@@ -1057,7 +1057,7 @@
     .masthead-card.cover-bg header { position: relative; z-index: 4; min-height: 0; margin: 0; padding: 22px 22px 0; pointer-events: none; }
     .masthead-card.cover-bg .title-block a { pointer-events: auto; }
     .masthead-card.cover-bg .title-block h1 { line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,0.55), 0 0 14px rgba(250,249,246,0.75); }
-    .masthead-card.cover-bg .title-block p { color: #6f6a61; }
+    .masthead-card.cover-bg .title-block p { color: #6f6a61; transform: translateY(-4px); /* 下边缘与第一行封面下边缘对齐 */ }
     .masthead-card.cover-bg .year-badge { color: rgba(26,24,23,0.20); font-weight: 900; inset-block-start: 11px; inset-inline-end: 22px; transform: translateZ(0); }
     .masthead-card.cover-bg .global-summary { position: absolute; inset: 0; border: 0; border-radius: 0; margin: 0; }
     .masthead-card.cover-bg .wall { grid-template-rows: repeat(3, minmax(0, 1fr)); height: 100%; }
@@ -1096,6 +1096,7 @@
     @media (max-width: 520px) {
       .masthead-card.cover-bg { aspect-ratio: 1.845; }
       .masthead-card.cover-bg header { padding: 18px 20px 0; }
+      .masthead-card.cover-bg .title-block p { transform: translateY(3px); }
       .masthead-card.cover-bg .year-badge { inset-block-start: 12px; inset-inline-end: 20px; }
       .masthead-card.cover-bg .summary-nums { padding: 0 20px 12px; }
       .masthead-card.cover-bg .wall img:nth-child(n+17) { display: block; }
@@ -1106,7 +1107,7 @@
     /* ===== 翻页钟：墨纸版随机格子翻页 ===== */
     .flip { position: absolute; inset: 0; z-index: 1; perspective: 200px; pointer-events: none; }
     .flip::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: #000; opacity: 0.3; z-index: 5; animation: flipSeam 1s linear forwards; }
-    .flip-half { background: #d8d4ce; position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .flip-half { background: #f4f2ef; position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
     .flip-half > i { position: absolute; left: 0; right: 0; height: 200%; background-size: cover; background-position: center; background-repeat: no-repeat; }
     .flip-top { top: 0; transform-origin: 50% 100%; }
     .flip-top > i { top: 0; }
@@ -1123,7 +1124,7 @@
     @keyframes flipShadeIn { to { opacity: 0.5; } }
     @keyframes flipShadeOut { to { opacity: 0; } }
     @keyframes flipSeam { 0%, 85% { opacity: 0.3; } 100% { opacity: 0; } }
-    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1); opacity: 0.5; }
+    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1) brightness(1.04) contrast(0.82); opacity: 1; }
     .masthead-card.cover-bg .flip-half > i.look-c { filter: none; opacity: 1; }
   </style>
 </head>
