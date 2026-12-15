@@ -707,8 +707,8 @@
     /* 格子比例锁定封面中位宽高比 0.692，封面完整显示不裁切；横条高度由封面墙撑起，随宽度走 */
     .wall-color, .wall::after, .summary-nums { position: absolute; inset: 0; }
     .wall { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
-    .wall-bw { position: relative; flex: 1; aspect-ratio: 5.536; } /* 16 列 × 0.692 ÷ 2 行，数据未到时先占位 */
-    .wall img { width: 100%; aspect-ratio: 0.692; object-fit: contain; }
+    .wall-bw { position: relative; flex: 1; min-height: 0; aspect-ratio: 5.536; } /* 16 列 × 0.692 ÷ 2 行，数据未到时先占位 */
+    .wall img { width: 100%; height: 100%; min-height: 0; aspect-ratio: 0.692; object-fit: contain; }
     .wall img.wall-swapping { transition: opacity 0.6s ease; }
     .wall-bw img { filter: grayscale(1); }
     .wall-bw::after { content: ''; background: var(--wall-veil); }
@@ -772,6 +772,7 @@
     .masthead-card.cover-bg .wall-bw::after { background: rgba(244,242,239,0.30); }
     .masthead-card.cover-bg .wall img { height: 100%; aspect-ratio: auto; object-fit: cover; }
     .masthead-card.cover-bg .wall img:nth-child(n+49) { display: none; }
+    .masthead-card:not(.cover-bg) .wall { grid-template-rows: repeat(2, minmax(0, 1fr)); }
     .masthead-card:not(.cover-bg) .wall img:nth-child(n+33) { display: none; }
     .masthead-card.cover-bg .global-summary::after {
       content: ''; display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 1;
