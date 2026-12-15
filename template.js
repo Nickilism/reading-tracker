@@ -1184,6 +1184,7 @@ const template = `<!DOCTYPE html>
           });
           void bar.offsetHeight;
           try { localStorage.setItem('reading-tracker-masthead', isNew ? 'new' : 'old'); } catch (err) {}
+          window.dispatchEvent(new CustomEvent('masthead-toggle', { detail: isNew }));
         }, true);
       })();
     </script>
@@ -2203,6 +2204,7 @@ const template = `<!DOCTYPE html>
       wallCycle.flipTimer = setTimeout(() => { wallCycle.flipTimer = null; flipRandomWallCells(); scheduleWallFlip(); }, gap);
     }
     function flipRandomWallCells() {
+      if (wallCycle.phase !== 'random') return;
       const card = document.getElementById('mastheadCard');
       const bar = document.getElementById('globalSummary');
       if (!card || !bar || !card.classList.contains('cover-bg')) return;
@@ -2228,7 +2230,7 @@ const template = `<!DOCTYPE html>
         flipWallCell(i, cols, cellW, next);
       });
     }
-    function buildWallFlip(prevUrl, nextUrl, col, row, persp, wasColor) {
+    function buildWallFlip(prevUrl, nextUrl, col, row, persp, wasColor, toColor = true) {
       const el = document.createElement('div');
       el.className = 'flip';
       el.style.gridColumn = col + ' / ' + (col + 1);
@@ -2244,14 +2246,14 @@ const template = `<!DOCTYPE html>
         return h;
       };
       el.append(
-        half('flip-top flip-static', nextUrl, 'look-c'),
+        half('flip-top flip-static', nextUrl, toColor ? 'look-c' : 'look-g'),
         half('flip-bottom flip-static', prevUrl, wasColor ? 'look-c' : 'look-g'),
-        half('flip-bottom flip-flap-bottom', nextUrl, 'look-c'),
+        half('flip-bottom flip-flap-bottom', nextUrl, toColor ? 'look-c' : 'look-g'),
         half('flip-top flip-flap-top', prevUrl, wasColor ? 'look-c' : 'look-g')
       );
       return el;
     }
-    async function flipWallCell(pick, cols, cellW, next) {
+    async function flipWallCell(pick, cols, cellW, next, toColor = true, holdAfter = true) {
       wallCycle.busy[pick] = true;
       let overlays = [];
       try {
@@ -2264,22 +2266,93 @@ const template = `<!DOCTYPE html>
         const wasColor = wallCycle.color[pick];
         clearTimeout(wallCycle.hold[pick]);
         const wall = document.querySelector('.wall-color');
-        const el = buildWallFlip(prevUrl, nextUrl, col, row, WALL_FLIP.persp * cellW, wasColor);
+        const el = buildWallFlip(prevUrl, nextUrl, col, row, WALL_FLIP.persp * cellW, wasColor, toColor);
         wall.appendChild(el); overlays = [el];
-        wallCycle.color[pick] = true;
-        if (wallCycle.colorImgs[pick]) wallCycle.colorImgs[pick].classList.add('on');
+        wallCycle.color[pick] = toColor;
+        if (wallCycle.colorImgs[pick]) wallCycle.colorImgs[pick].classList.toggle('on', toColor);
         await new Promise(resolve => setTimeout(resolve, WALL_FLIP.ms));
         wallCycle.cells[pick] = next;
         const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
         imgs.forEach(img => { img.src = nextUrl; });
         await Promise.all(imgs.map(img => img.decode().catch(() => {})));
-        wallCycle.hold[pick] = setTimeout(() => {
-          if (wallCycle.colorImgs[pick]) wallCycle.colorImgs[pick].classList.remove('on');
-          wallCycle.color[pick] = false;
-        }, 3000);
+        if (toColor && holdAfter) {
+          const cid = wallCycle.cycleId;
+          wallCycle.hold[pick] = setTimeout(() => {
+            if (cid !== wallCycle.cycleId) return; // 已进入下一轮，不误关彩色
+            if (wallCycle.colorImgs[pick]) wallCycle.colorImgs[pick].classList.remove('on');
+            wallCycle.color[pick] = false;
+          }, 3000);
+        }
       } catch (e) { /* 加载失败就跳过这本 */ }
       finally { overlays.forEach(el => el.remove()); wallCycle.busy[pick] = false; wallCycle.pending.delete(next); }
     }
+
+    // ── 10 秒循环：整面彩色 3 秒 → 全体翻黑白 → 随机翻页 → 第10秒黑白格翻彩色 ──
+    function setAllWallColor(on) {
+      const cols = window.matchMedia('(max-width: 520px)').matches ? 8 : 16;
+      for (let i = 0; i < cols * 3; i++) {
+        if (!wallCycle.cells[i]) continue;
+        wallCycle.color[i] = on;
+        if (wallCycle.colorImgs[i]) wallCycle.colorImgs[i].classList.toggle('on', on);
+      }
+    }
+    async function flipAllWall(toColor) {
+      const card = document.getElementById('mastheadCard');
+      const bar = document.getElementById('globalSummary');
+      if (!card || !bar || !card.classList.contains('cover-bg')) return;
+      wallCycle.phase = toColor ? 'toColor' : 'toGray';
+      clearTimeout(wallCycle.flipTimer); wallCycle.flipTimer = null;
+      const cols = window.matchMedia('(max-width: 520px)').matches ? 8 : 16;
+      const cellW = bar.clientWidth / cols;
+      const jobs = [];
+      for (let i = 0; i < cols * 3; i++) {
+        if (!wallCycle.cells[i] || wallCycle.busy[i]) continue;
+        if (wallCycle.color[i] === toColor) continue; // 已是目标色不动
+        jobs.push(flipWallCell(i, cols, cellW, wallCycle.cells[i], toColor, false));
+      }
+      await Promise.all(jobs);
+      if (!toColor && wallCycle.phase === 'toGray') {
+        wallCycle.phase = 'random';
+        scheduleWallFlip();
+      }
+    }
+    function wallCycleRound(instantColor) {
+      (wallCycle.cycleTimers || []).forEach(t => clearTimeout(t));
+      wallCycle.cycleTimers = [];
+      wallCycle.cycleId = (wallCycle.cycleId || 0) + 1; // 轮次隔离 hold 计时
+      wallCycle.phase = 'color';
+      if (instantColor) setAllWallColor(true);
+      const later = (ms, fn) => {
+        const tick = () => {
+          const card = document.getElementById('mastheadCard');
+          if (!card || !card.classList.contains('cover-bg')) return;
+          if (document.hidden || !wallCycle.visible) { // 不可见时顺延，不堆积
+            wallCycle.cycleTimers.push(setTimeout(tick, 1000));
+            return;
+          }
+          fn();
+        };
+        wallCycle.cycleTimers.push(setTimeout(tick, ms));
+      };
+      later(3000, () => flipAllWall(false));
+      later(10000, () => { flipAllWall(true); wallCycleRound(false); });
+    }
+    function startWallCycle() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const card = document.getElementById('mastheadCard');
+      if (!card || !card.classList.contains('cover-bg')) return;
+      wallCycleRound(true);
+    }
+    function stopWallCycle() {
+      (wallCycle.cycleTimers || []).forEach(t => clearTimeout(t));
+      wallCycle.cycleTimers = [];
+      clearTimeout(wallCycle.flipTimer); wallCycle.flipTimer = null;
+      wallCycle.cycleId = (wallCycle.cycleId || 0) + 1;
+      wallCycle.phase = null;
+    }
+    window.addEventListener('masthead-toggle', e => {
+      if (e.detail) startWallCycle(); else stopWallCycle();
+    });
 
     (function () {
       const bar = document.getElementById('globalSummary');
@@ -2324,7 +2397,7 @@ const template = `<!DOCTYPE html>
       if (!still && pool.length > 16) {
         setInterval(watchWallSweep, 100);
       }
-      if (!still) scheduleWallFlip();
+      if (!still) startWallCycle();
       bar.addEventListener('click', e => {
         if (e.defaultPrevented) return; // 划动看封面后抬手
         const n = [...document.querySelectorAll('.wall-color img')].findIndex(img => {
