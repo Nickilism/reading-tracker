@@ -2430,11 +2430,12 @@
       if (!wallCycle.remaining) wallCycle.remaining = new Set(Array.from({length: cols * 3}, (_, i) => i).filter(i => wallCycle.cells[i]));
       const picks = shuffleWall([...wallCycle.remaining]).slice(0, 3); // 集合制：挑中即移除，绝不重复翻
       picks.forEach(i => wallCycle.remaining.delete(i));
-      if (!wallCycle.spare) { const onWall = new Set(wallCycle.cells.slice(0, cols * 3)); wallCycle.spare = shuffleWall(wallCycle.pool.filter(b => !onWall.has(b))); }
+      if (!wallCycle.spare) { const onWall = new Set(wallCycle.cells.slice(0, cols * 3)); wallCycle.spare = shuffleWall(wallCycle.pool.filter(b => !onWall.has(b))); const batches = Math.ceil(cols * 3 / 3); wallCycle.sparePlan = Array(batches).fill(0); const use = Math.min(wallCycle.spare.length, cols * 3); for (let k = 0; k < use; k++) wallCycle.sparePlan[use > 1 ? Math.round(k * (batches - 1) / (use - 1)) : 0]++; wallCycle.batch = 0; }
+      let newCount = Math.min(wallCycle.sparePlan[wallCycle.batch++] || 0, picks.length);
       picks.forEach(i => {
-        const next = wallCycle.spare.length ? wallCycle.spare.shift() : wallCycle.cells[i]; // 新封面取自池中不在当前墙面的书
+        const next = newCount-- > 0 && wallCycle.spare.length ? wallCycle.spare.shift() : wallCycle.cells[i]; // 备用均匀分散到各批
         if (next !== wallCycle.cells[i]) wallCycle.pending.add(next);
-        flipWallCell(i, cols, cellW, next);
+        setTimeout(() => flipWallCell(i, cols, cellW, next), Math.random() * 800); // 每批3张0-0.8秒错落
       });
       if (!wallCycle.remaining.size) { // 攒满全彩：停1秒后全体翻灰，开始下一轮
         wallCycle.phase = 'full';
