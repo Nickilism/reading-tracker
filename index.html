@@ -1202,7 +1202,7 @@
       const cellW = bar.clientWidth / cols;
       const candidates = [];
       for (let i = 0; i < cols * 3; i++) {
-        if (wallCycle.busy[i]) continue;
+        if (wallCycle.busy[i] || wallCycle.color[i]) continue; // 彩色格先回黑白再进翻页队列
         const cx = (i % cols + 0.5) * cellW;
         candidates.push(i);
       }
