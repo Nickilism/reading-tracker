@@ -1108,7 +1108,7 @@ const template = `<!DOCTYPE html>
     @media (max-width: 520px) {
       .masthead-card.cover-bg { aspect-ratio: 1.845; }
       .masthead-card.cover-bg header { padding: 18px 20px 0; }
-      .masthead-card.cover-bg .title-block p { transform: translateY(-3px); }
+      .masthead-card.cover-bg .title-block p { transform: translateY(-2px); }
       .masthead-card.cover-bg .year-badge { inset-block-start: 12px; inset-inline-end: 20px; }
       .masthead-card.cover-bg .summary-nums { padding: 0 20px 12px; }
       .masthead-card.cover-bg .wall img:nth-child(n+17) { display: block; }
@@ -1117,9 +1117,9 @@ const template = `<!DOCTYPE html>
       .masthead-card.cover-bg:has(> .cover-bar-plain) { padding: 18px; }
     }
     /* ===== 翻页钟：墨纸版随机格子翻页 ===== */
-    .flip { position: absolute; inset: 0; z-index: 1; perspective: 200px; pointer-events: none; }
+    .flip { position: absolute; z-index: 1; perspective: 200px; pointer-events: none; }
     .flip::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: #000; opacity: 0.3; z-index: 5; animation: flipSeam 1s linear forwards; }
-    .flip-half { background: var(--wall-base); position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .flip-half { background: var(--wall-base); filter: saturate(1.3) brightness(1) contrast(1.1); position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
     .flip-half > i { position: absolute; left: 0; right: 0; height: 200%; background-size: cover; background-position: center; background-repeat: no-repeat; }
     .flip-top { top: 0; transform-origin: 50% 100%; }
     .flip-top > i { top: 0; }
@@ -1136,7 +1136,7 @@ const template = `<!DOCTYPE html>
     @keyframes flipShadeIn { to { opacity: 0.5; } }
     @keyframes flipShadeOut { to { opacity: 0; } }
     @keyframes flipSeam { 0%, 85% { opacity: 0.3; } 100% { opacity: 0; } }
-    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1) contrast(0.909); opacity: 0.5; } /* 与静止灰同配方：灰度50%压墙底色 */
+    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1); opacity: 0.5; } /* 与静止灰同配方：灰度50%压墙底色 */
     .masthead-card.cover-bg .flip-half > i.look-c { filter: none; opacity: 1; } /* 与静止彩色同滤镜 */
   </style>
 </head>
@@ -2232,11 +2232,11 @@ const template = `<!DOCTYPE html>
         flipWallCell(i, cols, cellW, next);
       });
     }
-    function buildWallFlip(prevUrl, nextUrl, col, row, persp, wasColor, toColor = true) {
+    function buildWallFlip(prevUrl, nextUrl, col, row, persp, wasColor, toColor = true, cols = 16) {
       const el = document.createElement('div');
       el.className = 'flip';
-      el.style.gridColumn = col + ' / ' + (col + 1);
-      el.style.gridRow = row + ' / ' + (row + 1);
+      el.style.left = ((col - 1) / cols * 100) + '%'; el.style.top = ((row - 1) / 3 * 100) + '%';
+      el.style.width = (100 / cols) + '%'; el.style.height = (100 / 3) + '%';
       el.style.perspective = persp + 'px';
       const half = (cls, url, look) => {
         const h = document.createElement('div');
@@ -2268,8 +2268,8 @@ const template = `<!DOCTYPE html>
         const wasColor = wallCycle.color[pick];
         clearTimeout(wallCycle.hold[pick]);
         const wall = document.querySelector('.wall-color');
-        const el = buildWallFlip(prevUrl, nextUrl, col, row, WALL_FLIP.persp * cellW, wasColor, toColor);
-        wall.appendChild(el); overlays = [el];
+        const el = buildWallFlip(prevUrl, nextUrl, col, row, WALL_FLIP.persp * cellW, wasColor, toColor, cols);
+        wall.parentElement.appendChild(el); // 浮层移出带滤镜容器，半页自带同款滤镜，混合顺序与静止一致 overlays = [el];
         await new Promise(resolve => setTimeout(resolve, WALL_FLIP.ms));
         wallCycle.color[pick] = toColor;
         if (wallCycle.colorImgs[pick]) { const ci = wallCycle.colorImgs[pick]; ci.classList.add('no-trans'); ci.classList.toggle('on', toColor); requestAnimationFrame(() => ci.classList.remove('no-trans')); }
