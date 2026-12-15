@@ -2221,7 +2221,7 @@ const template = `<!DOCTYPE html>
         const cx = (i % cols + 0.5) * cellW;
         candidates.push(i);
       }
-      const picks = shuffleWall(candidates).slice(0, narrow ? 2 : 5);
+      const picks = shuffleWall(candidates).slice(0, 3); // 累积式：每批随机3格变彩色后保持
       picks.forEach(i => {
         let next = wallCycle.cells[i]; // 书少时翻同一本，不换书
         if (wallCycle.pool.length >= WALL_SIZE) {
@@ -2231,6 +2231,11 @@ const template = `<!DOCTYPE html>
         }
         flipWallCell(i, cols, cellW, next);
       });
+      if (candidates.length <= picks.length) { // 攒满全彩：停2秒后全体翻灰，开始下一轮
+        wallCycle.phase = 'full';
+        clearTimeout(wallCycle.flipTimer); wallCycle.flipTimer = null;
+        setTimeout(() => { if (wallCycle.phase === 'full') flipAllWall(false); }, 3000);
+      }
     }
     function buildWallFlip(prevUrl, nextUrl, col, row, persp, wasColor, toColor = true, cols = 16) {
       const el = document.createElement('div');
@@ -2337,7 +2342,6 @@ const template = `<!DOCTYPE html>
         wallCycle.cycleTimers.push(setTimeout(tick, ms));
       };
       later(2000, () => flipAllWall(false));
-      later(15000, () => { flipAllWall(true); wallCycleRound(false); });
     }
     function startWallCycle() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
