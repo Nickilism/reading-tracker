@@ -765,7 +765,7 @@
       /* 实色水印（接近窗景版 #e9e5e0）：半透明墨色压在轮换封面上颜色会跟着变 */
       color: rgba(26,24,23,0.20); /* ink20 半透明；年份下方封面冻结不轮换，避免明暗跳变 */
       /* 年份绝对定位相对 header 边框盒，不含内边距：顶边 = header 上内边距 22px - 3px 光学补偿，右边同理 */
-      inset-block-start: 19px; inset-inline-end: 22px;
+      inset-block-start: 11px; inset-inline-end: 22px;
       transform: translateZ(0); /* iOS Safari 独立合成层，避免底下封面重绘波及年份明暗 */
     }
     .masthead-card.cover-bg .global-summary {
@@ -811,7 +811,7 @@
     @media (max-width: 520px) {
       .masthead-card.cover-bg { aspect-ratio: 1.845; } /* 手机 8 列 × 3 行，390px 宽时高 198px */
       .masthead-card.cover-bg header { padding: 18px 20px 0; }
-      .masthead-card.cover-bg .year-badge { inset-block-start: 15px; inset-inline-end: 20px; }
+      .masthead-card.cover-bg .year-badge { inset-block-start: 12px; inset-inline-end: 20px; }
       .masthead-card.cover-bg .global-summary.cover-bar { --spot: 170px; }
       .masthead-card.cover-bg .wall-color { --band: calc(100% / 8 * 2.5); }
       .masthead-card.cover-bg .summary-nums { padding: 0 20px 12px; }
