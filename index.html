@@ -764,7 +764,7 @@
     .masthead-card.cover-bg .title-block h1 {
       line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,0.55), 0 0 14px rgba(250,249,246,0.75);
     }
-    .masthead-card.cover-bg .title-block p { color: #6f6a61; }
+    .masthead-card.cover-bg .title-block p { color: #6f6a61; transform: translateY(-4px); /* 下边缘与第一行封面下边缘对齐 */ }
     .masthead-card.cover-bg .year-badge {
       /* 实色水印（接近窗景版 #e9e5e0）：半透明墨色压在轮换封面上颜色会跟着变 */
       color: rgba(26,24,23,0.20); /* ink20 半透明；年份下方封面冻结不轮换，避免明暗跳变 */
@@ -818,6 +818,7 @@
     @media (max-width: 520px) {
       .masthead-card.cover-bg { aspect-ratio: 1.845; } /* 手机 8 列 × 3 行，390px 宽时高 198px */
       .masthead-card.cover-bg header { padding: 18px 20px 0; }
+      .masthead-card.cover-bg .title-block p { transform: translateY(3px); }
       .masthead-card.cover-bg .year-badge { inset-block-start: 12px; inset-inline-end: 20px; display: none; }
       .masthead-card.cover-bg .global-summary.cover-bar { --spot: 170px; }
       .masthead-card.cover-bg .wall-color { --band: calc(100% / 8 * 2.5); }
@@ -830,7 +831,7 @@
     .flip { position: absolute; inset: 0; z-index: 1; perspective: 200px; pointer-events: none; }
     .wall-bw .flip { filter: grayscale(1); }
     .flip::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: #000; opacity: 0.3; z-index: 5; animation: flipSeam 1s linear forwards; }
-    .flip-half { background: #d8d4ce; position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .flip-half { background: #f4f2ef; position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
     .flip-half > i { position: absolute; left: 0; right: 0; height: 200%; background-size: cover; background-position: center; background-repeat: no-repeat; }
     .flip-top { top: 0; transform-origin: 50% 100%; }
     .flip-top > i { top: 0; }
@@ -854,7 +855,7 @@
     .masthead-card.cover-bg .wall-color img.on { filter: none; opacity: 1; }
     .masthead-card.cover-bg .wall-color img.no-trans { transition: none; }
     .masthead-card.cover-bg .cover-bar:focus-within .wall-color img { filter: none; opacity: 1; }
-    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1); opacity: 0.5; }
+    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1) brightness(1.04) contrast(0.82); opacity: 1; }
     .masthead-card.cover-bg .flip-half > i.look-c { filter: none; opacity: 1; }
   </style>
 </head>
