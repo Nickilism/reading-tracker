@@ -735,11 +735,72 @@
       .wall img:nth-child(n+17) { display: none; }
     }
     @media (prefers-reduced-motion: reduce) { .global-summary.cover-bar { transition: none; } }
+
+    /* ===== 首页墨纸版：封面铺满标题卡背景（隐蔽开关切换新旧） ===== */
+    .masthead-toggle {
+      position: absolute; right: 10px; bottom: 10px; z-index: 6;
+      width: 26px; height: 26px; border-radius: 999px;
+      border: 1px solid rgba(26,24,23,0.14);
+      background: rgba(255,255,255,0.55); color: rgba(26,24,23,0.55);
+      font-size: 13px; line-height: 1; cursor: pointer;
+      opacity: 0.45; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      transition: opacity 0.15s ease;
+    }
+    .masthead-toggle:hover, .masthead-toggle:focus-visible { opacity: 1; }
+    .masthead-card { position: relative; }
+    .masthead-card.cover-bg {
+      overflow: hidden; padding: 0; aspect-ratio: 3.691; /* 桌面 16 列 × 3 行封面自然高度 */
+    }
+    .masthead-card.cover-bg header {
+      position: relative; z-index: 4; min-height: 0; margin: 0; padding: 22px 22px 0;
+      pointer-events: none;
+    }
+    .masthead-card.cover-bg .title-block h1 {
+      line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,0.55), 0 0 14px rgba(250,249,246,0.75);
+    }
+    .masthead-card.cover-bg .title-block p { color: #6f6a61; }
+    .masthead-card.cover-bg .year-badge {
+      color: rgba(26,24,23,0.30);
+      /* 年份绝对定位相对 header 边框盒，不含内边距：顶边 = header 上内边距 22px - 3px 光学补偿，右边同理 */
+      inset-block-start: 19px; inset-inline-end: 22px;
+    }
+    .masthead-card.cover-bg .global-summary {
+      position: absolute; inset: 0; border: 0; border-radius: 0; margin: 0;
+    }
+    .masthead-card.cover-bg .wall { grid-template-rows: repeat(3, minmax(0, 1fr)); height: 100%; }
+    .masthead-card.cover-bg .wall-bw { aspect-ratio: auto; height: 100%; }
+    .masthead-card.cover-bg .wall-bw::after { background: rgba(244,242,239,0.30); }
+    .masthead-card.cover-bg .wall img { height: 100%; aspect-ratio: auto; object-fit: cover; }
+    .masthead-card.cover-bg .wall img:nth-child(n+49) { display: none; }
+    .masthead-card:not(.cover-bg) .wall img:nth-child(n+33) { display: none; }
+    .masthead-card.cover-bg .global-summary::after {
+      content: ''; display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 1;
+      background: linear-gradient(180deg, rgba(250,249,246,0.82) 0%, rgba(250,249,246,0.66) 30%, rgba(250,249,246,0.20) 60%, rgba(250,249,246,0.06) 82%, rgba(250,249,246,0.42) 100%);
+    }
+    .masthead-card.cover-bg .summary-nums { z-index: 3; padding: 0 22px 16px; }
+    @media (prefers-color-scheme: dark) {
+      .masthead-toggle { border-color: rgba(255,255,255,0.18); background: rgba(22,22,24,0.55); color: rgba(255,255,255,0.65); }
+      .masthead-card.cover-bg .title-block h1 { text-shadow: 0 1px 8px rgba(0,0,0,0.55); }
+      .masthead-card.cover-bg .title-block p { color: #b8b2aa; }
+      .masthead-card.cover-bg .year-badge { color: rgba(255,255,255,0.38); }
+      .masthead-card.cover-bg .wall-bw::after { background: rgba(28,25,23,0.30); }
+      .masthead-card.cover-bg .global-summary::after {
+        background: linear-gradient(180deg, rgba(15,15,17,0.82) 0%, rgba(15,15,17,0.62) 32%, rgba(15,15,17,0.22) 62%, rgba(15,15,17,0.10) 82%, rgba(15,15,17,0.52) 100%);
+      }
+    }
+    @media (max-width: 520px) {
+      .masthead-card.cover-bg { aspect-ratio: 1.845; } /* 手机 8 列 × 3 行，390px 宽时高 198px */
+      .masthead-card.cover-bg header { padding: 18px 20px 0; }
+      .masthead-card.cover-bg .year-badge { inset-block-start: 15px; inset-inline-end: 20px; }
+      .masthead-card.cover-bg .summary-nums { padding: 0 20px 12px; }
+      .masthead-card.cover-bg .wall img:nth-child(n+17) { display: block; }
+      .masthead-card.cover-bg .wall img:nth-child(n+25) { display: none; }
+    }
   </style>
 </head>
 <body>
   <div class="page">
-    <section class="masthead-card">
+    <section class="masthead-card cover-bg" id="mastheadCard">
     <header>
       <div class="title-block">
         <h1>阅读记录</h1>
@@ -753,7 +814,23 @@
       <div class="wall wall-color" aria-hidden="true"></div>
       <div class="summary-nums" id="summaryNums"></div>
     </div>
+    <button type="button" class="masthead-toggle" id="mastheadToggle" aria-label="切换标题卡新旧样式" title="切换标题卡新旧样式">◐</button>
     </section>
+    <script>
+      // 隐蔽开关：默认墨纸新版，点右下角小圆钮切回旧版，选择记在本机
+      (function () {
+        var card = document.getElementById('mastheadCard');
+        var btn = document.getElementById('mastheadToggle');
+        try {
+          if (localStorage.getItem('reading-tracker-masthead') === 'old') card.classList.remove('cover-bg');
+        } catch (e) {}
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var isNew = card.classList.toggle('cover-bg');
+          try { localStorage.setItem('reading-tracker-masthead', isNew ? 'new' : 'old'); } catch (err) {}
+        });
+      })();
+    </script>
 
     <div class="search-wrap">
       <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -916,7 +993,7 @@
 
     // ── 封面墙：8.5 分及以上随机抽 32 本；被光斑扫过一次的封面进入阴影后换成没出现过的 ──
     const WALL_MIN_RATING = 8.5;
-    const WALL_SIZE = 32;
+    const WALL_SIZE = 48; // 墨纸版桌面 16×3；旧版只显示前 32 格、手机墨纸版显示前 24 格
     // 轮换状态：cells[i] 为第 i 格当前展示的书，queue 为还没出现过的书（洗牌后顺序）
     // litOnce[i] 表示当前封面已被光斑扫过一次；busy[i] 表示该格正在淡入淡出换图
     const wallCycle = {
@@ -982,10 +1059,11 @@
       if (bar.matches(':focus-within')) return; // 键盘聚焦时整条点亮，不换图
       const narrow = window.matchMedia('(max-width: 520px)').matches;
       const cols = narrow ? 8 : 16;
+      const rows = document.getElementById('mastheadCard').classList.contains('cover-bg') ? 3 : 2;
       const spot = narrow ? 150 : 220; // 与 CSS --spot 一致
       const cellW = bar.clientWidth / cols;
-      const cellH = bar.clientHeight / 2;
-      for (let i = 0; i < cols * 2; i++) {
+      const cellH = bar.clientHeight / rows;
+      for (let i = 0; i < cols * rows; i++) {
         const cx = (i % cols + 0.5) * cellW;
         const cy = (Math.floor(i / cols) + 0.5) * cellH;
         const dist = Math.hypot(cx - wallCycle.lightX, cy - wallCycle.lightY);

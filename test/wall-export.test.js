@@ -206,7 +206,7 @@ test('标题栏方案二：刊头与横幅合并成卡，搜索在卡下，年�
   ];
   for (const f of files) {
     const html = fs.readFileSync(f, 'utf8');
-    const card = html.indexOf('<section class="masthead-card">');
+    const card = html.indexOf('<section class="masthead-card');
     const header = html.indexOf('<header>', card);
     const banner = html.indexOf('id="globalSummary"', header);
     const cardEnd = html.indexOf('</section>', banner);
@@ -226,6 +226,11 @@ test('标题栏方案二：刊头与横幅合并成卡，搜索在卡下，年�
     assert.match(html, /family=Noto\+Serif\+SC:wght@900/, f + ' 应加载 Noto Serif SC 900，否则标题回落系统衬线且副标题对齐失效');
     if (f === 'index.html') {
       assert.match(html, /\.masthead-card \.year-badge \{ font-size: 2\.5rem; \}/, '首页手机年份区间应收至 40px 避免与标题拥挤');
+      assert.match(html, /class="masthead-card cover-bg" id="mastheadCard"/, '首页默认墨纸版封面背景标题卡');
+      assert.match(html, /id="mastheadToggle"/, '首页应有隐蔽开关切换标题卡新旧样式');
+      assert.match(html, /reading-tracker-masthead/, '标题卡新旧选择应记在本机');
+      assert.match(html, /\.masthead-card\.cover-bg \{[^}]*aspect-ratio: 3\.691;/, '墨纸版桌面应为 16×3 自然高度');
+      assert.match(html, /\.masthead-card\.cover-bg \{ aspect-ratio: 1\.845; \}/, '墨纸版手机应为 8×3 自然高度（390px 宽时 198px）');
     } else {
       assert.doesNotMatch(html, /\.masthead-card \.year-badge \{ font-size: 2\.5rem; \}/, f + ' 年度/全部年份页手机年份应保持 48px');
       assert.match(html, /\.country-badge \{[^}]*font-size: 12px;\s*font-weight: 600;\s*letter-spacing: 0\.04em;/, f + ' 国家标签字体应与筛选标签统一为 12px/600/0.04em');
