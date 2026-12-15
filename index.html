@@ -850,8 +850,11 @@
         try {
           if (localStorage.getItem('reading-tracker-masthead') === 'old') card.classList.remove('cover-bg');
         } catch (e) {}
-        btn.addEventListener('click', function (e) {
-          if (!e.target.closest('.masthead-toggle-label')) return;
+        card.addEventListener('click', function (e) {
+          var label = document.querySelector('.masthead-toggle-label');
+          if (!label) return;
+          var r = label.getBoundingClientRect();
+          if (!(e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom)) return;
           e.preventDefault();
           e.stopPropagation();
           var isNew = card.classList.toggle('cover-bg');
@@ -866,7 +869,7 @@
           });
           void bar.offsetHeight;
           try { localStorage.setItem('reading-tracker-masthead', isNew ? 'new' : 'old'); } catch (err) {}
-        });
+        }, true);
       })();
     </script>
 
