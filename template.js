@@ -1120,7 +1120,7 @@ const template = `<!DOCTYPE html>
     /* ===== 翻页钟：墨纸版随机格子翻页 ===== */
     .flip { position: absolute; z-index: 1; perspective: 200px; pointer-events: none; }
     .flip::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: #000; opacity: 0.3; z-index: 5; animation: flipSeam 1s linear forwards; }
-    .flip-half { background: var(--wall-base); filter: saturate(1) brightness(1.01) contrast(0.85); opacity: 0.83; position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .flip-half { background: var(--wall-base); filter: saturate(1) brightness(1.01) contrast(0.85); opacity: 1; position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
     .flip-half > i { position: absolute; left: 0; right: 0; height: 200%; background-size: cover; background-position: center; background-repeat: no-repeat; }
     .flip-top { top: 0; transform-origin: 50% 100%; }
     .flip-top > i { top: 0; }
@@ -1137,8 +1137,8 @@ const template = `<!DOCTYPE html>
     @keyframes flipShadeIn { to { opacity: 0.5; } }
     @keyframes flipShadeOut { to { opacity: 0; } }
     @keyframes flipSeam { 0%, 85% { opacity: 0.3; } 100% { opacity: 0; } }
-    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1); opacity: 0.5; } /* 与静止灰同配方：灰度50%压墙底色 */
-    .masthead-card.cover-bg .flip-half > i.look-c { filter: none; opacity: 1; } /* 与静止彩色同滤镜 */
+    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1); opacity: 0.415; } /* 与静止灰同配方：灰度50%压墙底色 */
+    .masthead-card.cover-bg .flip-half > i.look-c { filter: none; opacity: 0.83; } /* 与静止彩色同滤镜 */
   </style>
 </head>
 <body>
@@ -2232,10 +2232,10 @@ const template = `<!DOCTYPE html>
         }
         flipWallCell(i, cols, cellW, next);
       });
-      if (candidates.length <= picks.length) { // 攒满全彩：停2秒后全体翻灰，开始下一轮
+      if (!wallCycle.remaining.size) { // 攒满全彩：停1秒后全体翻灰，开始下一轮
         wallCycle.phase = 'full';
         clearTimeout(wallCycle.flipTimer); wallCycle.flipTimer = null;
-        setTimeout(() => { if (wallCycle.phase === 'full') flipAllWall(false); }, 3000);
+        setTimeout(() => { if (wallCycle.phase === 'full') flipAllWall(false); }, 2000);
       }
     }
     function buildWallFlip(prevUrl, nextUrl, col, row, persp, wasColor, toColor = true, cols = 16) {
@@ -2282,7 +2282,6 @@ const template = `<!DOCTYPE html>
         wallCycle.cells[pick] = next;
         const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
         imgs.forEach(img => { img.src = nextUrl; });
-        await Promise.all(imgs.map(img => img.decode().catch(() => {})));
         if (toColor && holdAfter) {
           const cid = wallCycle.cycleId;
           wallCycle.hold[pick] = setTimeout(() => {
@@ -2319,6 +2318,7 @@ const template = `<!DOCTYPE html>
         jobs.push(flipWallCell(i, cols, cellW, wallCycle.cells[i], toColor, false));
       }
       await Promise.all(jobs);
+      if (!toColor) wallCycle.remaining = new Set(Array.from({length: cols * 3}, (_, i) => i).filter(i => wallCycle.cells[i]));
       if (!toColor && wallCycle.phase === 'toGray') {
         wallCycle.phase = 'random';
         scheduleWallFlip();
@@ -2342,7 +2342,7 @@ const template = `<!DOCTYPE html>
         };
         wallCycle.cycleTimers.push(setTimeout(tick, ms));
       };
-      later(2000, () => flipAllWall(false));
+      later(1000, () => flipAllWall(false));
     }
     function startWallCycle() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
