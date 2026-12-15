@@ -2522,7 +2522,7 @@
       for (let i = 0; i < cols * 3; i++) {
         if (!wallCycle.cells[i] || wallCycle.busy[i]) continue;
         if (wallCycle.color[i] === toColor) continue; // 已是目标色不动
-        jobs.push(flipWallCell(i, cols, cellW, wallCycle.cells[i], toColor, false));
+        jobs.push(new Promise(r => setTimeout(r, Math.random() * 500)).then(() => flipWallCell(i, cols, cellW, wallCycle.cells[i], toColor, false))); // 0.5秒内随机错落翻
       }
       await Promise.all(jobs);
       if (!toColor) wallCycle.remaining = new Set(Array.from({length: cols * 3}, (_, i) => i).filter(i => wallCycle.cells[i]));
