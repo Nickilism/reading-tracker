@@ -2215,7 +2215,6 @@ const template = `<!DOCTYPE html>
       for (let i = 0; i < cols * 3; i++) {
         if (wallCycle.busy[i] || !wallCycle.cells[i]) continue;
         const cx = (i % cols + 0.5) * cellW;
-        if (Math.floor(i / cols) === 0 && cx > bar.clientWidth * 0.38) continue; // 年份下方冻结
         candidates.push(i);
       }
       const picks = shuffleWall(candidates).slice(0, narrow ? 2 : 5);
