@@ -223,6 +223,13 @@ test('标题栏方案二：刊头与横幅合并成卡，搜索在卡下，年�
     assert.match(html, /\.title-block p \{[\s\S]*?letter-spacing: 0\.16em;/, f + ' 桌面副标题字距应收紧到 0.16em');
     assert.match(html, /\.masthead-card \.title-block p \{ letter-spacing: 0\.12em; margin-inline-start: 1\.5px; \}/, f + ' 手机副标题字距应再收紧到 0.12em 并与标题左对齐');
     assert.match(html, /margin-inline-start: 2px;/, f + ' 桌面副标题应右移 2px 与宋体标题光学对齐');
+    assert.match(html, /family=Noto\+Serif\+SC:wght@900/, f + ' 应加载 Noto Serif SC 900，否则标题回落系统衬线且副标题对齐失效');
+    if (f !== 'index.html') {
+      assert.match(html, /\.country-badge \{[^}]*font-size: 12px;\s*font-weight: 600;\s*letter-spacing: 0\.04em;/, f + ' 国家标签字体应与筛选标签统一为 12px/600/0.04em');
+      assert.match(html, /button\.country-badge \{ font-family: inherit;/, f + ' 国家标签按钮不得用 font: inherit 覆盖字号字重');
+      assert.doesNotMatch(html, /button\.country-badge \{ font: inherit;/, f + ' 国家标签按钮不应残留 font: inherit');
+      assert.match(html, /📚 全部/, f + ' 全部筛选标签应带 📚，与其它筛选标签图标节奏一致');
+    }
     assert.doesNotMatch(html, /letter-spacing: 0\.(24|32)em;/, f + ' 不应残留旧副标题字距');
   }
 });

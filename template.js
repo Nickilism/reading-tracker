@@ -27,7 +27,7 @@ const template = `<!DOCTYPE html>
   <link rel="icon" type="image/x-icon" href="{{FAVICON_PREFIX}}icons/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="{{FAVICON_PREFIX}}icons/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="{{FAVICON_PREFIX}}icons/android-chrome-192x192.png">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@900&display=swap" rel="stylesheet">
   <script src="{{FAVICON_PREFIX}}vendor/chart.umd.js"></script>
   <script src="{{FAVICON_PREFIX}}export-wall.js"></script>
   <style>
@@ -318,8 +318,9 @@ const template = `<!DOCTYPE html>
       border: 1px solid var(--border);
       border-radius: 9999px;
       padding: 6px 14px;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       color: var(--text);
       transition: all 0.15s;
       cursor: default;
@@ -331,7 +332,7 @@ const template = `<!DOCTYPE html>
     }
 
     .country-flag { font-size: 14px; }
-    .country-count { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .country-count { font-size: 12px; color: var(--text-muted); font-weight: 600; }
 
     /* ===== Chart ===== */
     .chart-wrap {
@@ -1051,7 +1052,7 @@ const template = `<!DOCTYPE html>
     .summary-value { font-family: 'DM Serif Display', serif; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
     .unit { font-family: 'DM Serif Display', 'Noto Serif SC', serif; font-size: 0.75em; font-weight: 900; }
 
-    button.country-badge { font: inherit; color: inherit; cursor: pointer; min-height: 40px; }
+    button.country-badge { font-family: inherit; color: inherit; cursor: pointer; min-height: 40px; }
     button.country-badge[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
     button.country-badge[aria-pressed="true"] .country-count { color: #fff; }
     button.country-badge:disabled { opacity: .35; cursor: default; }
@@ -1311,7 +1312,7 @@ const template = `<!DOCTYPE html>
     const reportCount = allBooks.filter(b => b.report).length;
 
     const filterBtns = [
-      { key: 'all', label: `全部 (${totalBooks})` },
+      { key: 'all', label: `📚 全部 (${totalBooks})` },
       { key: 'high', label: `🟢 高分 (${highCount})` },
       { key: 'normal', label: `🟡 普通 (${normalCount})` },
       { key: 'low', label: `🔴 低分 (${lowCount})` },
@@ -1348,7 +1349,7 @@ const template = `<!DOCTYPE html>
         const key = btn.dataset.filterKey;
         if (!key) return;
         if (key === 'all') {
-          btn.textContent = `全部 (${list.length})`;
+          btn.textContent = `📚 全部 (${list.length})`;
         } else if (filterMap[key]) {
           btn.textContent = btn.dataset.baseLabel + ` (${list.filter(filterMap[key]).length})`;
         }
