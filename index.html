@@ -826,6 +826,27 @@
       .masthead-card.cover-bg .wall img:nth-child(n+17) { display: block; }
       .masthead-card.cover-bg .wall img:nth-child(n+25) { display: none; }
     }
+    /* ===== 翻页钟：墨纸版随机格子翻页换书 ===== */
+    .flip { position: absolute; inset: 0; z-index: 1; perspective: 200px; pointer-events: none; }
+    .wall-bw .flip { filter: grayscale(1); }
+    .flip::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: #000; opacity: 0.3; z-index: 5; animation: flipSeam 1s linear forwards; }
+    .flip-half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .flip-half > i { position: absolute; left: 0; right: 0; height: 200%; background-size: cover; background-position: center; background-repeat: no-repeat; }
+    .flip-top { top: 0; transform-origin: 50% 100%; }
+    .flip-top > i { top: 0; }
+    .flip-bottom { bottom: 0; transform-origin: 50% 0; }
+    .flip-bottom > i { bottom: 0; }
+    .flip-half::after { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; }
+    .flip-static { z-index: 1; }
+    .flip-flap-top { z-index: 3; animation: flipTop 0.46s ease-in forwards; }
+    .flip-flap-top::after { animation: flipShadeIn 0.46s ease-in forwards; }
+    .flip-flap-bottom { z-index: 2; transform: rotateX(90deg); animation: flipBottom 0.46s 0.46s ease-out forwards; }
+    .flip-flap-bottom::after { opacity: 0.5; animation: flipShadeOut 0.46s 0.46s ease-out forwards; }
+    @keyframes flipTop { to { transform: rotateX(-90deg); } }
+    @keyframes flipBottom { to { transform: rotateX(0deg); } }
+    @keyframes flipShadeIn { to { opacity: 0.5; } }
+    @keyframes flipShadeOut { to { opacity: 0; } }
+    @keyframes flipSeam { 0%, 85% { opacity: 0.3; } 100% { opacity: 0; } }
   </style>
 </head>
 <body>
@@ -1087,6 +1108,7 @@
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!still && pool.length > WALL_SIZE && !wallCycle.timer) {
         wallCycle.timer = setInterval(watchWallSweep, 100);
+        scheduleWallFlip();
       }
     }
 
@@ -1101,6 +1123,7 @@
       const bar = document.getElementById('globalSummary');
       if (!bar || !wallCycle.visible || document.hidden) return;
       if (bar.matches(':focus-within')) return; // 键盘聚焦时整条点亮，不换图
+      if (document.getElementById('mastheadCard').classList.contains('cover-bg')) return; // 墨纸版由翻页钟换图
       const narrow = window.matchMedia('(max-width: 520px)').matches;
       const cols = narrow ? 8 : 16;
       const rows = document.getElementById('mastheadCard').classList.contains('cover-bg') ? 3 : 2;
@@ -1144,6 +1167,82 @@
         setTimeout(() => imgs.forEach(img => img.classList.remove('wall-swapping')), 650);
       } catch (e) { /* 加载失败就跳过这本 */ }
       finally { wallCycle.busy[pick] = false; }
+    }
+
+
+    // ── 翻页钟（墨纸版）：随机格子翻页换书，光带只负责显色 ──
+    const WALL_FLIP = { ms: 1000, persp: 4 };
+    function scheduleWallFlip() {
+      if (wallCycle.flipTimer) return;
+      const narrow = window.matchMedia('(max-width: 520px)').matches;
+      const gap = (narrow ? 600 : 250) + Math.random() * (narrow ? 900 : 1250);
+      wallCycle.flipTimer = setTimeout(() => { wallCycle.flipTimer = null; flipRandomWallCells(); scheduleWallFlip(); }, gap);
+    }
+    function flipRandomWallCells() {
+      const card = document.getElementById('mastheadCard');
+      const bar = document.getElementById('globalSummary');
+      if (!card || !bar || !card.classList.contains('cover-bg')) return;
+      if (!wallCycle.visible || document.hidden || bar.matches(':focus-within')) return;
+      const narrow = window.matchMedia('(max-width: 520px)').matches;
+      const cols = narrow ? 8 : 16;
+      const cellW = bar.clientWidth / cols;
+      const candidates = [];
+      for (let i = 0; i < cols * 3; i++) {
+        if (wallCycle.busy[i]) continue;
+        const cx = (i % cols + 0.5) * cellW;
+        if (!narrow && Math.floor(i / cols) === 0 && cx > bar.clientWidth * 0.38) continue;
+        candidates.push(i);
+      }
+      // 同步预取新书，避免并发 refill 重复取书
+      const picks = shuffleWall(candidates).slice(0, narrow ? 2 : 5);
+      picks.forEach(i => {
+        if (!wallCycle.queue.length) refillWallQueue();
+        const next = wallCycle.queue.shift();
+        if (next) flipWallCell(i, cols, cellW, next);
+      });
+    }
+    function buildWallFlip(prevUrl, nextUrl, col, row, persp) {
+      const el = document.createElement('div');
+      el.className = 'flip';
+      el.style.gridColumn = col + ' / ' + (col + 1);
+      el.style.gridRow = row + ' / ' + (row + 1);
+      el.style.perspective = persp + 'px';
+      const half = (cls, url) => {
+        const h = document.createElement('div');
+        h.className = 'flip-half ' + cls;
+        const i = document.createElement('i');
+        i.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
+        h.appendChild(i);
+        return h;
+      };
+      el.append(
+        half('flip-top flip-static', nextUrl),
+        half('flip-bottom flip-static', prevUrl),
+        half('flip-bottom flip-flap-bottom', nextUrl),
+        half('flip-top flip-flap-top', prevUrl)
+      );
+      return el;
+    }
+    async function flipWallCell(pick, cols, cellW, next) {
+      wallCycle.busy[pick] = true;
+      let overlays = [];
+      try {
+        const nextUrl = wallCoverUrl(next);
+        const pre = new Image();
+        pre.src = nextUrl;
+        await pre.decode();
+        const prevUrl = wallCoverUrl(wallCycle.cells[pick]);
+        const col = pick % cols + 1, row = Math.floor(pick / cols) + 1;
+        overlays = [document.querySelector('.wall-bw'), document.querySelector('.wall-color')]
+          .filter(Boolean)
+          .map(wall => { const el = buildWallFlip(prevUrl, nextUrl, col, row, WALL_FLIP.persp * cellW); wall.appendChild(el); return el; });
+        await new Promise(resolve => setTimeout(resolve, WALL_FLIP.ms));
+        wallCycle.cells[pick] = next;
+        const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
+        imgs.forEach(img => { img.src = nextUrl; });
+        await Promise.all(imgs.map(img => img.decode().catch(() => {})));
+      } catch (e) { /* 加载失败就跳过这本 */ }
+      finally { overlays.forEach(el => el.remove()); wallCycle.busy[pick] = false; }
     }
 
     // 彩色光斑：空闲时自动巡游，手指或鼠标放上去时跟随
