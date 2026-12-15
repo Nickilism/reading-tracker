@@ -1252,9 +1252,9 @@
         const wall = document.querySelector('.wall-color');
         const el = buildWallFlip(prevUrl, nextUrl, col, row, WALL_FLIP.persp * cellW, wasColor, toColor);
         wall.appendChild(el); overlays = [el];
+        await new Promise(resolve => setTimeout(resolve, WALL_FLIP.ms));
         wallCycle.color[pick] = toColor;
         if (wallCycle.colorImgs[pick]) { const ci = wallCycle.colorImgs[pick]; ci.classList.add('no-trans'); ci.classList.toggle('on', toColor); requestAnimationFrame(() => ci.classList.remove('no-trans')); }
-        await new Promise(resolve => setTimeout(resolve, WALL_FLIP.ms));
         wallCycle.cells[pick] = next;
         const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
         imgs.forEach(img => { img.src = nextUrl; });
@@ -1318,7 +1318,7 @@
         };
         wallCycle.cycleTimers.push(setTimeout(tick, ms));
       };
-      later(3000, () => flipAllWall(false));
+      later(2000, () => flipAllWall(false));
       later(15000, () => { flipAllWall(true); wallCycleRound(false); });
     }
     function startWallCycle() {
