@@ -151,7 +151,7 @@ const template = `<!DOCTYPE html>
         margin-bottom: 16px;
       }
       .masthead-card .title-block h1 { font-size: 1.75rem; }
-      .masthead-card .title-block p { letter-spacing: 0.12em; }
+      .masthead-card .title-block p { letter-spacing: 0.12em; margin-inline-start: 1.5px; }
     }
 
     .title-block h1 a { color: inherit; text-decoration: none; }
@@ -169,6 +169,7 @@ const template = `<!DOCTYPE html>
       font-size: 12px;
       color: var(--text-muted);
       margin-top: 8px;
+      margin-inline-start: 2px; /* 宋体标题字形左侧留白，副标题右移与标题光学对齐 */
       letter-spacing: 0.16em;
       text-transform: uppercase;
       font-weight: 500;
