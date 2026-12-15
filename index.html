@@ -1253,7 +1253,8 @@
         clearTimeout(wallCycle.hold[pick]);
         const wall = document.querySelector('.wall-color');
         const el = buildWallFlip(prevUrl, nextUrl, col, row, WALL_FLIP.persp * cellW, wasColor, toColor, cols);
-        wall.parentElement.appendChild(el); // 浮层移出带滤镜容器，半页自带同款滤镜，混合顺序与静止一致 overlays = [el];
+        overlays = [el];
+        wall.parentElement.appendChild(el); // 浮层移出带滤镜容器
         await new Promise(resolve => setTimeout(resolve, WALL_FLIP.ms));
         wallCycle.color[pick] = toColor;
         if (wallCycle.colorImgs[pick]) { const ci = wallCycle.colorImgs[pick]; ci.classList.add('no-trans'); ci.classList.toggle('on', toColor); requestAnimationFrame(() => ci.classList.remove('no-trans')); }
