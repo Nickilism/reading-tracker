@@ -2207,8 +2207,11 @@
       if (!wallCycle.remaining) wallCycle.remaining = new Set(Array.from({length: cols * 3}, (_, i) => i).filter(i => wallCycle.cells[i]));
       const picks = shuffleWall([...wallCycle.remaining]).slice(0, 3); // 集合制：挑中即移除，绝不重复翻
       picks.forEach(i => wallCycle.remaining.delete(i));
+      if (!wallCycle.spare) { const onWall = new Set(wallCycle.cells.slice(0, cols * 3)); wallCycle.spare = shuffleWall(wallCycle.pool.filter(b => !onWall.has(b))); }
       picks.forEach(i => {
-        flipWallCell(i, cols, cellW, wallCycle.cells[i]); // 年度页池子小，翻页不换书，只翻同一本变彩色
+        const next = wallCycle.spare.length ? wallCycle.spare.shift() : wallCycle.cells[i]; // 新封面取自池中不在当前墙面的书
+        if (next !== wallCycle.cells[i]) wallCycle.pending.add(next);
+        flipWallCell(i, cols, cellW, next);
       });
       if (!wallCycle.remaining.size) { // 攒满全彩：停1秒后全体翻灰，开始下一轮
         wallCycle.phase = 'full';
@@ -2296,7 +2299,7 @@
         jobs.push(new Promise(r => setTimeout(r, Math.random() * 800)).then(() => flipWallCell(i, cols, cellW, wallCycle.cells[i], toColor, false))); // 0.8秒内随机错落翻
       }
       await Promise.all(jobs);
-      if (!toColor) wallCycle.remaining = new Set(Array.from({length: cols * 3}, (_, i) => i).filter(i => wallCycle.cells[i]));
+      if (!toColor) { wallCycle.remaining = new Set(Array.from({length: cols * 3}, (_, i) => i).filter(i => wallCycle.cells[i])); wallCycle.spare = null; }
       if (!toColor && wallCycle.phase === 'toGray') {
         wallCycle.phase = 'random';
         scheduleWallFlip();
