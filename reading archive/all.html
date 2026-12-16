@@ -1583,11 +1583,40 @@
       });
     }
 
+    let statsShown = null, statsAnim = null;
+    function tweenStats(target) {
+      const els = { books: document.getElementById('total-books'),
+        countries: document.getElementById('avg-reading-time'),
+        pages: document.getElementById('total-pages') };
+      const from = statsShown;
+      if (statsAnim) cancelAnimationFrame(statsAnim);
+      if (!from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        statsShown = { ...target };
+        els.books.textContent = target.books;
+        els.countries.textContent = target.countries;
+        els.pages.textContent = target.pages.toLocaleString();
+        return;
+      }
+      const t0 = performance.now(), dur = 500;
+      const step = () => {
+        const k = Math.max(0, Math.min(1, (performance.now() - t0) / dur));
+        const e = 1 - Math.pow(1 - k, 3);
+        statsShown = {};
+        for (const key of ['books', 'countries', 'pages']) {
+          const v = Math.round(from[key] + (target[key] - from[key]) * e);
+          statsShown[key] = v;
+          els[key].textContent = key === 'pages' ? v.toLocaleString() : v;
+        }
+        if (k < 1) statsAnim = requestAnimationFrame(step);
+      };
+      statsAnim = requestAnimationFrame(step);
+    }
     function updateStats(list) {
-      $('total-books').textContent = list.length;
-      $('total-pages').textContent = list.reduce(function (s, b) { return s + (parseInt(b.pages, 10) || 0); }, 0).toLocaleString('zh-CN');
-      $('avg-reading-time').textContent =
-        new Set(list.map(function (b) { return b.country; }).filter(function (c) { return c && c !== '未标注'; })).size;
+      tweenStats({
+        books: list.length,
+        pages: list.reduce(function (s, b) { return s + (parseInt(b.pages, 10) || 0); }, 0),
+        countries: new Set(list.map(function (b) { return b.country; }).filter(function (c) { return c && c !== '未标注'; })).size
+      });
       renderCountryGrid();
       updateFilterCounts(facet('rating'));
       const picked = [...selCountries, ...[...selYears].sort(function (a, b) { return a - b; }).map(function (y) { return y + '年'; })];

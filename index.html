@@ -1366,19 +1366,44 @@
         </a>`;
     }
 
-    function renderGlobalSummary(totals) {
-      const el = document.getElementById('globalSummary');
-      document.getElementById('summaryNums').innerHTML = `
+    let globalTotals = null;
+    let summaryShown = null;   // 当前显示值（动画起点）
+    let summaryAnim = null;
+    function renderGlobalSummary(totals, animate) {
+      globalTotals = totals;
+      const box = document.getElementById('summaryNums');
+      const from = summaryShown;
+      const instant = !animate || !from ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const start = instant ? totals : from;
+      box.innerHTML = `
         <div class="summary-item">
-          <span class="summary-value">${totals.totalBooks}<span class="value-unit">本</span></span>
+          <span class="summary-value"><span data-sum="totalBooks">${start.totalBooks}</span><span class="value-unit">本</span></span>
         </div>
         <div class="summary-item">
-          <span class="summary-value">${totals.years}<span class="value-unit">年</span></span>
+          <span class="summary-value"><span data-sum="years">${start.years}</span><span class="value-unit">年</span></span>
         </div>
         <div class="summary-item masthead-toggle-label">
-          <span class="summary-value">${fmt(totals.totalPages)}<span class="value-unit">页</span></span>
+          <span class="summary-value"><span data-sum="totalPages">${fmt(start.totalPages)}</span><span class="value-unit">页</span></span>
         </div>`;
-
+      if (summaryAnim) cancelAnimationFrame(summaryAnim);
+      if (instant) { summaryShown = { ...totals }; return; }
+      // 数字滚动过渡，不突变
+      const t0 = performance.now(), dur = 500;
+      const els = {};
+      box.querySelectorAll('[data-sum]').forEach(el => els[el.dataset.sum] = el);
+      const step = now => {
+        const k = Math.max(0, Math.min(1, (performance.now() - t0) / dur));
+        const e = 1 - Math.pow(1 - k, 3);
+        summaryShown = {};
+        for (const key of ['totalBooks', 'years', 'totalPages']) {
+          const v = Math.round(from[key] + (totals[key] - from[key]) * e);
+          summaryShown[key] = v;
+          if (els[key]) els[key].textContent = key === 'totalPages' ? fmt(v) : v;
+        }
+        if (k < 1) summaryAnim = requestAnimationFrame(step);
+      };
+      summaryAnim = requestAnimationFrame(step);
     }
 
     async function loadYear(year) {
@@ -2500,9 +2525,28 @@
       });
     }
 
+    // 顶部卡片左下角统计跟随搜索结果：命中本数 / 涉及年份 / 命中总页数，清空恢复全局
+    function updateSummaryForSearch(q) {
+      if (!globalTotals) return;
+      if (!q) { renderGlobalSummary(globalTotals, true); return; }
+      let totalBooks = 0, years = 0, totalPages = 0;
+      YEARS.forEach(year => {
+        const matched = (yearBooks[year] || []).filter(b =>
+          (b.title && b.title.toLowerCase().includes(q)) ||
+          (b.author && b.author.toLowerCase().includes(q)));
+        if (matched.length) years++;
+        totalBooks += matched.length;
+        totalPages += matched.reduce((s, b) => s + (parseInt(b.pages) || 0), 0);
+      });
+      const keep = globalTotals;
+      renderGlobalSummary({ totalBooks, years, totalPages }, true);
+      globalTotals = keep;
+    }
+
     function applySearch(query) {
       const q = query.toLowerCase().trim();
       cardCycleSearching = !!q;
+      updateSummaryForSearch(q);
       const clearBtn = document.getElementById('searchClear');
       const cardGrid = document.getElementById('cardGrid');
 
