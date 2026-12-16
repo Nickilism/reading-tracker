@@ -1423,6 +1423,7 @@
       color: new Array(WALL_SIZE).fill(false),
       hold: new Array(WALL_SIZE).fill(0),
       pending: new Set(), incoming: new Array(WALL_SIZE).fill(null),
+      search: { mode: 'idle', snapshot: null, placed: new Map(), want: new Array(WALL_SIZE).fill(null), repl: {}, epoch: 0, timer: null, query: '' },
       lightX: -9999, lightY: -9999, visible: true
     };
 
@@ -1737,6 +1738,12 @@
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!still && pool.length > WALL_SIZE && !wallCycle.timer) {
         wallCycle.timer = setInterval(watchWallSweep, 100);
+      }
+      if (wallCycle.search.mode === 'search') {
+        // 数据到达前用户已聚焦搜索：以刚铺好的墙为快照，直接进入搜索态
+        wallCycle.search.snapshot = { cells: wallCycle.cells.slice(), color: wallCycle.color.slice() };
+        wallSearchUpdate(wallCycle.search.query);
+      } else if (!still && pool.length > WALL_SIZE) {
         startWallCycle();
       }
     }
@@ -1853,8 +1860,9 @@
       );
       return el;
     }
-    async function flipWallCell(pick, cols, cellW, next, toColor = true, holdAfter = true) {
-      if (wallCycle.busy[pick]) return; // 同一格翻页未结束不叠加第二层浮层
+    async function flipWallCell(pick, cols, cellW, next, toColor = true, holdAfter = true, fromSearch = false) {
+      if (wallCycle.search.mode !== 'idle' && !fromSearch) return null; // 搜索模式下只接受调度器的翻页
+      if (wallCycle.busy[pick]) return null; // 同一格翻页未结束不叠加第二层浮层
       wallCycle.busy[pick] = true;
       wallCycle.incoming[pick] = next; // 翻页期间点开详情，打开翻入的那本
       let overlays = [];
@@ -1885,7 +1893,8 @@
             wallCycle.color[pick] = false;
           }, 3000);
         }
-      } catch (e) { /* 加载失败就跳过这本 */ }
+        return true;
+      } catch (e) { return false; /* 加载失败就跳过这本，调度器据此剔除目标避免重试 */ }
       finally { overlays.forEach(el => el.remove()); wallCycle.busy[pick] = false; wallCycle.incoming[pick] = null; wallCycle.pending.delete(next); }
     }
 
@@ -1940,6 +1949,7 @@
       later(1000, () => flipAllWall(false));
     }
     function startWallCycle() {
+      if (wallCycle.search.mode !== 'idle') return;
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const card = document.getElementById('mastheadCard');
       if (!card || !card.classList.contains('cover-bg')) return;
@@ -1955,6 +1965,188 @@
     window.addEventListener('masthead-toggle', e => {
       if (e.detail) startWallCycle(); else stopWallCycle();
     });
+    // ── 首页搜索 × 封面墙：focus 全墙翻灰，命中书从中心向外翻出彩色 ──
+    function wallDims() {
+      const cols = window.matchMedia('(max-width: 520px)').matches ? 8 : 16;
+      const bar = document.getElementById('globalSummary');
+      return { cols, rows: 3, cap: cols * 3, cellW: bar.clientWidth / cols, cellH: bar.clientHeight / 3 };
+    }
+    function wallCenterOrder(cols, rows, cellW, cellH) {
+      const cx = (cols - 1) / 2, cy = (rows - 1) / 2;
+      const key = i => {
+        const dx = i % cols - cx, dy = Math.floor(i / cols) - cy;
+        let ang = Math.atan2(dx, -dy); if (ang < 0) ang += 2 * Math.PI;
+        return [Math.round(Math.hypot(dx * cellW, dy * cellH) * 2) / 2, ang];
+      };
+      return Array.from({ length: cols * rows }, (_, i) => i)
+        .sort((a, b) => { const A = key(a), B = key(b); return A[0] - B[0] || A[1] - B[1]; });
+    }
+    function matchBooks(q) {
+      return Object.values(yearBooks).flat()
+        .filter(b => b.cover && ((b.title && b.title.toLowerCase().includes(q)) || (b.author && b.author.toLowerCase().includes(q))))
+        .sort((a, b) => (b.rating || 0) - (a.rating || 0) || String(b.finish || '').localeCompare(String(a.finish || '')));
+    }
+    function planSearchCells(matches, placed, order, cap) {
+      const next = new Map(), used = new Set();
+      for (const b of matches) {
+        const c = placed.get(b.id);
+        if (c !== undefined && c < cap && !used.has(c)) { next.set(b.id, c); used.add(c); }
+      }
+      const free = order.filter(c => !used.has(c));
+      for (const b of matches) if (!next.has(b.id) && free.length && next.size < cap) next.set(b.id, free.shift());
+      return next;
+    }
+    function searchInstant() {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !wallCycle.visible || document.hidden;
+    }
+    function applyCellInstant(i, book, color) {
+      wallCycle.cells[i] = book;
+      wallCycle.color[i] = color;
+      wallCycle.incoming[i] = null;
+      const imgs = [wallCycle.bwImgs[i], wallCycle.colorImgs[i]].filter(Boolean);
+      imgs.forEach(img => { img.src = wallCoverUrl(book); });
+      if (wallCycle.colorImgs[i]) wallCycle.colorImgs[i].classList.toggle('on', color);
+    }
+    function reconcileSearchWall() {
+      const s = wallCycle.search;
+      if (s.mode === 'idle') return;
+      const { cols, cap, cellW } = wallDims();
+      const now = performance.now();
+      let wake = Infinity, allDone = true;
+      for (let i = 0; i < cap; i++) {
+        const w = s.want[i];
+        if (!w) continue;
+        if (wallCycle.cells[i] === w.book && wallCycle.color[i] === w.color && !wallCycle.busy[i]) continue;
+        allDone = false;
+        if (wallCycle.busy[i]) { wake = Math.min(wake, 200); continue; } // 等正在翻的格子落地后重试
+        if (now < w.notBefore) { wake = Math.min(wake, w.notBefore - now); continue; }
+        if (searchInstant()) { applyCellInstant(i, w.book, w.color); continue; }
+        flipWallCell(i, cols, cellW, w.book, w.color, false, true).then(ok => {
+          if (ok === false && s.want[i] === w) s.want[i] = null; // 解码失败剔除目标，避免无限重试
+          reconcileSearchWall();
+        });
+      }
+      clearTimeout(s.timer);
+      if (wake !== Infinity) s.timer = setTimeout(reconcileSearchWall, Math.max(0, wake));
+      if (s.mode === 'exiting' && allDone) finishSearchExit();
+    }
+    function grayTargetFor(i, placedBooks) {
+      const s = wallCycle.search;
+      const snap = s.snapshot ? s.snapshot.cells[i] : wallCycle.cells[i];
+      if (snap && !placedBooks.has(snap)) return snap;
+      if (s.repl[i] && !placedBooks.has(s.repl[i])) return s.repl[i];
+      if (!wallCycle.queue.length) refillWallQueue();
+      const next = wallCycle.queue.shift();
+      if (next) { s.repl[i] = next; wallCycle.pending.add(next); return next; }
+      return snap || wallCycle.cells[i];
+    }
+    function wallSearchEnter() {
+      const card = document.getElementById('mastheadCard');
+      if (!card.classList.contains('cover-bg')) return; // 窗景版不做墙联动
+      const s = wallCycle.search;
+      if (s.mode === 'search') return;
+      const reenter = s.mode === 'exiting';
+      s.mode = 'search';
+      s.epoch++;
+      stopWallCycle();
+      if (!reenter) {
+        s.snapshot = wallCycle.cells.length
+          ? { cells: wallCycle.cells.slice(), color: wallCycle.color.slice() }
+          : null;
+        s.placed = new Map();
+        s.repl = {};
+      }
+      if (!s.snapshot) return; // 墙还没铺好，renderCoverWall 到达时接上
+      const { cap } = wallDims();
+      const now = performance.now();
+      for (let i = 0; i < WALL_SIZE; i++) {
+        s.want[i] = i < cap && s.snapshot.cells[i]
+          ? { book: s.snapshot.cells[i], color: false, notBefore: now + Math.random() * 800 }
+          : null;
+      }
+      reconcileSearchWall();
+      if (s.query) wallSearchUpdate(s.query);
+    }
+    function wallSearchUpdate(query) {
+      const s = wallCycle.search;
+      s.query = (query || '').toLowerCase().trim();
+      if (s.mode !== 'search' || !s.snapshot) return;
+      const { cols, rows, cap, cellW, cellH } = wallDims();
+      const matches = s.query ? matchBooks(s.query) : [];
+      const order = wallCenterOrder(cols, rows, cellW, cellH);
+      const prevPlaced = s.placed;
+      s.placed = planSearchCells(matches, prevPlaced, order, cap);
+      const byId = new Map(matches.map(b => [b.id, b]));
+      const placedBooks = new Set([...s.placed.keys()].map(id => byId.get(id)));
+      const now = performance.now();
+      let seq = 0;
+      const seqOf = new Map();
+      for (const b of matches) if (s.placed.has(b.id) && prevPlaced.get(b.id) !== s.placed.get(b.id)) seqOf.set(b.id, seq++);
+      for (let i = 0; i < WALL_SIZE; i++) {
+        if (i >= cap) { s.want[i] = null; continue; }
+        let placedBook = null;
+        for (const [id, c] of s.placed) if (c === i) { placedBook = byId.get(id); break; }
+        if (placedBook) {
+          const isNew = seqOf.has(placedBook.id);
+          s.want[i] = { book: placedBook, color: true, notBefore: isNew ? now + seqOf.get(placedBook.id) * 160 : 0 };
+        } else {
+          s.want[i] = { book: grayTargetFor(i, placedBooks), color: false, notBefore: 0 };
+        }
+      }
+      reconcileSearchWall();
+    }
+    function wallSearchExit(opts) {
+      const s = wallCycle.search;
+      if (s.mode === 'idle') return;
+      const instant = opts && opts.instant;
+      s.epoch++;
+      s.query = '';
+      s.placed = new Map();
+      if (!s.snapshot) { s.mode = 'idle'; return; }
+      const { cap } = wallDims();
+      if (instant) {
+        for (let i = 0; i < cap; i++) {
+          if (s.snapshot.cells[i] && !wallCycle.busy[i]) applyCellInstant(i, s.snapshot.cells[i], false);
+        }
+        s.mode = 'exiting';
+        s.want = s.want.map((w, i) => i < cap && s.snapshot.cells[i] ? { book: s.snapshot.cells[i], color: false, notBefore: 0 } : null);
+        reconcileSearchWall();
+        return;
+      }
+      s.mode = 'exiting';
+      const now = performance.now();
+      for (let i = 0; i < WALL_SIZE; i++) {
+        s.want[i] = i < cap && s.snapshot.cells[i]
+          ? { book: s.snapshot.cells[i], color: false, notBefore: now + Math.random() * 400 }
+          : null;
+      }
+      reconcileSearchWall();
+    }
+    function finishSearchExit() {
+      const s = wallCycle.search;
+      s.mode = 'idle';
+      s.snapshot = null;
+      s.repl = {};
+      s.want = new Array(WALL_SIZE).fill(null);
+      clearTimeout(s.timer);
+      // 重建 queue/remaining，避免同一本书既在墙上又在队列里
+      const onWall = new Set(wallCycle.cells);
+      wallCycle.pending.clear();
+      wallCycle.queue = shuffleWall(wallCycle.pool.filter(b => !onWall.has(b)));
+      const { cap } = wallDims();
+      wallCycle.remaining = new Set(Array.from({ length: cap }, (_, i) => i).filter(i => wallCycle.cells[i]));
+      const card = document.getElementById('mastheadCard');
+      if (card.classList.contains('cover-bg') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        wallCycle.phase = 'random';
+        scheduleWallFlip();
+      }
+    }
+    window.matchMedia('(max-width: 520px)').addEventListener('change', () => {
+      const s = wallCycle.search;
+      if (s.mode === 'search') wallSearchUpdate(s.query);
+      else if (s.mode === 'exiting') wallSearchExit();
+    });
+
 
     // 彩色光斑：空闲时自动巡游，手指或鼠标放上去时跟随
     function initCoverBar() {
@@ -2395,6 +2587,7 @@
     // Reset search state on bfcache restore (iOS Safari back-navigation)
     window.addEventListener('pageshow', (e) => {
       if (e.persisted) {
+        wallSearchExit({ instant: true });
         // Restore original card hrefs (may have had ?search=xxx appended by click handler)
         YEARS.forEach(year => {
           const card = document.getElementById('card-' + year);
@@ -2407,16 +2600,30 @@
       }
     });
 
+    let searchComposing = false;
+    searchInput.addEventListener('compositionstart', () => { searchComposing = true; });
+    searchInput.addEventListener('compositionend', (e) => {
+      searchComposing = false;
+      wallSearchUpdate(e.target.value);
+    });
+    searchInput.addEventListener('focus', () => wallSearchEnter());
+    searchInput.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (document.activeElement !== searchInput && !searchInput.value.trim()) wallSearchExit();
+      }, 120);
+    });
     searchInput.addEventListener('input', (e) => {
       clearTimeout(searchDebounce);
       searchDebounce = setTimeout(() => {
         applySearch(e.target.value);
+        if (!searchComposing) wallSearchUpdate(e.target.value);
       }, 150);
     });
 
     searchClear.addEventListener('click', () => {
       searchInput.value = '';
       applySearch('');
+      wallSearchUpdate('');
       searchInput.focus();
     });
 
@@ -2433,6 +2640,13 @@
       }
     });
 
+    window.addEventListener('masthead-toggle', (e) => {
+      if (!e.detail) wallSearchExit({ instant: true });
+      else if (document.activeElement === searchInput || searchInput.value.trim()) {
+        wallSearchEnter();
+        wallSearchUpdate(searchInput.value);
+      }
+    });
     document.addEventListener('DOMContentLoaded', () => { initCoverBar(); init(); });
   </script>
 </body>
