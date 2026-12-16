@@ -658,6 +658,335 @@
       border-radius: 6px;
       color: var(--text);
     }
+    /* ===== Book Notes Panel ===== */
+    .panel-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.3);
+      z-index: 999;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0s 0.3s;
+      pointer-events: none;
+    }
+    .panel-overlay.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.3s ease, visibility 0s 0s;
+    }
+    @media (prefers-color-scheme: dark) {
+      .panel-overlay { background: rgba(0, 0, 0, 0.5); }
+    }
+
+    .book-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(480px, 90vw);
+      height: 100vh;
+      background: var(--bg);
+      z-index: 1000;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -4px 0 24px rgba(0, 0, 0, 0.1);
+    }
+    .book-panel.active {
+      transform: translateX(0);
+    }
+
+    .panel-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      z-index: 2;
+      transition: color 0.15s;
+    }
+    .panel-close:hover { color: var(--text); }
+
+    .panel-header {
+      display: flex;
+      gap: 16px;
+      padding: 24px 24px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-cover {
+      width: 80px;
+      height: 110px;
+      border-radius: 4px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .panel-book-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+    .panel-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+      margin-bottom: 4px;
+    }
+    .panel-author {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    .panel-report-btn {
+      align-self: flex-start;
+      margin-bottom: 8px;
+    }
+    .panel-rating {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .panel-rating-score {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-gutter: stable;
+      padding: 0 24px 24px;
+    }
+
+    .panel-section {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-section:last-child { border-bottom: none; }
+
+    .panel-section-title {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .panel-summary-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+    .panel-summary-arrow {
+      font-size: 10px;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+    }
+    .panel-summary-text {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+    .panel-summary-text.collapsed {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .panel-review-card {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 8px;
+    }
+    .panel-review-text {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    .panel-review-text.collapsed {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .panel-review-toggle {
+      background: none;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      margin-top: 6px;
+      padding: 0;
+    }
+
+    .panel-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 1;
+    }
+    .panel-tab {
+      flex: 1;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 4px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+      text-align: center;
+    }
+    .panel-tab:hover { color: var(--text-secondary); }
+    .panel-tab.active {
+      color: var(--text);
+      border-bottom-color: var(--text);
+    }
+
+    .panel-tab-content {
+      display: none;
+      padding: 12px 0;
+      min-height: 100px;
+    }
+    .panel-tab-content.active { display: block; }
+
+    .panel-note-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-note-item:last-child { border-bottom: none; }
+    .panel-note-text {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    .panel-note-chapter {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .panel-note-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .panel-quote {
+      border-left: 3px solid var(--border);
+      background: var(--bg-alt);
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .panel-thought-content {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text);
+      margin-top: 6px;
+    }
+
+    .panel-empty {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Back button (mobile only) */
+    .panel-back-btn {
+      display: none;
+    }
+
+    /* Mobile: full-screen push from right */
+    @media (max-width: 599px) {
+      .panel-overlay { display: none; }
+      .panel-back-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: sticky;
+        top: 0;
+        left: 0;
+        width: 44px;
+        height: 44px;
+        padding-top: env(safe-area-inset-top, 0);
+        background: color-mix(in srgb, var(--bg) 80%, transparent);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: none;
+        font-size: 24px;
+        color: var(--text);
+        cursor: pointer;
+        z-index: 10;
+        padding-left: 0;
+        padding-right: 0;
+        flex-shrink: 0;
+      }
+      .book-panel {
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        border-radius: 0;
+        transform: translateX(100%);
+        box-shadow: none;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      .book-panel.active { transform: translateX(0); }
+      .panel-close { display: none; }
+      .panel-header { padding: 12px 20px 14px; }
+      .panel-body { flex: 1; padding: 0 20px 20px; overflow: visible; }
+      .panel-cover { width: 60px; height: 82px; }
+    }
+    .report-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .report-btn:hover {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    /* 首页「阅读记录」标题 = 全部年份总览入口（年度页/全部页标题回首页） */
+    .home-link { color: inherit; text-decoration: none; pointer-events: auto; cursor: pointer; }
+    .home-link:hover { opacity: 0.75; }
+    .cover-bar { cursor: pointer; }
     /* ===== 全部年份总览入口（顶部统计条整条可点） ===== */
     .global-summary { position: relative; }
     .summary-link {
@@ -669,19 +998,6 @@
       outline-offset: -2px;
       border-radius: 14px;
     }
-    .global-summary::after {
-      content: '查看全部年份 →';
-      position: absolute; top: 9px; right: 12px; z-index: 2;
-      font-size: 11px; font-weight: 600;
-      color: var(--accent);
-      opacity: 0;
-      transition: opacity 0.15s ease;
-      pointer-events: none;
-      letter-spacing: 0.02em;
-    }
-    .global-summary:hover::after,
-    .global-summary:focus-within::after { opacity: 1; }
-    @media (max-width: 520px) { .global-summary::after { display: none; } }
     /* ===== 封面墙横条 ===== */
     @property --r { syntax: '<length>'; inherits: true; initial-value: 0px; }
     .cover-bar {
@@ -871,7 +1187,7 @@
     <section class="masthead-card cover-bg" id="mastheadCard">
     <header>
       <div class="title-block">
-        <h1>阅读记录</h1>
+        <h1><a class="home-link" href="reading%20archive/all.html" aria-label="查看全部年份总览">阅读记录</a></h1>
         <p class="subtitle">READING ARCHIVE</p>
       </div>
       <div class="year-badge" id="yearBadge"></div>
@@ -928,6 +1244,15 @@
       <div class="no-results" id="noResults" style="display:none">没有找到匹配的书籍</div>
     </div>
 
+    <!-- ===== Book Notes Panel ===== -->
+    <div class="panel-overlay" id="panelOverlay"></div>
+    <div class="book-panel" id="bookPanel">
+      <button class="panel-back-btn" id="panelBackBtn" aria-label="返回">‹</button>
+      <button class="panel-close" id="panelClose" aria-label="关闭">✕</button>
+      <div class="panel-header" id="panelHeader"></div>
+      <div class="panel-body" id="panelBody"></div>
+    </div>
+
     <footer>
       <a href="https://github.com/Nickilism/reading-tracker" class="project-link" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -947,19 +1272,33 @@
       YEARS.push(y);
     }
 
-    function extractBooksJson(html) {
-      const marker = 'const books = ';
+    function extractBalanced(html, marker, openChar, closeChar) {
       const idx = html.indexOf(marker);
       if (idx === -1) return null;
-      const start = html.indexOf('[', idx);
+      const start = html.indexOf(openChar, idx);
       if (start === -1) return null;
-      let depth = 0;
+      let depth = 0, inStr = false, esc = false;
       for (let i = start; i < html.length; i++) {
-        if (html[i] === '[') depth++;
-        else if (html[i] === ']') { depth--; if (depth === 0) return html.slice(start, i + 1); }
+        const ch = html[i];
+        if (inStr) {
+          if (esc) esc = false;
+          else if (ch === '\\') esc = true;
+          else if (ch === '"') inStr = false;
+          continue;
+        }
+        if (ch === '"') { inStr = true; continue; }
+        if (ch === openChar) depth++;
+        else if (ch === closeChar) { depth--; if (depth === 0) return html.slice(start, i + 1); }
       }
       return null;
     }
+    function extractBooksJson(html) {
+      return extractBalanced(html, 'const books = ', '[', ']');
+    }
+    function extractWereadJson(html) {
+      return extractBalanced(html, 'const wereadData = ', '{', '}');
+    }
+    const wereadData = {}; // 各年度页 wereadData 合并，供首页书籍详情抽屉用
 
     function fmt(n) {
       return n.toLocaleString('zh-CN');
@@ -1033,16 +1372,6 @@
           <span class="summary-value">${fmt(totals.totalPages)}<span class="value-unit">页</span></span>
         </div>`;
 
-      // 整条统计 = 全部年份总览入口
-      let link = el.querySelector('.summary-link');
-      if (!link) {
-        link = document.createElement('a');
-        link.className = 'summary-link';
-        link.draggable = false;
-        link.setAttribute('aria-label', '查看全部年份总览');
-        el.appendChild(link);
-      }
-      link.href = 'reading%20archive/all.html';
     }
 
     async function loadYear(year) {
@@ -1054,10 +1383,17 @@
       const json = extractBooksJson(html);
       if (!json) throw new Error('no books data');
       const books = JSON.parse(json);
+      try {
+        const wj = extractWereadJson(html);
+        if (wj) Object.assign(wereadData, JSON.parse(wj));
+      } catch (e) { /* weread 数据缺失不影响墙面 */ }
       const yearUrl = new URL(path, location.href);
       for (const b of books) {
         if (b.cover && !/^https?:\/\//i.test(b.cover) && !b.cover.startsWith('data:')) {
           b.cover = new URL(b.cover, yearUrl).href;
+        }
+        if (b.report && !/^https?:\/\//i.test(b.report)) {
+          b.report = new URL(b.report, yearUrl).href;
         }
       }
       const count = books.length;
@@ -1086,7 +1422,7 @@
       busy: new Array(WALL_SIZE).fill(false),
       color: new Array(WALL_SIZE).fill(false),
       hold: new Array(WALL_SIZE).fill(0),
-      pending: new Set(),
+      pending: new Set(), incoming: new Array(WALL_SIZE).fill(null),
       lightX: -9999, lightY: -9999, visible: true
     };
 
@@ -1101,6 +1437,278 @@
       }
       return list;
     }
+
+    // ===== Book Notes Panel =====
+    const panelOverlay = document.getElementById('panelOverlay');
+    const bookPanel = document.getElementById('bookPanel');
+    const panelClose = document.getElementById('panelClose');
+    const panelBackBtn = document.getElementById('panelBackBtn');
+    const panelHeader = document.getElementById('panelHeader');
+    const panelBody = document.getElementById('panelBody');
+
+    function isMobile() {
+      return window.innerWidth < 600;
+    }
+
+    let panelOpen = false;
+    let closingFromPopstate = false;
+
+    function openBookPanel(b) {
+      if (!b) return;
+      const weread = b.wereadId ? wereadData[b.wereadId] : null;
+      renderPanelContent(b, weread);
+      if (isMobile()) {
+        // 移动端：用 history 管理导航，支持左边缘滑动返回
+        history.pushState({ panel: true }, '');
+      } else {
+        // 桌面端：锁定背景滚动
+        const scrollY = window.scrollY;
+        // 必须在 position = 'fixed' 之前测量滚动条宽度和原有右内边距
+        const scrollbarW = window.innerWidth - document.documentElement.clientWidth;
+        const basePadding = parseFloat(getComputedStyle(document.body).paddingRight);
+        document.body.style.position = 'fixed';
+        document.body.style.top = '-' + scrollY + 'px';
+        document.body.style.width = '100%';
+        document.body.style.paddingRight = (basePadding + scrollbarW) + 'px';
+        document.body.dataset.scrollY = scrollY;
+        panelOverlay.classList.add('active');
+      }
+      bookPanel.classList.add('active');
+      panelOpen = true;
+      panelBody.scrollTop = 0;
+    }
+
+    function closeBookPanel() {
+      if (isMobile() && !closingFromPopstate) {
+        // 移动端：通过 history.back() 关闭，popstate 会处理动画
+        closingFromPopstate = true;
+        history.back();
+        return;
+      }
+      bookPanel.classList.remove('active');
+      if (!isMobile()) {
+        panelOverlay.classList.remove('active');
+        // 桌面端：恢复背景滚动
+        const scrollY = parseInt(document.body.dataset.scrollY || '0', 10);
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.width = '';
+        document.body.style.paddingRight = '';
+        delete document.body.dataset.scrollY;
+        window.scrollTo(0, scrollY);
+      }
+      panelOpen = false;
+      closingFromPopstate = false;
+    }
+
+    // 浏览器返回按钮 / 左边缘滑动返回
+    window.addEventListener('popstate', (e) => {
+      if (panelOpen) {
+        closingFromPopstate = true;
+        closeBookPanel();
+      }
+    });
+
+    panelOverlay.addEventListener('click', closeBookPanel);
+    panelClose.addEventListener('click', closeBookPanel);
+    panelBackBtn.addEventListener('click', closeBookPanel);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && panelOpen) {
+        closeBookPanel();
+      }
+    });
+
+    function renderPanelContent(book, weread) {
+      const coverHtml = book.doubanLink
+        ? '<a href="' + escapeAttr(book.doubanLink) + '" target="_blank" style="display:block;flex-shrink:0;"><img class="panel-cover" src="' + escapeAttr(book.cover) + '" alt="' + escapeAttr(book.title) + '" onerror="this.style.display=\'none\'"></a>'
+        : '<img class="panel-cover" src="' + escapeAttr(book.cover) + '" alt="' + escapeAttr(book.title) + '" onerror="this.style.display=\'none\'">';
+      panelHeader.innerHTML =
+        coverHtml +
+        '<div class="panel-book-info">' +
+          '<div class="panel-title">' + escapeHtml(book.title) + '</div>' +
+          '<div class="panel-author">' + escapeHtml(book.author) + '</div>' +
+          (book.report
+            ? '<a class="report-btn panel-report-btn" href="' + escapeAttr(book.report) + '" target="_blank" rel="noopener">阅读报告</a>'
+            : '') +
+          (weread && weread.rating
+            ? '<div class="panel-rating">微信读书推荐值 <span class="panel-rating-score">' +
+              (weread.rating / 10).toFixed(1) + '%</span> · ' +
+              formatRatingCount(weread.ratingCount) + '人评价</div>'
+            : '')
+        + '</div>';
+
+      let html = '';
+
+      // 书籍简介（可折叠）
+      if (book.summary) {
+        const needsCollapse = book.summary.length > 150;
+        html += '<div class="panel-section">';
+        html += '<div class="panel-summary-toggle" onclick="togglePanelSummary(this)">';
+        html += '<span class="panel-section-title" style="margin-bottom:0">书籍简介</span>';
+        html += '<span class="panel-summary-arrow">▼</span>';
+        html += '</div>';
+        html += '<div class="panel-summary-text' + (needsCollapse ? ' collapsed' : '') + '" id="panelSummaryText">' +
+          escapeText(book.summary).replace(/\n/g, '<br>') + '</div>';
+        html += '</div>';
+      }
+
+      // 全书点评
+      if (book.review) {
+        html += '<div class="panel-section">';
+        html += '<div class="panel-section-title">全书点评</div>';
+        html += '<div class="panel-review-card">';
+        const needsCollapse = book.review.length > 200;
+        html += '<div class="panel-review-text' + (needsCollapse ? ' collapsed' : '') + '" id="panelReviewText">' +
+          escapeText(book.review).replace(/\n/g, '<br>') + '</div>';
+        if (needsCollapse) {
+          html += '<button class="panel-review-toggle" onclick="togglePanelReview(this)">展开全文</button>';
+        }
+        html += '</div>';
+        html += '</div>';
+      }
+
+      if (!weread) {
+        if (!book.review && !book.summary) {
+          html += '<div class="panel-empty">暂无微信读书笔记</div>';
+        }
+        panelBody.innerHTML = html;
+        return;
+      }
+
+      // Tabs
+      const hlCount = weread.highlights ? weread.highlights.length : 0;
+      const thCount = weread.thoughts ? weread.thoughts.length : 0;
+      const popCount = weread.popularHighlights ? weread.popularHighlights.length : 0;
+
+      html += '<div class="panel-tabs">';
+      html += '<button class="panel-tab active" data-tab="highlights">划线 (' + hlCount + ')</button>';
+      html += '<button class="panel-tab" data-tab="thoughts">想法 (' + thCount + ')</button>';
+      html += '<button class="panel-tab" data-tab="popular">热门划线 (' + popCount + ')</button>';
+      html += '</div>';
+
+      // Highlights tab
+      html += '<div class="panel-tab-content active" data-tab-content="highlights">';
+      if (hlCount > 0) {
+        weread.highlights.forEach(function(h) {
+          html += '<div class="panel-note-item">';
+          html += '<div class="panel-note-text">' + escapeHtml(h.text) + '</div>';
+          if (h.chapter) html += '<div class="panel-note-chapter">——' + escapeHtml(h.chapter) + '</div>';
+          html += '</div>';
+        });
+      } else {
+        html += '<div class="panel-empty">暂无划线</div>';
+      }
+      html += '</div>';
+
+      // Thoughts tab
+      html += '<div class="panel-tab-content" data-tab-content="thoughts">';
+      if (thCount > 0) {
+        weread.thoughts.forEach(function(t) {
+          html += '<div class="panel-note-item">';
+          if (t.quote) {
+            html += '<div class="panel-quote">' + escapeHtml(t.quote) + '</div>';
+          }
+          html += '<div class="panel-thought-content">' + escapeHtml(t.text) + '</div>';
+          if (t.chapter) html += '<div class="panel-note-chapter">——' + escapeHtml(t.chapter) + '</div>';
+          html += '</div>';
+        });
+      } else {
+        html += '<div class="panel-empty">暂无想法</div>';
+      }
+      html += '</div>';
+
+      // Popular highlights tab
+      html += '<div class="panel-tab-content" data-tab-content="popular">';
+      if (popCount > 0) {
+        weread.popularHighlights.forEach(function(p) {
+          html += '<div class="panel-note-item">';
+          html += '<div class="panel-note-text">' + escapeHtml(p.text) + '</div>';
+          html += '<div class="panel-note-count">' + p.count + '人划线</div>';
+          if (p.chapter) html += '<div class="panel-note-chapter">——' + escapeHtml(p.chapter) + '</div>';
+          html += '</div>';
+        });
+      } else {
+        html += '<div class="panel-empty">暂无热门划线</div>';
+      }
+      html += '</div>';
+
+      panelBody.innerHTML = html;
+
+      // Tab click handlers
+      panelBody.querySelectorAll('.panel-tab').forEach(function(tab) {
+        tab.addEventListener('click', function() {
+          panelBody.querySelectorAll('.panel-tab').forEach(function(t) { t.classList.remove('active'); });
+          panelBody.querySelectorAll('.panel-tab-content').forEach(function(c) { c.classList.remove('active'); });
+          tab.classList.add('active');
+          panelBody.querySelector('[data-tab-content="' + tab.dataset.tab + '"]').classList.add('active');
+          // 切换 tab 后重置滚动位置，防止抖动
+          panelBody.scrollTop = 0;
+        });
+      });
+    }
+
+    function togglePanelReview(btn) {
+      var textEl = document.getElementById('panelReviewText');
+      if (textEl.classList.contains('collapsed')) {
+        textEl.classList.remove('collapsed');
+        btn.textContent = '收起';
+      } else {
+        textEl.classList.add('collapsed');
+        btn.textContent = '展开全文';
+      }
+    }
+
+    function togglePanelSummary(toggleEl) {
+      var textEl = document.getElementById('panelSummaryText');
+      var arrow = toggleEl.querySelector('.panel-summary-arrow');
+      if (textEl.classList.contains('collapsed')) {
+        textEl.classList.remove('collapsed');
+        arrow.textContent = '▲';
+      } else {
+        textEl.classList.add('collapsed');
+        arrow.textContent = '▼';
+      }
+    }
+
+    function formatRatingCount(count) {
+      if (count >= 10000) return (count / 10000).toFixed(1) + '万';
+      if (count >= 1000) return (count / 1000).toFixed(1) + 'k';
+      return String(count);
+    }
+
+    function escapeHtml(str) {
+      var div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // 属性值转义：在 escapeHtml 基础上再转义双引号，可安全放进 title="..." / href="..." 等属性
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/"/g, '&quot;');
+    }
+
+    // 正文转义（简介/短评）：全部转义，但保留豆瓣简介里既有的 <br/> 换行与 &nbsp; 空格
+    function escapeText(str) {
+      return escapeHtml(str)
+        .replace(/&lt;br\s*\/?&gt;/gi, '<br>')
+        .replace(/&amp;nbsp;/gi, '&nbsp;');
+    }
+
+
+    // 点封面墙任意一格打开书籍详情（墨纸/窗景两版一致；翻页中的格子打开翻入的那本）
+    document.getElementById('globalSummary').addEventListener('click', function (e) {
+      if (e.target.closest('.masthead-toggle-label')) return; // 「页」标签是版本切换
+      const bar = e.currentTarget;
+      const r = bar.getBoundingClientRect();
+      const ink = document.getElementById('mastheadCard').classList.contains('cover-bg');
+      const cols = window.matchMedia('(max-width: 520px)').matches ? 8 : 16;
+      const rows = ink ? 3 : 2;
+      const col = Math.min(cols - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * cols)));
+      const row = Math.min(rows - 1, Math.max(0, Math.floor((e.clientY - r.top) / r.height * rows)));
+      const pick = row * cols + col;
+      const book = wallCycle.incoming[pick] || wallCycle.cells[pick];
+      if (book) openBookPanel(book);
+    });
 
     function renderCoverWall() {
       const pool = Object.values(yearBooks).flat()
@@ -1248,6 +1856,7 @@
     async function flipWallCell(pick, cols, cellW, next, toColor = true, holdAfter = true) {
       if (wallCycle.busy[pick]) return; // 同一格翻页未结束不叠加第二层浮层
       wallCycle.busy[pick] = true;
+      wallCycle.incoming[pick] = next; // 翻页期间点开详情，打开翻入的那本
       let overlays = [];
       try {
         const nextUrl = wallCoverUrl(next);
@@ -1277,7 +1886,7 @@
           }, 3000);
         }
       } catch (e) { /* 加载失败就跳过这本 */ }
-      finally { overlays.forEach(el => el.remove()); wallCycle.busy[pick] = false; wallCycle.pending.delete(next); }
+      finally { overlays.forEach(el => el.remove()); wallCycle.busy[pick] = false; wallCycle.incoming[pick] = null; wallCycle.pending.delete(next); }
     }
 
     // ── 15 秒循环：整面彩色 3 秒 → 全体翻黑白 → 随机翻页 → 第15秒黑白格翻彩色 ──
