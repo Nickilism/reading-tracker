@@ -1743,6 +1743,25 @@
       if (book) openBookPanel(book);
     });
 
+    // 封面墙不等全部年份：池子够铺满就先渲染，后到年份的高分书并入池子与队列
+    let wallStarted = false;
+    function feedWallPool(books) {
+      if (!books || !books.length) return;
+      const fresh = books.filter(b => b.cover && b.rating >= WALL_MIN_RATING);
+      if (!wallStarted) {
+        const pool = Object.values(yearBooks).flat()
+          .filter(b => b.cover && b.rating >= WALL_MIN_RATING);
+        if (pool.length >= WALL_SIZE) { wallStarted = true; renderCoverWall(); }
+        return;
+      }
+      if (!fresh.length) return;
+      wallCycle.pool.push(...fresh);
+      wallCycle.queue.push(...shuffleWall(fresh.slice()));
+      if (wallCycle.search.mode === 'search' && wallCycle.search.query) {
+        wallSearchUpdate(wallCycle.search.query);
+      }
+    }
+
     function renderCoverWall() {
       const pool = Object.values(yearBooks).flat()
         .filter(b => b.cover && b.rating >= WALL_MIN_RATING);
@@ -2343,10 +2362,11 @@
         }
 
         renderGlobalSummary(totals);
+        feedWallPool(yearBooks[year]);
       });
 
       await Promise.all(tasks);
-      renderCoverWall();
+      if (!wallStarted) { wallStarted = true; renderCoverWall(); }
     }
 
     // ── 年度卡片封面轮换：该年 ≥8.5 分队列（不足 8 本补位），步进左移 ──
