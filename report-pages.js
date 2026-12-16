@@ -44,7 +44,7 @@ function buildReportPage({ year, title, author, content, isHtml }) {
     '<html lang="zh-CN">\n' +
     '<head>\n' +
     '  <meta charset="utf-8">\n' +
-    '  <meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    '  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
     '  <title>' + safeTitle + ' 阅读报告</title>\n' +
     '  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">\n' +
     '  <style>\n' +
@@ -62,7 +62,7 @@ function buildReportPage({ year, title, author, content, isHtml }) {
     '    }\n' +
     '    * { box-sizing: border-box; margin: 0; padding: 0; }\n' +
     '    html { background: var(--paper-grain) var(--bg); }\n' +
-    '    body { background: var(--paper-grain) var(--bg); color: var(--text); font-family: "Inter", "Noto Sans SC", system-ui, sans-serif; padding: 2.5rem 1rem 2rem; }\n' +
+    '    body { background: transparent; color: var(--text); font-family: "Inter", "Noto Sans SC", system-ui, sans-serif; padding: 2.5rem 1rem 2rem; }\n' +
     '    .page { max-width: 780px; margin: 0 auto; }\n' +
     '    .report-head { margin-bottom: 2rem; }\n' +
     '    .report-back { color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 600; }\n' +

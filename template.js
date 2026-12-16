@@ -107,7 +107,7 @@ const template = `<!DOCTYPE html>
 
     body {
       font-family: 'Inter', 'Noto Sans SC', -apple-system, system-ui, sans-serif;
-      background: var(--paper-grain) var(--bg);
+      background: transparent;
       color: var(--text);
       min-height: 100vh;
       padding: 1.25rem 1rem 2rem;
