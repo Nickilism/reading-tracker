@@ -1246,6 +1246,7 @@
       return el;
     }
     async function flipWallCell(pick, cols, cellW, next, toColor = true, holdAfter = true) {
+      if (wallCycle.busy[pick]) return; // 同一格翻页未结束不叠加第二层浮层
       wallCycle.busy[pick] = true;
       let overlays = [];
       try {
@@ -1261,12 +1262,12 @@
         const el = buildWallFlip(prevUrl, nextUrl, col, row, WALL_FLIP.persp * cellW, wasColor, toColor, cols);
         overlays = [el];
         wall.parentElement.appendChild(el); // 浮层移出带滤镜容器
+        const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
+        imgs.forEach(img => { img.src = nextUrl; }); // 浮层盖住期间先换底层图并解码，撤浮层时不闪回旧封面
         await new Promise(resolve => setTimeout(resolve, WALL_FLIP.ms));
         wallCycle.color[pick] = toColor;
         if (wallCycle.colorImgs[pick]) { const ci = wallCycle.colorImgs[pick]; ci.classList.add('no-trans'); ci.classList.toggle('on', toColor); requestAnimationFrame(() => ci.classList.remove('no-trans')); }
         wallCycle.cells[pick] = next;
-        const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
-        imgs.forEach(img => { img.src = nextUrl; });
         if (toColor && holdAfter) {
           const cid = wallCycle.cycleId;
           wallCycle.hold[pick] = setTimeout(() => {
