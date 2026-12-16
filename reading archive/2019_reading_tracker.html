@@ -1127,6 +1127,12 @@
     @keyframes flipSeam { 0%, 85% { opacity: 0.3; } 100% { opacity: 0; } }
     .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1); opacity: 0.415; } /* 与静止灰同配方：灰度50%压墙底色 */
     .masthead-card.cover-bg .flip-half > i.look-c { filter: none; opacity: 0.83; } /* 与静止彩色同滤镜 */
+    .masthead-card.cover-bg .flip-half > i.look-c-in { filter: none; opacity: 0.83; } /* 翻入的彩色半页；浅色与 look-c 相同 */
+    @media (prefers-color-scheme: dark) {
+      /* 暗色灰→彩：彩色先以灰格亮度（41.5%）出现，再平滑升到 83%，避免先提亮再变彩 */
+      .masthead-card.cover-bg .flip-half > i.look-c-in { animation: lookCIn 0.8s ease 0.15s both; }
+      @keyframes lookCIn { from { opacity: 0.415; } to { opacity: 0.83; } }
+    }
   </style>
 </head>
 <body>
@@ -2236,9 +2242,9 @@
         return h;
       };
       el.append(
-        half('flip-top flip-static', nextUrl, toColor ? 'look-c' : 'look-g'),
+        half('flip-top flip-static', nextUrl, toColor ? 'look-c-in' : 'look-g'),
         half('flip-bottom flip-static', prevUrl, wasColor ? 'look-c' : 'look-g'),
-        half('flip-bottom flip-flap-bottom', nextUrl, toColor ? 'look-c' : 'look-g'),
+        half('flip-bottom flip-flap-bottom', nextUrl, toColor ? 'look-c-in' : 'look-g'),
         half('flip-top flip-flap-top', prevUrl, wasColor ? 'look-c' : 'look-g')
       );
       return el;
