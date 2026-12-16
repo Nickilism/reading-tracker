@@ -2600,12 +2600,6 @@
       }
     });
 
-    let searchComposing = false;
-    searchInput.addEventListener('compositionstart', () => { searchComposing = true; });
-    searchInput.addEventListener('compositionend', (e) => {
-      searchComposing = false;
-      wallSearchUpdate(e.target.value);
-    });
     searchInput.addEventListener('focus', () => wallSearchEnter());
     searchInput.addEventListener('blur', () => {
       setTimeout(() => {
@@ -2616,7 +2610,7 @@
       clearTimeout(searchDebounce);
       searchDebounce = setTimeout(() => {
         applySearch(e.target.value);
-        if (!searchComposing) wallSearchUpdate(e.target.value);
+        wallSearchUpdate(e.target.value); // 与年度卡片同一防抖、同一时机，组词中也同步
       }, 150);
     });
 
