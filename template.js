@@ -328,7 +328,7 @@ const template = `<!DOCTYPE html>
       display: flex;
       align-items: center;
       gap: 6px;
-      background: var(--bg-alt);
+      background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 9999px;
       padding: 5px 14px;
