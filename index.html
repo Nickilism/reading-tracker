@@ -2450,8 +2450,15 @@
       cardCycles.set(year, state);
       card.addEventListener('pointerenter', () => { state.active = true; });
       card.addEventListener('pointerleave', () => { state.active = false; });
-      card.addEventListener('touchstart', () => { state.active = true; }, { passive: true });
-      card.addEventListener('touchend', () => { state.active = false; });
+      // 手机无悬停：点选卡片触发轮换（拦下跳转），再点已选中的卡片正常跳转
+      card.addEventListener('click', e => {
+        if (!window.matchMedia('(hover: none)').matches) return;
+        if (state.active) return;
+        e.preventDefault();
+        for (const s of cardCycles.values()) s.active = false;
+        state.active = true;
+        if (state.queue.length >= 6) stepCardCycle(state);
+      });
       new IntersectionObserver(es => { state.visible = es[0].isIntersecting; }).observe(card);
     }
 
