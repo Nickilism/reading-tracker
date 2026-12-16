@@ -203,8 +203,9 @@ const template = `<!DOCTYPE html>
       font-family: inherit;
       font-size: 1rem;
       color: var(--text);
-      background: var(--bg-alt);
-      border: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--card-shadow);
       border-radius: 10px;
       outline: none;
       transition: box-shadow 0.2s ease;
@@ -289,8 +290,9 @@ const template = `<!DOCTYPE html>
 
     /* ===== Country Stats ===== */
     .country-section {
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      box-shadow: var(--card-shadow);
       border-radius: 12px;
       padding: 1.25rem;
       margin-bottom: 1.5rem;
@@ -316,7 +318,7 @@ const template = `<!DOCTYPE html>
       display: flex;
       align-items: center;
       gap: 6px;
-      background: var(--bg);
+      background: var(--bg-alt);
       border: 1px solid var(--border);
       border-radius: 9999px;
       padding: 6px 14px;
@@ -338,8 +340,9 @@ const template = `<!DOCTYPE html>
 
     /* ===== Chart ===== */
     .chart-wrap {
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      box-shadow: var(--card-shadow);
       border-radius: 12px;
       padding: 1.25rem;
       margin-bottom: 1.5rem;
