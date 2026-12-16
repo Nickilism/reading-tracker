@@ -302,7 +302,7 @@
       object-fit: cover;
       filter: drop-shadow(2px 3px 6px rgba(0, 0, 0, 0.15));
       backface-visibility: hidden;
-      transition: right 0.6s ease, transform 0.6s ease, opacity 0.6s ease;
+      transition: right 0.3s ease, transform 0.3s ease, opacity 0.3s ease;
     }
 
     /* Back covers: fan left, each showing ~30% */
@@ -2419,7 +2419,7 @@
       const queue = buildCardQueue(yearBooks[year] || []);
       if (!queue.length) { wrap.remove(); return; }
       const state = {
-        queue, nodes: [], visible: false, paused: false,
+        queue, nodes: [], visible: false, active: false,
         k: Math.floor(Math.random() * queue.length)
       };
       wrap.replaceChildren();
@@ -2448,10 +2448,10 @@
         pre.src = queue[(state.k + 5) % queue.length];
       }
       cardCycles.set(year, state);
-      card.addEventListener('pointerenter', () => { state.paused = true; });
-      card.addEventListener('pointerleave', () => { state.paused = false; });
-      card.addEventListener('touchstart', () => { state.paused = true; }, { passive: true });
-      card.addEventListener('touchend', () => { state.paused = false; });
+      card.addEventListener('pointerenter', () => { state.active = true; });
+      card.addEventListener('pointerleave', () => { state.active = false; });
+      card.addEventListener('touchstart', () => { state.active = true; }, { passive: true });
+      card.addEventListener('touchend', () => { state.active = false; });
       new IntersectionObserver(es => { state.visible = es[0].isIntersecting; }).observe(card);
     }
 
@@ -2492,9 +2492,9 @@
       setInterval(() => {
         if (document.hidden || cardCycleSearching) return;
         for (const state of cardCycles.values()) {
-          if (state.visible && !state.paused && state.queue.length >= 6) stepCardCycle(state);
+          if (state.visible && state.active && state.queue.length >= 6) stepCardCycle(state);
         }
-      }, 3500);
+      }, 1750);
     }
 
     // ── Search ─────────────────────
