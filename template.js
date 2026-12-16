@@ -1155,7 +1155,7 @@ const template = `<!DOCTYPE html>
     <header>
       <div class="title-block">
         <h1><a class="home-link" href="../index.html">阅读记录</a></h1>
-        <p id="subtitle">{{MONTH_RANGE}} {{YEAR}}</p>
+        <p id="subtitle">Nickilism</p>
       </div>
       <div class="year-badge">{{YEAR}}</div>
     </header>
