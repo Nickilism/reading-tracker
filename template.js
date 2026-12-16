@@ -1103,7 +1103,7 @@ const template = `<!DOCTYPE html>
       .masthead-card.cover-bg .title-block p { color: #b8b2aa; }
       .masthead-card.cover-bg .year-badge { color: rgba(255,255,255,0.20); }
       .masthead-card.cover-bg { --wall-color-filter: saturate(1.05) brightness(1) contrast(1.02); --wall-color-opacity: 1; }
-      .masthead-card.cover-bg .global-summary::after { background: linear-gradient(180deg, rgba(15,15,17,0.05) 0%, rgba(15,15,17,0.05) 60%, rgba(15,15,17,0.05) 100%); }
+      .masthead-card.cover-bg .global-summary::after { background: radial-gradient(ellipse 50% 41% at 22% 18%, rgba(15,15,17,0.35), rgba(15,15,17,0.14) 55%, transparent 75%), rgba(15,15,17,0.05); }
       .masthead-card.cover-bg .summary-nums { text-shadow: 0 1px 8px rgba(0,0,0,0.75); }
     }
     @media (max-width: 520px) {
