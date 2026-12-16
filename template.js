@@ -1171,68 +1171,6 @@ const template = `<!DOCTYPE html>
     }
 
 
-    /* ===== Liquid Glass 卡片+标签（试验） ===== */
-    .country-section, .chart-wrap, .booklist-section, .search-input,
-    .country-badge, .filter-btn, .sort-btn {
-      position: relative;
-      background: rgba(255, 255, 255, 0.38);
-      -webkit-backdrop-filter: blur(14px) saturate(170%);
-      backdrop-filter: blur(14px) saturate(170%);
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.9),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.04),
-        0 8px 24px rgba(60, 45, 25, 0.10);
-    }
-    .country-section, .chart-wrap, .booklist-section { overflow: hidden; }
-    .country-badge, .filter-btn, .sort-btn {
-      overflow: hidden;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.9),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.04),
-        0 3px 10px rgba(60, 45, 25, 0.10);
-    }
-    .country-section::after, .chart-wrap::after, .booklist-section::after,
-    .country-badge::after, .filter-btn::after, .sort-btn::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: linear-gradient(135deg,
-        rgba(255, 255, 255, 0.55) 0%,
-        rgba(255, 255, 255, 0) 40%,
-        rgba(255, 255, 255, 0) 70%,
-        rgba(255, 255, 255, 0.18) 100%);
-      pointer-events: none;
-    }
-    .filter-btn.active, button.country-badge[aria-pressed="true"] {
-      background: linear-gradient(135deg, rgba(90,165,245,.75), rgba(0,113,227,.62));
-      border-color: rgba(255,255,255,.55);
-      color: #fff;
-    }
-    @media (prefers-color-scheme: dark) {
-      .country-section, .chart-wrap, .booklist-section, .search-input,
-      .country-badge, .filter-btn, .sort-btn {
-        background: rgba(40, 40, 46, 0.45);
-        border-color: rgba(255, 255, 255, 0.12);
-        box-shadow:
-          inset 0 1px 0 rgba(255, 255, 255, 0.14),
-          0 8px 24px rgba(0, 0, 0, 0.4);
-      }
-      .country-section::after, .chart-wrap::after, .booklist-section::after,
-      .country-badge::after, .filter-btn::after, .sort-btn::after {
-        background: linear-gradient(135deg,
-          rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 45%);
-      }
-    }
-    @media (prefers-reduced-transparency: reduce) {
-      .country-section, .chart-wrap, .booklist-section, .search-input,
-      .country-badge, .filter-btn, .sort-btn {
-        background: var(--bg-card);
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-      }
-    }
   </style>
 </head>
 <body>
