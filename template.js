@@ -16,7 +16,7 @@ const template = `<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf9">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f6f1">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0f11">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,7 +39,8 @@ const template = `<!DOCTYPE html>
     }
 
     :root {
-      --bg: #fafaf9;
+      --bg: #f8f6f1;
+      --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
       --bg-alt: #f2f0ee;
       --bg-card: #ffffff;
       --text: #1a1817;
@@ -70,6 +71,7 @@ const template = `<!DOCTYPE html>
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #0f0f11;
+        --paper-grain: none;
         --bg-alt: #1a1a1d;
         --bg-card: #161618;
         --text: rgba(255, 255, 255, 0.91);
@@ -101,7 +103,7 @@ const template = `<!DOCTYPE html>
     /* ===== Base ===== */
     body {
       font-family: 'Inter', 'Noto Sans SC', -apple-system, system-ui, sans-serif;
-      background: var(--bg);
+      background: var(--paper-grain) var(--bg);
       color: var(--text);
       min-height: 100vh;
       padding: 1.25rem 1rem 2rem;

@@ -49,19 +49,19 @@ function buildReportPage({ year, title, author, content, isHtml }) {
     '  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">\n' +
     '  <style>\n' +
     '    :root {\n' +
-    '      --bg: #fafaf9; --bg-alt: #f2f0ee; --bg-card: #ffffff; --text: #1a1817;\n' +
+    '      --bg: #f8f6f1; --paper-grain: url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'240\' height=\'240\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'.8\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3CfeColorMatrix values=\'0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .11 0\'/%3E%3C/filter%3E%3Crect width=\'240\' height=\'240\' filter=\'url(%23n)\'/%3E%3C/svg%3E"); --bg-alt: #f2f0ee; --bg-card: #ffffff; --text: #1a1817;\n' +
     '      --text-secondary: #5c5855; --text-muted: #9c9793; --border: rgba(0, 0, 0, 0.06);\n' +
     '      --accent: #0066cc; --accent-hover: #004d99;\n' +
     '    }\n' +
     '    @media (prefers-color-scheme: dark) {\n' +
     '      :root {\n' +
-    '        --bg: #0f0f11; --bg-alt: #1a1a1d; --bg-card: #161618;\n' +
+    '        --bg: #0f0f11; --paper-grain: none; --bg-alt: #1a1a1d; --bg-card: #161618;\n' +
     '        --text: rgba(255, 255, 255, 0.91); --text-secondary: #a19d98; --text-muted: #6e6a65;\n' +
     '        --border: rgba(255, 255, 255, 0.06); --accent: #5ba4f0; --accent-hover: #7cb8f5;\n' +
     '      }\n' +
     '    }\n' +
     '    * { box-sizing: border-box; margin: 0; padding: 0; }\n' +
-    '    body { background: var(--bg); color: var(--text); font-family: "Inter", "Noto Sans SC", system-ui, sans-serif; padding: 2.5rem 1rem 2rem; }\n' +
+    '    body { background: var(--paper-grain) var(--bg); color: var(--text); font-family: "Inter", "Noto Sans SC", system-ui, sans-serif; padding: 2.5rem 1rem 2rem; }\n' +
     '    .page { max-width: 780px; margin: 0 auto; }\n' +
     '    .report-head { margin-bottom: 2rem; }\n' +
     '    .report-back { color: var(--accent); text-decoration: none; font-size: 13px; font-weight: 600; }\n' +
