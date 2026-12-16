@@ -1169,6 +1169,27 @@ const template = `<!DOCTYPE html>
       .masthead-card.cover-bg .flip-half > i.look-c-in { animation: lookCIn 0.8s ease 0.15s both; }
       @keyframes lookCIn { from { opacity: 0.415; } to { opacity: 0.83; } }
     }
+
+    /* ===== Liquid Glass 标签（试验） ===== */
+    .country-badge, .filter-btn, .sort-btn {
+      background: linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.22) 55%, rgba(255,255,255,.38));
+      -webkit-backdrop-filter: blur(10px) saturate(1.7);
+      backdrop-filter: blur(10px) saturate(1.7);
+      border-color: rgba(255,255,255,.7);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(120,100,70,.08), 0 3px 10px rgba(95,80,55,.13);
+    }
+    .filter-btn.active, button.country-badge[aria-pressed="true"] {
+      background: linear-gradient(135deg, rgba(90,165,245,.75), rgba(0,113,227,.62));
+      border-color: rgba(255,255,255,.55);
+      color: #fff;
+    }
+    @media (prefers-color-scheme: dark) {
+      .country-badge, .filter-btn, .sort-btn {
+        background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.05) 55%, rgba(255,255,255,.09));
+        border-color: rgba(255,255,255,.18);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 3px 10px rgba(0,0,0,.35);
+      }
+    }
   </style>
 </head>
 <body>
