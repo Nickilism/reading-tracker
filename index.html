@@ -2451,17 +2451,14 @@
       // 只认鼠标悬停；触摸的 pointerenter 会粘住，导致换选后旧卡片还在动
       card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { state.active = true; card.classList.add('selected'); } });
       card.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { state.active = false; card.classList.remove('selected'); } });
-      // 手机无悬停：点选卡片触发轮换（拦下跳转），再点已选中的卡片正常跳转
-      card.addEventListener('click', e => {
-        if (!window.matchMedia('(hover: none)').matches) return;
-        if (state.active) return;
-        e.preventDefault();
+      // 手机：手指落下即选中（蓝框+移动同步），不拦跳转，点一下照常进年度页；
+      // 返回首页时这张仍是蓝框且在动，点别张则切换
+      card.addEventListener('touchstart', () => {
         for (const s of cardCycles.values()) s.active = false;
         document.querySelectorAll('.card.selected').forEach(c => c.classList.remove('selected'));
         state.active = true;
         card.classList.add('selected');
-        if (state.queue.length >= 6) stepCardCycle(state);
-      });
+      }, { passive: true });
       new IntersectionObserver(es => { state.visible = es[0].isIntersecting; }).observe(card);
     }
 
