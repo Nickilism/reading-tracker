@@ -16,6 +16,7 @@ const template = `<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f0ea">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0f11">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,6 +40,8 @@ const template = `<!DOCTYPE html>
 
     :root {
       --bg: #f8f6f1;
+      --bar: #f3f0ea;
+      --paper-base: linear-gradient(var(--bg), var(--bg));
       --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
       --bg-alt: #f2f0ee;
       --bg-card: #ffffff;
@@ -70,6 +73,7 @@ const template = `<!DOCTYPE html>
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #0f0f11;
+        --bar: #0f0f11;
         --paper-grain: none;
         --bg-alt: #1a1a1d;
         --bg-card: #161618;
@@ -101,22 +105,13 @@ const template = `<!DOCTYPE html>
 
     /* ===== Base ===== */
     html {
-      background: var(--bg);
-    }
-
-    /* 纸纹固定层铺满视口（含安全区），避免顶部/底部与 body 区隔 */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background: var(--paper-grain);
-      pointer-events: none;
-      z-index: -1;
+      background-color: var(--bar);
     }
 
     body {
       font-family: 'Inter', 'Noto Sans SC', -apple-system, system-ui, sans-serif;
-      background: transparent;
+      background-color: var(--bar);
+      background-image: var(--paper-grain), var(--paper-base);
       color: var(--text);
       min-height: 100vh;
       padding: 1.25rem 1rem 2rem;
