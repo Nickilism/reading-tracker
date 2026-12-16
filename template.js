@@ -101,6 +101,10 @@ const template = `<!DOCTYPE html>
     }
 
     /* ===== Base ===== */
+    html {
+      background: var(--paper-grain) var(--bg);
+    }
+
     body {
       font-family: 'Inter', 'Noto Sans SC', -apple-system, system-ui, sans-serif;
       background: var(--paper-grain) var(--bg);

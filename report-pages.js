@@ -61,6 +61,7 @@ function buildReportPage({ year, title, author, content, isHtml }) {
     '      }\n' +
     '    }\n' +
     '    * { box-sizing: border-box; margin: 0; padding: 0; }\n' +
+    '    html { background: var(--paper-grain) var(--bg); }\n' +
     '    body { background: var(--paper-grain) var(--bg); color: var(--text); font-family: "Inter", "Noto Sans SC", system-ui, sans-serif; padding: 2.5rem 1rem 2rem; }\n' +
     '    .page { max-width: 780px; margin: 0 auto; }\n' +
     '    .report-head { margin-bottom: 2rem; }\n' +
