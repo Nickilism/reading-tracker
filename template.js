@@ -211,7 +211,7 @@ const template = `<!DOCTYPE html>
       width: 100%;
       padding: 0.7rem 2.6rem 0.7rem 2.6rem;
       font-family: inherit;
-      font-size: 0.9375rem;
+      font-size: 13px;
       color: var(--text);
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
@@ -310,7 +310,7 @@ const template = `<!DOCTYPE html>
     }
 
     .section-title {
-      font-size: 0.9375rem;
+      font-size: 13px;
       color: var(--text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.1em;
@@ -518,7 +518,7 @@ const template = `<!DOCTYPE html>
       justify-content: space-between;
       cursor: pointer;
       font-family: inherit;
-      font-size: 0.9375rem;
+      font-size: 13px;
       font-weight: 600;
       color: var(--text-secondary);
       text-transform: uppercase;
