@@ -2070,6 +2070,7 @@
     function wallSearchUpdate(query) {
       const s = wallCycle.search;
       s.query = (query || '').toLowerCase().trim();
+      if (s.mode === 'idle' && s.query) wallSearchEnter(); // 聚焦事件错过时（如数据未加载完）靠输入补进入
       if (s.mode !== 'search' || !s.snapshot) return;
       const { cols, rows, cap, cellW, cellH } = wallDims();
       const matches = s.query ? matchBooks(s.query) : [];
