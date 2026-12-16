@@ -1478,12 +1478,40 @@ const template = `<!DOCTYPE html>
       });
     }
 
+    let statsShown = null, statsAnim = null;
+    function tweenStats(target) {
+      const els = { books: document.getElementById('total-books'),
+        countries: document.getElementById('avg-reading-time'),
+        pages: document.getElementById('total-pages') };
+      const from = statsShown;
+      if (statsAnim) cancelAnimationFrame(statsAnim);
+      if (!from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        statsShown = { ...target };
+        els.books.textContent = target.books;
+        els.countries.textContent = target.countries;
+        els.pages.textContent = target.pages.toLocaleString();
+        return;
+      }
+      const t0 = performance.now(), dur = 500;
+      const step = () => {
+        const k = Math.max(0, Math.min(1, (performance.now() - t0) / dur));
+        const e = 1 - Math.pow(1 - k, 3);
+        statsShown = {};
+        for (const key of ['books', 'countries', 'pages']) {
+          const v = Math.round(from[key] + (target[key] - from[key]) * e);
+          statsShown[key] = v;
+          els[key].textContent = key === 'pages' ? v.toLocaleString() : v;
+        }
+        if (k < 1) statsAnim = requestAnimationFrame(step);
+      };
+      statsAnim = requestAnimationFrame(step);
+    }
     function updateStats(list) {
-      document.getElementById('total-books').textContent = list.length;
-      document.getElementById('total-pages').textContent =
-        list.reduce((s, b) => s + (parseInt(b.pages) || 0), 0).toLocaleString();
-      document.getElementById('avg-reading-time').textContent =
-        new Set(list.map(b => b.country).filter(c => c && c !== '未标注')).size;
+      tweenStats({
+        books: list.length,
+        pages: list.reduce((s, b) => s + (parseInt(b.pages) || 0), 0),
+        countries: new Set(list.map(b => b.country).filter(c => c && c !== '未标注')).size
+      });
       const cc = {};
       facet('country').forEach(b => { if (b.country) cc[b.country] = (cc[b.country] || 0) + 1; });
       const cg = document.getElementById('country-grid');
