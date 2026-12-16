@@ -44,7 +44,7 @@ const template = `<!DOCTYPE html>
       --paper-base: linear-gradient(var(--bg), var(--bg));
       --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .18 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
       --bg-alt: #f2f0ee;
-      --toggle-bg: #ece4d6;
+      --toggle-bg: #f1ece3;
       --bg-card: #fcfaf5;
       --text: #1a1817;
       --text-secondary: #5c5855;
@@ -368,9 +368,14 @@ const template = `<!DOCTYPE html>
     .filters {
       display: flex;
       gap: 8px;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
       flex-wrap: wrap;
       align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      box-shadow: var(--card-shadow);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
     }
 
     .filter-label {
