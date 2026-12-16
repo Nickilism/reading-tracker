@@ -211,7 +211,7 @@ const template = `<!DOCTYPE html>
       width: 100%;
       padding: 0.7rem 2.6rem 0.7rem 2.6rem;
       font-family: inherit;
-      font-size: 1rem;
+      font-size: 0.9375rem;
       color: var(--text);
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
@@ -310,7 +310,7 @@ const template = `<!DOCTYPE html>
     }
 
     .section-title {
-      font-size: 1rem;
+      font-size: 0.9375rem;
       color: var(--text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.1em;
@@ -518,7 +518,7 @@ const template = `<!DOCTYPE html>
       justify-content: space-between;
       cursor: pointer;
       font-family: inherit;
-      font-size: 1rem;
+      font-size: 0.9375rem;
       font-weight: 600;
       color: var(--text-secondary);
       text-transform: uppercase;
@@ -526,7 +526,7 @@ const template = `<!DOCTYPE html>
       transition: background 0.15s;
     }
 
-    .booklist-toggle:hover { background: var(--bg-alt); filter: brightness(0.95); }
+    .booklist-toggle:hover { background: var(--toggle-bg); filter: brightness(0.97); }
 
     .sort-bar {
       display: flex;
