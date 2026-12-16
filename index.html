@@ -1172,6 +1172,13 @@
     .masthead-card.cover-bg .wall-color img.on { filter: none; opacity: 1; }
     .masthead-card.cover-bg .wall-color img.no-trans { transition: none; }
     .masthead-card.cover-bg .cover-bar:focus-within .wall-color img { filter: none; opacity: 1; }
+    /* 窗景版搜索：撤掉光斑遮罩，逐格彩色层渐变显隐（命中渐入彩色，其余灰白） */
+    .masthead-card:not(.cover-bg) .cover-bar.searching .wall-color { -webkit-mask-image: none; mask-image: none; }
+    .masthead-card:not(.cover-bg) .cover-bar.searching .wall-color img { opacity: 0; transition: opacity 0.6s ease; }
+    .masthead-card:not(.cover-bg) .cover-bar.searching .wall-color img.on { opacity: 1; }
+    @media (prefers-reduced-motion: reduce) {
+      .masthead-card:not(.cover-bg) .cover-bar.searching .wall-color img { transition: none; }
+    }
     .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1); opacity: 0.415; } /* 与静止灰同配方：灰度50%压墙底色 */
     .masthead-card.cover-bg .flip-half > i.look-c { filter: none; opacity: 0.83; } /* 与静止彩色同滤镜 */
     .masthead-card.cover-bg .flip-half > i.look-c-in { filter: none; opacity: 0.83; } /* 翻入的彩色半页；浅色与 look-c 相同 */
@@ -1759,6 +1766,7 @@
       const bar = document.getElementById('globalSummary');
       if (!bar || !wallCycle.visible || document.hidden) return;
       if (bar.matches(':focus-within')) return; // 键盘聚焦时整条点亮，不换图
+      if (wallCycle.search.mode !== 'idle') return; // 搜索期间不轮换
       if (document.getElementById('mastheadCard').classList.contains('cover-bg')) return; // 墨纸版由翻页钟换图
       const narrow = window.matchMedia('(max-width: 520px)').matches;
       const cols = narrow ? 8 : 16;
@@ -1969,7 +1977,8 @@
     function wallDims() {
       const cols = window.matchMedia('(max-width: 520px)').matches ? 8 : 16;
       const bar = document.getElementById('globalSummary');
-      return { cols, rows: 3, cap: cols * 3, cellW: bar.clientWidth / cols, cellH: bar.clientHeight / 3 };
+      const rows = document.getElementById('mastheadCard').classList.contains('cover-bg') ? 3 : 2;
+      return { cols, rows, cap: cols * rows, cellW: bar.clientWidth / cols, cellH: bar.clientHeight / rows };
     }
     function wallCenterOrder(cols, rows, cellW, cellH) {
       const cx = (cols - 1) / 2, cy = (rows - 1) / 2;
@@ -2007,6 +2016,25 @@
       imgs.forEach(img => { img.src = wallCoverUrl(book); });
       if (wallCycle.colorImgs[i]) wallCycle.colorImgs[i].classList.toggle('on', color);
     }
+    async function applyFadeCell(i, w) {
+      if (wallCycle.busy[i]) return null;
+      wallCycle.busy[i] = true;
+      wallCycle.incoming[i] = w.book;
+      try {
+        if (wallCycle.cells[i] !== w.book) {
+          const pre = new Image();
+          pre.src = wallCoverUrl(w.book);
+          await pre.decode();
+          const imgs = [wallCycle.bwImgs[i], wallCycle.colorImgs[i]].filter(Boolean);
+          imgs.forEach(img => { img.src = wallCoverUrl(w.book); });
+          wallCycle.cells[i] = w.book;
+        }
+        wallCycle.color[i] = w.color;
+        if (wallCycle.colorImgs[i]) wallCycle.colorImgs[i].classList.toggle('on', w.color);
+        return true;
+      } catch (e) { return false; }
+      finally { wallCycle.busy[i] = false; wallCycle.incoming[i] = null; wallCycle.pending.delete(w.book); }
+    }
     function reconcileSearchWall() {
       const s = wallCycle.search;
       if (s.mode === 'idle') return;
@@ -2021,7 +2049,8 @@
         if (wallCycle.busy[i]) { wake = Math.min(wake, 200); continue; } // 等正在翻的格子落地后重试
         if (now < w.notBefore) { wake = Math.min(wake, w.notBefore - now); continue; }
         if (searchInstant()) { applyCellInstant(i, w.book, w.color); continue; }
-        flipWallCell(i, cols, cellW, w.book, w.color, false, true).then(ok => {
+        const apply = s.render === 'fade' ? applyFadeCell(i, w) : flipWallCell(i, cols, cellW, w.book, w.color, false, true);
+        apply.then(ok => {
           if (ok === false && s.want[i] === w) s.want[i] = null; // 解码失败剔除目标，避免无限重试
           reconcileSearchWall();
         });
@@ -2042,8 +2071,8 @@
     }
     function wallSearchEnter() {
       const card = document.getElementById('mastheadCard');
-      if (!card.classList.contains('cover-bg')) return; // 窗景版不做墙联动
       const s = wallCycle.search;
+      s.render = card.classList.contains('cover-bg') ? 'flip' : 'fade'; // 墨纸版翻页，窗景版渐变
       if (s.mode === 'search') return;
       const reenter = s.mode === 'exiting';
       s.mode = 'search';
@@ -2056,7 +2085,12 @@
         s.placed = new Map();
         s.repl = {};
       }
-      if (!s.snapshot) return; // 墙还没铺好，renderCoverWall 到达时接上
+      if (!s.snapshot) return; // 墙还没铺好，数据到达时接上
+      if (s.render === 'fade') {
+        document.getElementById('globalSummary').classList.add('searching');
+        wallCycle.color.fill(false);
+        wallCycle.colorImgs.forEach(img => img && img.classList.remove('on'));
+      }
       const { cap } = wallDims();
       const now = performance.now();
       for (let i = 0; i < WALL_SIZE; i++) {
@@ -2131,8 +2165,29 @@
       }
       reconcileSearchWall();
     }
+    function wallSearchResetInstant() {
+      const s = wallCycle.search;
+      if (s.mode === 'idle') return;
+      s.epoch++;
+      clearTimeout(s.timer);
+      if (s.snapshot) {
+        for (let i = 0; i < WALL_SIZE; i++) {
+          if (s.snapshot.cells[i] && !wallCycle.busy[i]) applyCellInstant(i, s.snapshot.cells[i], false);
+        }
+      }
+      document.getElementById('globalSummary').classList.remove('searching');
+      s.mode = 'idle';
+      s.snapshot = null;
+      s.placed = new Map();
+      s.repl = {};
+      s.want = new Array(WALL_SIZE).fill(null);
+      const onWall = new Set(wallCycle.cells);
+      wallCycle.pending.clear();
+      wallCycle.queue = shuffleWall(wallCycle.pool.filter(b => !onWall.has(b)));
+    }
     function finishSearchExit() {
       const s = wallCycle.search;
+      document.getElementById('globalSummary').classList.remove('searching');
       s.mode = 'idle';
       s.snapshot = null;
       s.repl = {};
@@ -2644,11 +2699,11 @@
     });
 
     window.addEventListener('masthead-toggle', (e) => {
-      if (!e.detail) wallSearchExit({ instant: true });
-      else if (document.activeElement === searchInput || searchInput.value.trim()) {
-        wallSearchEnter();
-        wallSearchUpdate(searchInput.value);
-      }
+      const input = document.getElementById('searchInput');
+      const active = document.activeElement === input || input.value.trim();
+      wallSearchResetInstant();
+      if (active) { wallSearchEnter(); wallSearchUpdate(input.value); }
+      else if (e.detail) startWallCycle();
     });
     document.addEventListener('DOMContentLoaded', () => { initCoverBar(); init(); });
   </script>

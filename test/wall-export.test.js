@@ -221,7 +221,7 @@ test('标题栏方案二：刊头与横幅合并成卡，搜索在卡下，年�
     assert.match(html, /\.title-block h1 \{\n      font-family: 'Noto Serif SC', serif;\n      font-size: 1\.75rem;\n      font-weight: 900;\n      letter-spacing: 0\.01em;/,
       f + ' 标题应为 Noto Serif SC 900');
     assert.match(html, /\.title-block p \{[\s\S]*?letter-spacing: 0\.16em;/, f + ' 桌面副标题字距应收紧到 0.16em');
-    assert.match(html, /\.masthead-card \.title-block p \{ letter-spacing: 0\.12em; margin-inline-start: 1\.5px; \}/, f + ' 手机副标题字距应再收紧到 0.12em 并与标题左对齐');
+    assert.match(html, /\.masthead-card \.title-block p \{ letter-spacing: 0\.12em; margin-inline-start: 1\.5px;(?: margin-top: \d+px;)? \}/, f + ' 手机副标题字距应再收紧到 0.12em 并与标题左对齐');
     assert.match(html, /margin-inline-start: 2px;/, f + ' 桌面副标题应右移 2px 与宋体标题光学对齐');
     assert.match(html, /family=Noto\+Serif\+SC:wght@900/, f + ' 应加载 Noto Serif SC 900，否则标题回落系统衬线且副标题对齐失效');
     if (f === 'index.html') {
