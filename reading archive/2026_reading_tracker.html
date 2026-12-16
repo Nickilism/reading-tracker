@@ -1158,6 +1158,69 @@
       @keyframes lookCIn { from { opacity: 0.415; } to { opacity: 0.83; } }
     }
 
+
+    /* ===== Liquid Glass 卡片+标签（试验） ===== */
+    .country-section, .chart-wrap, .booklist-section, .search-input,
+    .country-badge, .filter-btn, .sort-btn {
+      position: relative;
+      background: rgba(255, 255, 255, 0.38);
+      -webkit-backdrop-filter: blur(14px) saturate(170%);
+      backdrop-filter: blur(14px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.04),
+        0 8px 24px rgba(60, 45, 25, 0.10);
+    }
+    .country-section, .chart-wrap, .booklist-section { overflow: hidden; }
+    .country-badge, .filter-btn, .sort-btn {
+      overflow: hidden;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.04),
+        0 3px 10px rgba(60, 45, 25, 0.10);
+    }
+    .country-section::after, .chart-wrap::after, .booklist-section::after,
+    .country-badge::after, .filter-btn::after, .sort-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg,
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(255, 255, 255, 0) 40%,
+        rgba(255, 255, 255, 0) 70%,
+        rgba(255, 255, 255, 0.18) 100%);
+      pointer-events: none;
+    }
+    .filter-btn.active, button.country-badge[aria-pressed="true"] {
+      background: linear-gradient(135deg, rgba(90,165,245,.75), rgba(0,113,227,.62));
+      border-color: rgba(255,255,255,.55);
+      color: #fff;
+    }
+    @media (prefers-color-scheme: dark) {
+      .country-section, .chart-wrap, .booklist-section, .search-input,
+      .country-badge, .filter-btn, .sort-btn {
+        background: rgba(40, 40, 46, 0.45);
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.14),
+          0 8px 24px rgba(0, 0, 0, 0.4);
+      }
+      .country-section::after, .chart-wrap::after, .booklist-section::after,
+      .country-badge::after, .filter-btn::after, .sort-btn::after {
+        background: linear-gradient(135deg,
+          rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 45%);
+      }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .country-section, .chart-wrap, .booklist-section, .search-input,
+      .country-badge, .filter-btn, .sort-btn {
+        background: var(--bg-card);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1269,13 +1332,13 @@
     </div>
 
     <!-- ===== Footer ===== -->
-<footer id="footer" style="display: flex; align-items: center; justify-content: center; gap: 0;">导出于 2026-12-16 · <a href="https://github.com/Nickilism/reading-tracker" target="_blank" style="color: var(--text-muted); text-decoration: none; display: inline-flex; align-items: center; margin-left: 0.25em; line-height: 1; margin-bottom: 2px;"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="display: block;"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg></a></footer>
+<footer id="footer" style="display: flex; align-items: center; justify-content: center; gap: 0;">导出于 2026-12-17 · <a href="https://github.com/Nickilism/reading-tracker" target="_blank" style="color: var(--text-muted); text-decoration: none; display: inline-flex; align-items: center; margin-left: 0.25em; line-height: 1; margin-bottom: 2px;"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="display: block;"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg></a></footer>
   <script>
     // ========== 数据注入开始 ==========
     // 以下变量由生成脚本注入
 
     const YEAR = 2026;
-    const GENERATED_DATE = "2026-12-16";
+    const GENERATED_DATE = "2026-12-17";
 
     // 12个月颜色配置
     const MONTH_COLORS = [
