@@ -16,7 +16,6 @@ const template = `<!DOCTYPE html>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f6f1">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0f11">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,7 +101,17 @@ const template = `<!DOCTYPE html>
 
     /* ===== Base ===== */
     html {
-      background: var(--paper-grain) var(--bg);
+      background: var(--bg);
+    }
+
+    /* 纸纹固定层铺满视口（含安全区），避免顶部/底部与 body 区隔 */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: var(--paper-grain);
+      pointer-events: none;
+      z-index: -1;
     }
 
     body {
