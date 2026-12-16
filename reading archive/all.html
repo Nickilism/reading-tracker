@@ -196,8 +196,9 @@
       font-family: inherit;
       font-size: 1rem;
       color: var(--text);
-      background: var(--bg-alt);
-      border: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--card-shadow);
       border-radius: 10px;
       outline: none;
       transition: box-shadow 0.2s ease;
@@ -335,8 +336,9 @@
 
     /* ===== Country Stats ===== */
     .country-section {
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      box-shadow: var(--card-shadow);
       border-radius: 12px;
       padding: 1.25rem;
       margin-bottom: 1.5rem;
@@ -362,7 +364,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      background: var(--bg);
+      background: var(--bg-alt);
       border: 1px solid var(--border);
       border-radius: 9999px;
       padding: 6px 14px;
@@ -384,8 +386,9 @@
 
     /* ===== Chart ===== */
     .chart-wrap {
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      box-shadow: var(--card-shadow);
       border-radius: 12px;
       padding: 1.25rem;
       margin-bottom: 1.5rem;
@@ -423,7 +426,7 @@
       padding: 5px 14px;
       border-radius: 9999px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--bg-card);
       color: var(--text-secondary);
       cursor: pointer;
       transition: all 0.15s;
@@ -533,7 +536,9 @@
     /* ===== Collapsible Book List ===== */
     .booklist-section {
       margin-top: 1.5rem;
-      border: 1px solid var(--border);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      box-shadow: var(--card-shadow);
       border-radius: 12px;
       overflow: hidden;
       transition: border-color 0.2s ease;
@@ -563,7 +568,7 @@
       display: flex;
       gap: 6px;
       padding: 10px 18px;
-      background: var(--bg);
+      background: var(--bg-card);
       border-top: 1px solid var(--border);
       flex-wrap: wrap;
     }
@@ -575,7 +580,7 @@
       padding: 4px 10px;
       border-radius: 9999px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--bg-alt);
       color: var(--text-secondary);
       cursor: pointer;
       transition: all 0.15s;
@@ -595,7 +600,7 @@
     .booklist-content.open { display: block; }
 
     .book-row {
-      background: var(--bg);
+      background: var(--bg-card);
       border-top: 1px solid var(--border);
       padding: 14px 18px;
     }

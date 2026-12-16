@@ -384,7 +384,7 @@ const template = `<!DOCTYPE html>
       padding: 5px 14px;
       border-radius: 9999px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--bg-card);
       color: var(--text-secondary);
       cursor: pointer;
       transition: all 0.15s;
@@ -494,7 +494,9 @@ const template = `<!DOCTYPE html>
     /* ===== Collapsible Book List ===== */
     .booklist-section {
       margin-top: 1.5rem;
-      border: 1px solid var(--border);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      box-shadow: var(--card-shadow);
       border-radius: 12px;
       overflow: hidden;
       transition: border-color 0.2s ease;
@@ -524,7 +526,7 @@ const template = `<!DOCTYPE html>
       display: flex;
       gap: 6px;
       padding: 10px 18px;
-      background: var(--bg);
+      background: var(--bg-card);
       border-top: 1px solid var(--border);
       flex-wrap: wrap;
     }
@@ -536,7 +538,7 @@ const template = `<!DOCTYPE html>
       padding: 4px 10px;
       border-radius: 9999px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--bg-alt);
       color: var(--text-secondary);
       cursor: pointer;
       transition: all 0.15s;
@@ -556,7 +558,7 @@ const template = `<!DOCTYPE html>
     .booklist-content.open { display: block; }
 
     .book-row {
-      background: var(--bg);
+      background: var(--bg-card);
       border-top: 1px solid var(--border);
       padding: 14px 18px;
     }
