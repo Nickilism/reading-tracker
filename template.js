@@ -226,9 +226,9 @@ const template = `<!DOCTYPE html>
     }
 
     .search-input:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-      box-shadow: none;
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft), 0 0 0 1px var(--accent);
     }
 
     .search-icon {
