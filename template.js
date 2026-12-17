@@ -1327,7 +1327,7 @@ const template = `<!DOCTYPE html>
 
     <!-- ===== Filters ===== -->
     <div class="filters" id="filters">
-      <span class="filter-label">评分分布</span>
+      <span class="filter-label">筛选</span>
     </div>
 
     <!-- ===== Cover Wall ===== -->
