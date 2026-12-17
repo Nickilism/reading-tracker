@@ -1035,8 +1035,9 @@ const template = `<!DOCTYPE html>
       }
     }
     .global-summary.cover-bar {
-      flex-wrap: nowrap; background: var(--wall-base);
+      flex-wrap: nowrap; background: var(--bg-card); /* 封面未加载时占位与年度卡同色 */
       border-color: var(--border-strong);
+    .global-summary.cover-bar:has(img) { background: var(--wall-base); }
       --x: 50%; --y: 50%; --spot: 220px; transition: --r 0.5s ease;
     }
     .cover-bar.lit { --r: var(--spot); }
