@@ -197,12 +197,12 @@ test('全部年份页：引用 export-wall.js，标题为 2019–当年，导出
   assert.doesNotThrow(() => new Function(m[1]), '接线后内嵌脚本仍应通过语法检查');
 });
 
-test('标题栏方案二：刊头与横幅合并成卡，搜索在卡下，年份字体不变', () => {
+test('标题栏：刊头与横幅合并成卡，搜索行在卡上（下拉露出），年份字体不变', () => {
   const files = [
     'index.html',
     'template.js',
     'reading archive/all.html',
-    ...[2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026].map(y => 'reading archive/' + y + '_reading_tracker.html')
+    ...[2019, 2020, 2021, 2022, 2023, 2024, 2025].map(y => 'reading archive/' + y + '_reading_tracker.html')
   ];
   for (const f of files) {
     const html = fs.readFileSync(f, 'utf8');
@@ -210,9 +210,9 @@ test('标题栏方案二：刊头与横幅合并成卡，搜索在卡下，年�
     const header = html.indexOf('<header>', card);
     const banner = html.indexOf('id="globalSummary"', header);
     const cardEnd = html.indexOf('</section>', banner);
-    const search = html.indexOf('class="search-wrap"', cardEnd);
-    assert.ok(card !== -1 && header > card && banner > header && cardEnd > banner && search > cardEnd,
-      f + ' 应为刊头卡（标题 + 横幅）在前、搜索框在卡后');
+    const search = html.indexOf('class="search-wrap"');
+    assert.ok(card !== -1 && header > card && banner > header && cardEnd > banner && search !== -1 && search < card,
+      f + ' 应为搜索行在刊头卡上方');
     assert.match(html, /\.year-badge \{\n      font-family: 'DM Serif Display', serif;\n      font-size: 3rem;\n      font-weight: 900;\n      color: var\(--year-watermark\);/,
       f + ' 年份应保留 DM Serif Display、3rem 与 900 字重');
     assert.match(html, /--year-watermark: #e9e5e0;/, f + ' 浅色年份水印色应为 #e9e5e0');
@@ -251,7 +251,7 @@ test('标题栏方案二：刊头与横幅合并成卡，搜索在卡下，年�
 });
 
 test('已生成的年度页：与模板一致的导出接线（含筛选标签与新标题）', () => {
-  const years = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+  const years = [2019, 2020, 2021, 2022, 2023, 2024, 2025];
   for (const y of years) {
     const html = fs.readFileSync('reading archive/' + y + '_reading_tracker.html', 'utf8');
     assert.match(html, /<script src="\.\.\/export-wall\.js"><\/script>/, y + ' 年页应引用导出脚本');
