@@ -345,7 +345,7 @@ const template = `<!DOCTYPE html>
     }
 
     .country-flag { font-size: 14px; }
-    .country-count { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .country-count { font-size: 12px; color: var(--text-muted); font-weight: 600; display: inline-block; min-width: 2.4em; font-variant-numeric: tabular-nums; }
 
     /* ===== Chart ===== */
     .chart-wrap {
@@ -1193,7 +1193,7 @@ const template = `<!DOCTYPE html>
     /* ===== 每月阅读量书堆图（交接文档设计，多选适配） ===== */
     .ms{color:var(--text);font-family:"Songti SC","Noto Serif SC",serif}
     .ms-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 2px}
-    .ms-t{font-size:17px;font-weight:600}
+    .ms-t{font-family:'Inter','Noto Sans SC',sans-serif;font-size:13px;color:var(--text-secondary);letter-spacing:.1em;font-weight:600}
     .ms-r{font-size:13px;color:var(--text-muted);white-space:nowrap}
     .ms-r b{font-size:30px;font-weight:600;color:var(--text);margin:0 2px 0 8px}
     .ms-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:2px;margin-top:10px;padding:0 3px}
@@ -1204,15 +1204,16 @@ const template = `<!DOCTYPE html>
     .ms-s .rb{opacity:0;transition:opacity .3s}
     .ms-w{height:8px;margin-top:0;border-radius:2px;background:linear-gradient(#E4D3B4 0 2px,#C7AD84 2px,#AD9069);box-shadow:0 5px 7px -2px rgba(90,62,30,.28)}
     html[data-theme="dark"] .ms-w{background:linear-gradient(#5a4a33 0 2px,#453723 2px,#332818)}
-    .ms-ls{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:2px;padding:0 3px;margin-top:9px;font-size:11px;color:var(--text-muted);text-align:center}
+    .ms-ls{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:2px;padding:0 3px;margin-top:9px;font-size:10px;font-family:'Inter',sans-serif;letter-spacing:.02em;color:var(--text-muted);text-align:center}
     .ms-g.has svg{opacity:.38;filter:saturate(.25)}
     .ms-g.has .ms-m.on svg{opacity:1;filter:drop-shadow(0 2px 2px rgba(60,40,20,.35));transform:translateY(-3px)}
-    .ms-g .ms-m.on .rb{opacity:1}
+    .ms-g .ms-m.on .rb{opacity:1;animation:rbDrop .5s cubic-bezier(.2,.9,.3,1.2) both}
+    @keyframes rbDrop{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
     .ms-m.on span{color:var(--text);font-weight:700;transform:translateY(-3px)}
     .ms-ls .on{color:var(--text);font-weight:700}
     .ms-m:focus-visible{outline:2px solid var(--accent);border-radius:4px}
     .ms-f{font-size:11px;color:var(--text-muted);margin-top:10px;padding:0 2px;text-align:right}
-    @media (prefers-reduced-motion:reduce){.ms-s svg,.ms-s .rb{transition:none}}
+    @media (prefers-reduced-motion:reduce){.ms-s svg,.ms-s .rb{transition:none;animation:none}}
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -1652,7 +1653,7 @@ ${ribbon ? '<path class="rb" fill="#B4432F" d="M20 1.5Q25.5 2 26 8V18L24.4 16.2 
       grid.replaceChildren(...months);
       labels.replaceChildren(...counts.map((_, i) => {
         const d = document.createElement('div');
-        d.textContent = i + 1;
+        d.textContent = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i];
         if (selected.has(i + 1)) d.className = 'on';
         return d;
       }));
@@ -1664,7 +1665,7 @@ ${ribbon ? '<path class="rb" fill="#B4432F" d="M20 1.5Q25.5 2 26 8V18L24.4 16.2 
         readout.innerHTML = `${sel.map(m => m + '月').join('、')}<b>${n}</b>本`;
       }
       const active = counts.filter(n => n > 0).length || 1;
-      root.querySelector('.ms-f').textContent = `月份 · 月均 ${(total / active).toFixed(1)} 本`;
+      root.querySelector('.ms-f').textContent = `月均 ${(total / active).toFixed(1)} 本`;
     }
     function updateChart() {
       const counts = Array(12).fill(0);
