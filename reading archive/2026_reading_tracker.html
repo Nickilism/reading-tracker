@@ -1221,6 +1221,8 @@
     }
       .filter-btn.active .country-count { color: rgba(255,255,255,0.75); }
       .filter-btn[hidden] { display: none; }
+      .country-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+    .country-head .section-title { margin-bottom: 0; cursor: pointer; flex: none; }
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -1300,7 +1302,7 @@
 
     <!-- ===== Country Stats ===== -->
     <div class="country-section">
-      <div class="section-title">国家分布</div>
+      <div class="country-head"><span class="section-title" id="countryTitle" role="button" tabindex="0" title="点击取消所有选中国家">国家分布</span><span class="ms-r" id="countryReadout" aria-live="polite"></span></div>
       <div class="country-grid" id="country-grid"></div>
     </div>
 
@@ -1617,6 +1619,20 @@
         badge.onclick = () => { selCountries.has(country) ? selCountries.delete(country) : selCountries.add(country); applySearchAndFilter(); };
         cg.appendChild(badge);
       });
+      const cr = document.getElementById('countryReadout');
+      if (cr) {
+        const distinct = new Set(facet('country').map(b => b.country).filter(c => c && c !== '未标注')).size;
+        cr.innerHTML = selCountries.size
+          ? (selCountries.size === 1 ? [...selCountries][0] : `已选${selCountries.size}个国家`) + ` <b>${list.length}</b>本`
+          : `${(selMonths.size || searchQuery || currentFilter !== 'all') ? '当前' : '全年'}<b>${distinct}</b>个国家`;
+      }
+      const ct = document.getElementById('countryTitle');
+      if (ct && !ct.dataset.bound) {
+        ct.dataset.bound = '1';
+        const clearCountries = () => { if (selCountries.size) { selCountries.clear(); applySearchAndFilter(); } };
+        ct.addEventListener('click', clearCountries);
+        ct.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); clearCountries(); } });
+      }
       updateFilterCounts(facet('rating'));
       const picked = [...selCountries, ...[...selMonths].sort((a, b) => a - b).map(m => m + '月')];
       const clear = document.getElementById('clearPicked');
