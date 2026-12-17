@@ -1995,6 +1995,7 @@
     function renderWall(list) {
       $('wall-count').textContent = list.length + ' 本';
       const wallEl = $('cover-wall');
+      wallEl.querySelectorAll('.no-results').forEach(el => el.remove());
       const sorted = getSortedList(list);
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const firstRects = new Map();
