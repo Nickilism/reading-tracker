@@ -1231,6 +1231,7 @@ const template = `<!DOCTYPE html>
       .country-count { min-width: 1.6em; }
     }
       .filter-btn.active .country-count { color: rgba(255,255,255,0.75); }
+      .filter-btn[hidden] { display: none; }
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
