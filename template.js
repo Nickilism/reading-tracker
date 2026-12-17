@@ -1788,6 +1788,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
     function renderWall(list) {
       document.getElementById('wall-count').textContent = `${list.length} 本`;
       const wallEl = document.getElementById('cover-wall');
+      wallEl.querySelectorAll('.no-results').forEach(el => el.remove());
       const sorted = getSortedList(list);
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const firstRects = new Map();
