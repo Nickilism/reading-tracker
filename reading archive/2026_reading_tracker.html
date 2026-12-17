@@ -1180,7 +1180,7 @@
     /* ===== 每月阅读量书堆图（交接文档设计，多选适配） ===== */
     .ms{color:var(--text);font-family:"Songti SC","Noto Serif SC",serif}
     .ms-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 2px}
-    .ms-t{font-family:'Noto Serif SC',serif;font-size:15px;color:var(--text);letter-spacing:.06em;font-weight:700}
+    .ms-t{font-family:'Noto Serif SC',serif;font-size:15px;color:var(--text);letter-spacing:.06em;font-weight:700;flex:none}
     .ms-r{font-size:13px;color:var(--text-muted);white-space:nowrap}
     .ms-r b{font-size:30px;font-weight:600;color:var(--text);margin:0 2px 0 8px}
     .ms-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:2px;margin-top:10px;padding:0 3px}
@@ -1194,8 +1194,9 @@
     .ms-ls{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:2px;padding:0 3px;margin-top:9px;font-size:10px;font-family:'Inter',sans-serif;letter-spacing:.02em;color:var(--text-muted);text-align:center}
     .ms-g.has svg{opacity:.38;filter:saturate(.25)}
     .ms-g.has .ms-m.on svg{opacity:1;filter:drop-shadow(0 2px 2px rgba(60,40,20,.35));transform:translateY(-3px)}
-    .ms-g .ms-m.on .rb{opacity:1;animation:rbDrop .5s cubic-bezier(.2,.9,.3,1.2) both}
-    @keyframes rbDrop{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
+    .ms-g .ms-m.on .rb{opacity:1}
+    .ms-g .ms-m.on .rb-new{transform-box:fill-box;transform-origin:50% 0;animation:rbGrow .55s cubic-bezier(.25,.8,.35,1) both}
+    @keyframes rbGrow{from{transform:scaleY(.08)}60%{transform:scaleY(1.06)}to{transform:scaleY(1)}}
     .ms-m.on span{color:var(--text);font-weight:700;transform:translateY(-3px)}
     .ms-ls .on{color:var(--text);font-weight:700}
     .ms-m:focus-visible{outline:2px solid var(--accent);border-radius:4px}
@@ -1603,7 +1604,7 @@
       if (clear) { clear.hidden = !picked.length; clear.textContent = picked.join(' · ') + '  ✕'; }
     }
 
-    function bookSVG(color, width, shift, ribbon) {
+    function bookSVG(color, width, shift, ribbon, ribbonAnim) {
       return `<svg viewBox="0 0 28 13" preserveAspectRatio="none" style="width:${width}%;left:${shift}px" aria-hidden="true">
 <path fill="${color}" d="M6 0H27Q28.4 1 27 2H25Q21.6 6.5 25 11H27Q28.4 12 27 13H6Q-2 6.5 6 0Z"/>
 <path fill="#F5EEDD" d="M7 2H25Q21.6 6.5 25 11H7Q3.6 6.5 7 2Z"/>
@@ -1612,11 +1613,11 @@
 <path fill="none" stroke="#EBD59B" stroke-width=".9" stroke-linecap="round" d="M4.2 2.6Q1.2 6.5 4.2 10.4"/>
 <path fill="none" stroke="#fff" opacity=".35" stroke-width=".7" d="M6 .6H26.4"/>
 <path fill="#000" opacity=".12" d="M2.5 9.6Q4 11.5 6 13H8Z"/>
-${ribbon ? '<path class="rb" fill="#B4432F" d="M20 1.5Q25.5 2 26 8V18L24.4 16.2 22.8 18V8Q22.6 4 19 2.6Z"/>' : ''}
+${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F" d="M20 1.5Q25.5 2 26 8V18L24.4 16.2 22.8 18V8Q22.6 4 19 2.6Z"/>' : ''}
 </svg>`;
     }
     /* 书堆图：counts 长度 12（下标0=1月），selected 为已选月份 Set（多选），onToggle(month) 点选回调 */
-    function renderShelf(root, counts, selected, onToggle) {
+    function renderShelf(root, counts, selected, onToggle, animateMonths) {
       const cloth = ['#45586F','#9A5F47','#748863','#8A4B55','#B39A5F','#527A7B','#A77B72','#565F66','#A48A68','#85718A'];
       const widths = [96, 88, 100, 91, 97], shifts = [0, 1, -1, .5, -.5];
       const grid = root.querySelector('.ms-g'), labels = root.querySelector('.ms-ls');
@@ -1630,7 +1631,7 @@ ${ribbon ? '<path class="rb" fill="#B4432F" d="M20 1.5Q25.5 2 26 8V18L24.4 16.2 
         b.setAttribute('aria-label', `${i + 1}月 ${n}本`);
         b.setAttribute('aria-pressed', selected.has(i + 1));
         const stack = Array.from({ length: n }, (_, k) =>
-          bookSVG(cloth[(i * 3 + k * 7) % cloth.length], widths[(i + k) % 5], shifts[(i * 2 + k) % 5], k === n - 1)
+          bookSVG(cloth[(i * 3 + k * 7) % cloth.length], widths[(i + k) % 5], shifts[(i * 2 + k) % 5], k === n - 1, animateMonths && animateMonths.has(i + 1))
             .replace('style="', `style="height:${unit}px;`)).join('');
         b.innerHTML = `<div class="ms-s">${stack}<span>${n}</span></div>`;
         b.onclick = () => onToggle(i + 1);
@@ -1649,18 +1650,21 @@ ${ribbon ? '<path class="rb" fill="#B4432F" d="M20 1.5Q25.5 2 26 8V18L24.4 16.2 
       } else {
         const sel = [...selected].sort((a, b) => a - b);
         const n = sel.reduce((a, m) => a + counts[m - 1], 0);
-        readout.innerHTML = `${sel.map(m => m + '月').join('、')}<b>${n}</b>本`;
+        readout.innerHTML = sel.length === 1 ? `${sel[0]}月<b>${n}</b>本` : `已选${sel.length}个月<b>${n}</b>本`;
       }
       const active = counts.filter(n => n > 0).length || 1;
       root.querySelector('.ms-f').textContent = `月均 ${(total / active).toFixed(1)} 本`;
     }
+    let prevSelMonths = new Set();
     function updateChart() {
       const counts = Array(12).fill(0);
       facet('month').forEach(b => { if (b.month >= 1 && b.month <= 12) counts[b.month - 1]++; });
+      const animateMonths = new Set([...selMonths].filter(m => !prevSelMonths.has(m)));
       renderShelf(document.getElementById('monthShelf'), counts, selMonths, m => {
         selMonths.has(m) ? selMonths.delete(m) : selMonths.add(m);
         applySearchAndFilter();
-      });
+      }, animateMonths);
+      prevSelMonths = new Set(selMonths);
     }
 
     function applySearchAndFilter() {
