@@ -223,7 +223,7 @@ test('标题栏：刊头与横幅合并成卡，搜索行在卡上（下拉露�
     assert.match(html, /\.title-block p \{[\s\S]*?letter-spacing: 0\.16em;/, f + ' 桌面副标题字距应收紧到 0.16em');
     assert.match(html, /\.masthead-card \.title-block p \{ letter-spacing: 0\.12em; margin-inline-start: 1\.5px;(?: margin-top: \d+px;)? \}/, f + ' 手机副标题字距应再收紧到 0.12em 并与标题左对齐');
     assert.match(html, /margin-inline-start: 2px;/, f + ' 桌面副标题应右移 2px 与宋体标题光学对齐');
-    assert.match(html, /family=Noto\+Serif\+SC:wght@(600;900|900)/, f + ' 应加载 Noto Serif SC 900，否则标题回落系统衬线且副标题对齐失效');
+    assert.match(html, /family=Noto\+Serif\+SC:wght@((600|700);900|900)/, f + ' 应加载 Noto Serif SC 900，否则标题回落系统衬线且副标题对齐失效');
     if (f === 'index.html') {
       assert.match(html, /\.masthead-card \.year-badge \{ font-size: 2\.5rem; \}/, '首页手机年份区间应收至 40px 避免与标题拥挤');
       assert.match(html, /class="masthead-card cover-bg" id="mastheadCard"/, '首页默认墨纸版封面背景标题卡');
