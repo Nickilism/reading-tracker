@@ -309,11 +309,11 @@ const template = `<!DOCTYPE html>
     }
 
     .section-title {
-      font-size: 13px;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      font-weight: 600;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 15px;
+      color: var(--text);
+      letter-spacing: 0.06em;
+      font-weight: 700;
       margin-bottom: 1rem;
     }
 
@@ -379,11 +379,11 @@ const template = `<!DOCTYPE html>
 
     .filter-label {
       flex: 0 0 100%;
-      font-size: 13px;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      font-weight: 600;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 15px;
+      color: var(--text);
+      letter-spacing: 0.06em;
+      font-weight: 700;
       margin-bottom: 0.5rem;
     }
 
@@ -522,12 +522,11 @@ const template = `<!DOCTYPE html>
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.06em;
       transition: background 0.15s;
     }
 
@@ -1193,7 +1192,7 @@ const template = `<!DOCTYPE html>
     /* ===== 每月阅读量书堆图（交接文档设计，多选适配） ===== */
     .ms{color:var(--text);font-family:"Songti SC","Noto Serif SC",serif}
     .ms-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 2px}
-    .ms-t{font-family:'Inter','Noto Sans SC',sans-serif;font-size:13px;color:var(--text-secondary);letter-spacing:.1em;font-weight:600}
+    .ms-t{font-family:'Noto Serif SC',serif;font-size:15px;color:var(--text);letter-spacing:.06em;font-weight:700}
     .ms-r{font-size:13px;color:var(--text-muted);white-space:nowrap}
     .ms-r b{font-size:30px;font-weight:600;color:var(--text);margin:0 2px 0 8px}
     .ms-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:2px;margin-top:10px;padding:0 3px}
