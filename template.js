@@ -1037,9 +1037,9 @@ const template = `<!DOCTYPE html>
     .global-summary.cover-bar {
       flex-wrap: nowrap; background: var(--bg-card); /* 封面未加载时占位与年度卡同色 */
       border-color: var(--border-strong);
-    .global-summary.cover-bar:has(img) { background: var(--wall-base); }
       --x: 50%; --y: 50%; --spot: 220px; transition: --r 0.5s ease;
     }
+    .global-summary.cover-bar:has(img) { background: var(--wall-base); }
     .cover-bar.lit { --r: var(--spot); }
     .cover-bar:focus-within { --r: 2400px; }
     /* 格子比例锁定封面中位宽高比 0.692，封面完整显示不裁切；横条高度由封面墙撑起，随宽度走 */
