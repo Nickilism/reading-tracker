@@ -499,7 +499,7 @@
       width: 100%;
       padding: 0.7rem 2.6rem 0.7rem 2.6rem;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 16px; /* iOS 小于16px聚焦自动放大页面 */
       color: var(--text);
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
@@ -511,6 +511,7 @@
 
     .search-input::placeholder {
       color: var(--text-muted);
+      font-size: 13px;
     }
 
     .search-input:focus {
@@ -1202,7 +1203,7 @@
   
     /* ===== 主题三段按钮 + 下拉露出搜索行（iOS 式） ===== */
     .search-reveal { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.35s ease, opacity 0.3s ease, margin 0.35s ease; margin-bottom: 0; }
-    body.search-open .search-reveal { max-height: 64px; opacity: 1; margin-bottom: 1rem; }
+    body.search-open .search-reveal { max-height: 72px; opacity: 1; margin-bottom: 1rem; overflow: visible; }
     .search-row { display: flex; gap: 10px; align-items: center; }
     .search-row .search-wrap { flex: 1; margin-bottom: 0; }
     .theme-seg { display: flex; flex: none; background: var(--toggle-bg, #f1ece3); border: 1px solid var(--border-strong); border-radius: 999px; padding: 3px; gap: 2px; }
