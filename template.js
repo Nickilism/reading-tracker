@@ -26,7 +26,7 @@ const template = `<!DOCTYPE html>
   <link rel="icon" type="image/x-icon" href="{{FAVICON_PREFIX}}icons/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="{{FAVICON_PREFIX}}icons/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="{{FAVICON_PREFIX}}icons/android-chrome-192x192.png">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
   <script src="{{FAVICON_PREFIX}}vendor/chart.umd.js"></script>
   <script src="{{FAVICON_PREFIX}}export-wall.js"></script>
   <style>
@@ -581,7 +581,7 @@ const template = `<!DOCTYPE html>
     .book-title {
       font-family: 'Noto Serif SC', serif;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text);
       margin-bottom: 3px;
       line-height: 1.4;
