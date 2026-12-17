@@ -426,10 +426,12 @@ const template = `<!DOCTYPE html>
       margin-bottom: 1.25rem;
     }
 
+    #wall-count { font-family: 'Noto Serif SC', serif; font-weight: 600; }
     .wall-header h2 {
+      font-family: 'Noto Serif SC', serif;
       font-size: 1.1rem;
       font-weight: 700;
-      letter-spacing: -0.25px;
+      letter-spacing: 0.06em;
     }
 
     /* 点击“书影留存”导出墙面图片（见 export-wall.js） */
@@ -1191,9 +1193,9 @@ const template = `<!DOCTYPE html>
   
     /* ===== 每月阅读量书堆图（交接文档设计，多选适配） ===== */
     .ms{color:var(--text);font-family:"Songti SC","Noto Serif SC",serif}
-    .ms-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 2px}
+    .ms-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
     .ms-t{font-family:'Noto Serif SC',serif;font-size:15px;color:var(--text);letter-spacing:.06em;font-weight:700;flex:none}
-    .ms-r{font-size:13px;color:var(--text-muted);white-space:nowrap}
+    .ms-r{font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1;margin-top:-6px}
     .ms-r b{font-size:30px;font-weight:600;color:var(--text);margin:0 2px 0 8px}
     .ms-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:2px;margin-top:10px;padding:0 3px}
     .ms-m{all:unset;cursor:pointer;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
@@ -1212,7 +1214,7 @@ const template = `<!DOCTYPE html>
     .ms-m.on span{color:var(--text);font-weight:700;transform:translateY(-3px)}
     .ms-ls .on{color:var(--text);font-weight:700}
     .ms-m:focus-visible{outline:2px solid var(--accent);border-radius:4px}
-    .ms-f{font-size:11px;color:var(--text-muted);margin-top:10px;padding:0 2px;text-align:right}
+    .ms-f{font-size:11px;color:var(--text-muted);margin-top:10px;text-align:right}
     @media (prefers-reduced-motion:reduce){.ms-s svg,.ms-s .rb{transition:none;animation:none}}
   </style>
 <script>
