@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>(function(){var p='auto';try{p=localStorage.getItem('reading-tracker-theme')||'auto';}catch(e){}var d=p==='dark'||(p==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';})();</script>
   <title>生命是什么？ 阅读报告</title>
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -11,8 +12,8 @@
       --text-secondary: #5c5855; --text-muted: #9c9793; --border: rgba(0, 0, 0, 0.06);
       --accent: #0066cc; --accent-hover: #004d99;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
+    html[data-theme="dark"] {
+      & {
         --bg: #0f0f11; --bar: #0f0f11; --paper-grain: none; --bg-alt: #1a1a1d; --bg-card: #161618;
         --text: rgba(255, 255, 255, 0.91); --text-secondary: #a19d98; --text-muted: #6e6a65;
         --border: rgba(255, 255, 255, 0.06); --accent: #5ba4f0; --accent-hover: #7cb8f5;
