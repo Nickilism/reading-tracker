@@ -45,6 +45,7 @@ function buildReportPage({ year, title, author, content, isHtml }) {
     '<head>\n' +
     '  <meta charset="utf-8">\n' +
     '  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
+    '  <script>(function(){var p=\'auto\';try{p=localStorage.getItem(\'reading-tracker-theme\')||\'auto\';}catch(e){}var d=p===\'dark\'||(p===\'auto\'&&window.matchMedia(\'(prefers-color-scheme: dark)\').matches);document.documentElement.dataset.theme=d?\'dark\':\'light\';})();</script>\n' +
     '  <title>' + safeTitle + ' 阅读报告</title>\n' +
     '  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">\n' +
     '  <style>\n' +
@@ -53,8 +54,8 @@ function buildReportPage({ year, title, author, content, isHtml }) {
     '      --text-secondary: #5c5855; --text-muted: #9c9793; --border: rgba(0, 0, 0, 0.06);\n' +
     '      --accent: #0066cc; --accent-hover: #004d99;\n' +
     '    }\n' +
-    '    @media (prefers-color-scheme: dark) {\n' +
-    '      :root {\n' +
+    '    html[data-theme="dark"] {\n' +
+    '      & {\n' +
     '        --bg: #0f0f11; --bar: #0f0f11; --paper-grain: none; --bg-alt: #1a1a1d; --bg-card: #161618;\n' +
     '        --text: rgba(255, 255, 255, 0.91); --text-secondary: #a19d98; --text-muted: #6e6a65;\n' +
     '        --border: rgba(255, 255, 255, 0.06); --accent: #5ba4f0; --accent-hover: #7cb8f5;\n' +
