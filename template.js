@@ -1313,7 +1313,7 @@ const template = `<!DOCTYPE html>
     <!-- ===== Chart ===== -->
     <div class="chart-wrap">
       <section class="ms" id="monthShelf">
-        <div class="ms-h"><span class="ms-t" id="shelfTitle" role="button" tabindex="0" title="点击取消所有选中月份">每月阅读量</span><span class="ms-r" aria-live="polite"></span></div>
+        <div class="ms-h"><span class="ms-t" id="shelfTitle" role="button" tabindex="0" title="点击取消所有选中月份">每月分布</span><span class="ms-r" aria-live="polite"></span></div>
         <div class="ms-g"></div>
         <div class="ms-w"></div>
         <div class="ms-ls" aria-hidden="true"></div>
@@ -1567,9 +1567,9 @@ const template = `<!DOCTYPE html>
         const key = btn.dataset.filterKey;
         if (!key) return;
         if (key === 'all') {
-          btn.textContent = `📚 全部 (${list.length})`;
+          btn.innerHTML = `📚 全部<span class="country-count">×${list.length}</span>`;
         } else if (filterMap[key]) {
-          btn.textContent = btn.dataset.baseLabel + ` (${list.filter(filterMap[key]).length})`;
+          btn.innerHTML = btn.dataset.baseLabel + `<span class="country-count">×${list.filter(filterMap[key]).length}</span>`;
         }
       });
     }

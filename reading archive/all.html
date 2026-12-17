@@ -1881,9 +1881,9 @@
         const key = btn.dataset.filterKey;
         if (!key) return;
         if (key === 'all') {
-          btn.textContent = '📚 全部 (' + list.length + ')';
+          btn.innerHTML = '📚 全部<span class="country-count">×' + list.length + '</span>';
         } else if (filterMap[key]) {
-          btn.textContent = btn.dataset.baseLabel + ' (' + list.filter(filterMap[key]).length + ')';
+          btn.innerHTML = btn.dataset.baseLabel + '<span class="country-count">×' + list.filter(filterMap[key]).length + '</span>';
         }
       });
     }
