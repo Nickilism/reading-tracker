@@ -1028,7 +1028,7 @@
       flex-wrap: nowrap; background: var(--bg-card); /* 封面未加载时占位与年度卡同色 */
       isolation: isolate; contain: paint;
       border-color: var(--border-strong);
-      --x: 50%; --y: 50%; --spot: 220px; transition: --r 0.5s ease;
+      --x: 50%; --y: 50%; --spot: 220px; transition: --r 0.5s ease, background-color 0.8s ease; /* 占位暖白到墙底色渐变，防瞬间变灰 */
     }
     .global-summary.cover-bar:has(img) { background: var(--wall-base); }
     .cover-bar.lit { --r: var(--spot); }
