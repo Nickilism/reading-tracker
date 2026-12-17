@@ -1180,7 +1180,7 @@
     /* ===== 每月阅读量书堆图（交接文档设计，多选适配） ===== */
     .ms{color:var(--text);font-family:"Songti SC","Noto Serif SC",serif}
     .ms-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-    .ms-t{font-family:'Noto Serif SC',serif;font-size:15px;color:var(--text);letter-spacing:.06em;font-weight:700;flex:none}
+    .ms-t{font-family:'Noto Serif SC',serif;font-size:15px;color:var(--text);letter-spacing:.06em;font-weight:700;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
     .ms-r{font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1;margin-top:-6px}
     .ms-r b{font-size:30px;font-weight:600;color:var(--text);margin:0 2px 0 8px}
     .ms-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:2px;margin-top:10px;padding:0 3px}
@@ -1288,7 +1288,7 @@
     <!-- ===== Chart ===== -->
     <div class="chart-wrap">
       <section class="ms" id="monthShelf">
-        <div class="ms-h"><span class="ms-t">每月阅读量</span><span class="ms-r" aria-live="polite"></span></div>
+        <div class="ms-h"><span class="ms-t" id="shelfTitle" role="button" tabindex="0" title="点击取消所有选中月份">每月阅读量</span><span class="ms-r" aria-live="polite"></span></div>
         <div class="ms-g"></div>
         <div class="ms-w"></div>
         <div class="ms-ls" aria-hidden="true"></div>
@@ -1665,6 +1665,13 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
         applySearchAndFilter();
       }, animateMonths);
       prevSelMonths = new Set(selMonths);
+      const shelfTitle = document.getElementById('shelfTitle');
+      if (shelfTitle && !shelfTitle.dataset.bound) {
+        shelfTitle.dataset.bound = '1';
+        const clearMonths = () => { if (selMonths.size) { selMonths.clear(); applySearchAndFilter(); } };
+        shelfTitle.addEventListener('click', clearMonths);
+        shelfTitle.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); clearMonths(); } });
+      }
     }
 
     function applySearchAndFilter() {
