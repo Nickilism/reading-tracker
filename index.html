@@ -2484,8 +2484,17 @@
         for (const state of cardCycles.values()) {
           if (state.queue.length < 6) continue;
           const target = (state.active && state.visible) ? CARD_FLOW_SPEED : 0;
-          state.vel += (target - state.vel) * Math.min(1, dt * 2.5);
-          if (state.vel < 0.002 && !target) { state.vel = 0; continue; }
+          if (target) {
+            state.vel += (target - state.vel) * Math.min(1, dt * 2.5);
+          } else {
+            // 滑行缓停并停在整数槽位：与刚进页面时各年份排布一致，不停在半格
+            const frac = ((state.pos[0] % 1) + 1) % 1; // 距下一个整数槽位的距离
+            if (frac < 0.01) {
+              if (state.vel > 0) { for (let i = 0; i < 6; i++) state.pos[i] -= frac; layoutCardFlow(state); }
+              state.vel = 0; continue;
+            }
+            state.vel = Math.min(state.vel, Math.max(0.12, frac * 3));
+          }
           for (let i = 0; i < 6; i++) {
             state.pos[i] -= state.vel * dt;
             if (state.pos[i] < -1) {
