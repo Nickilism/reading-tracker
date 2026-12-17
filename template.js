@@ -388,6 +388,9 @@ const template = `<!DOCTYPE html>
     }
 
     .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;
@@ -396,7 +399,7 @@ const template = `<!DOCTYPE html>
       border-radius: 9999px;
       border: 1px solid var(--border);
       background: var(--bg-card);
-      color: var(--text-secondary);
+      color: var(--text);
       cursor: pointer;
       transition: all 0.15s;
     }
@@ -1227,6 +1230,7 @@ const template = `<!DOCTYPE html>
       .country-badge { padding: 4px 8px; gap: 3px; font-size: 11.5px; }
       .country-count { min-width: 1.6em; }
     }
+      .filter-btn.active .country-count { color: rgba(255,255,255,0.75); }
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -1323,7 +1327,7 @@ const template = `<!DOCTYPE html>
 
     <!-- ===== Filters ===== -->
     <div class="filters" id="filters">
-      <span class="filter-label">筛选</span>
+      <span class="filter-label">评分分布</span>
     </div>
 
     <!-- ===== Cover Wall ===== -->
