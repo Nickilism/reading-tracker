@@ -1202,6 +1202,11 @@
     .ms-m:focus-visible{outline:2px solid var(--accent);border-radius:4px}
     .ms-f{font-size:11px;color:var(--text-muted);margin-top:10px;text-align:right}
     @media (prefers-reduced-motion:reduce){.ms-s svg,.ms-s .rb{transition:none;animation:none}}
+  
+    /* 书影留存筛选动画：FLIP 移位 + 淡入淡出 */
+    #cover-wall { position: relative; }
+    .cover-item { will-change: transform, opacity; }
+    .cover-item.wall-leaving { position: absolute; pointer-events: none; z-index: 1; }
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -1755,19 +1760,50 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
     });
 
     // ===== 渲染封面墙 =====
+    const wallNodes = new Map();
     function renderWall(list) {
       document.getElementById('wall-count').textContent = `${list.length} 本`;
       const wallEl = document.getElementById('cover-wall');
-      wallEl.innerHTML = '';
-      // 按 finish 时间升序排列
       const sorted = getSortedList(list);
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const firstRects = new Map();
+      wallEl.querySelectorAll('.cover-item:not(.wall-leaving)').forEach(el => {
+        firstRects.set(el.dataset.bookIdx, el.getBoundingClientRect());
+      });
+      const keep = new Set(sorted.map(b => String(allBooks.indexOf(b))));
+      // 离开的封面：原地淡出缩小
+      wallEl.querySelectorAll('.cover-item:not(.wall-leaving)').forEach(el => {
+        if (!keep.has(el.dataset.bookIdx)) {
+          const r = firstRects.get(el.dataset.bookIdx);
+          const wr = wallEl.getBoundingClientRect();
+          el.classList.add('wall-leaving');
+          el.style.left = (r.left - wr.left) + 'px';
+          el.style.top = (r.top - wr.top) + 'px';
+          el.style.width = r.width + 'px';
+          el.style.height = r.height + 'px';
+          el.style.margin = '0';
+          if (reduceMotion) { el.remove(); wallNodes.delete(el.dataset.bookIdx); return; }
+          el.animate([
+            { opacity: 1, transform: 'scale(1)' },
+            { opacity: 0, transform: 'scale(0.85)' }
+          ], { duration: 260, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
+            el.remove(); wallNodes.delete(el.dataset.bookIdx);
+          };
+        }
+      });
+      // 留下/新进的封面：复用节点，按新顺序排
+      const entering = [];
       sorted.forEach(b => {
-        const item = document.createElement('div');
-        item.className = 'cover-item';
-        item.innerHTML = `
-          <div class="cover-link" onclick="openBookPanel(${allBooks.indexOf(b)})" title="${escapeAttr(b.title)}">
+        const idx = allBooks.indexOf(b);
+        let item = wallNodes.get(String(idx));
+        if (!item || item.classList.contains('wall-leaving')) {
+          item = document.createElement('div');
+          item.className = 'cover-item';
+          item.dataset.bookIdx = idx;
+          item.innerHTML = `
+          <div class="cover-link" onclick="openBookPanel(${idx})" title="${escapeAttr(b.title)}">
             <div class="cover-img-wrap">
-              <img src="${escapeAttr(b.cover)}" alt="${escapeAttr(b.title)}" loading="lazy" onerror="coverFallback(this,${allBooks.indexOf(b)})">
+              <img src="${escapeAttr(b.cover)}" alt="${escapeAttr(b.title)}" loading="lazy" onerror="coverFallback(this,${idx})">
               <div class="cover-overlay">
                 <div class="cover-title">${escapeHtml(b.title)}</div>
                 <div class="cover-author">${escapeHtml(b.author)}</div>
@@ -1775,7 +1811,31 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
               </div>
             </div>
           </div>`;
+          wallNodes.set(String(idx), item);
+          if (!firstRects.has(String(idx))) entering.push(item);
+        }
         wallEl.appendChild(item);
+      });
+      if (reduceMotion) return;
+      // FLIP：留下的封面从旧位置滑到新位置
+      wallEl.querySelectorAll('.cover-item:not(.wall-leaving)').forEach(el => {
+        const first = firstRects.get(el.dataset.bookIdx);
+        if (!first) return;
+        const last = el.getBoundingClientRect();
+        const dx = first.left - last.left, dy = first.top - last.top;
+        if (dx || dy) {
+          el.animate([
+            { transform: `translate(${dx}px, ${dy}px)` },
+            { transform: 'translate(0, 0)' }
+          ], { duration: 420, easing: 'cubic-bezier(.25,.8,.35,1)' });
+        }
+      });
+      // 新进的封面：淡入放大，轻微错落
+      entering.forEach((el, i) => {
+        el.animate([
+          { opacity: 0, transform: 'scale(0.88) translateY(8px)' },
+          { opacity: 1, transform: 'scale(1) translateY(0)' }
+        ], { duration: 380, delay: Math.min(i * 24, 240), easing: 'cubic-bezier(.25,.8,.35,1)', fill: 'backwards' });
       });
     }
 
