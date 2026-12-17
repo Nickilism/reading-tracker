@@ -15,7 +15,6 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../icons/android-chrome-192x192.png">
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
-  <script src="../vendor/chart.umd.js"></script>
   <script src="../export-wall.js"></script>
   <style>
     /* ===== Reset & Variables ===== */
@@ -1069,7 +1068,6 @@
     button.country-badge[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
     button.country-badge[aria-pressed="true"] .country-count { color: #fff; }
     button.country-badge:disabled { opacity: .35; cursor: default; }
-    #monthChart { cursor: pointer; }
     #clearPicked { border-color: var(--accent); color: var(--accent); }
 
     /* ===== 墨纸版：封面铺满标题卡背景（点统计「页」切换墨纸/窗景，与首页共用选择） ===== */
@@ -1179,6 +1177,30 @@
     html[data-theme="dark"] .theme-seg { background: #1c1c20; }
     .theme-seg button.on { background: var(--bg-card); color: var(--text); box-shadow: var(--card-shadow); }
     @media (prefers-reduced-motion: reduce) { .search-reveal { transition: none; } }
+  
+    /* ===== 每月阅读量书堆图（交接文档设计，多选适配） ===== */
+    .ms{color:var(--text);font-family:"Songti SC","Noto Serif SC",serif}
+    .ms-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 2px}
+    .ms-t{font-size:17px;font-weight:600}
+    .ms-r{font-size:13px;color:var(--text-muted);white-space:nowrap}
+    .ms-r b{font-size:30px;font-weight:600;color:var(--text);margin:0 2px 0 8px}
+    .ms-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:2px;margin-top:10px;padding:0 3px}
+    .ms-m{all:unset;cursor:pointer;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+    .ms-s{height:118px;display:flex;flex-direction:column-reverse;align-items:center}
+    .ms-s svg{display:block;flex:none;max-width:30px;height:13px;overflow:visible;position:relative;filter:drop-shadow(0 1px .6px rgba(60,40,20,.28));transition:opacity .3s,filter .3s,transform .3s}
+    .ms-s span{font-size:11px;color:var(--text-muted);line-height:18px}
+    .ms-s .rb{opacity:0;transition:opacity .3s}
+    .ms-w{height:8px;margin-top:0;border-radius:2px;background:linear-gradient(#E4D3B4 0 2px,#C7AD84 2px,#AD9069);box-shadow:0 5px 7px -2px rgba(90,62,30,.28)}
+    html[data-theme="dark"] .ms-w{background:linear-gradient(#5a4a33 0 2px,#453723 2px,#332818)}
+    .ms-ls{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:2px;padding:0 3px;margin-top:9px;font-size:11px;color:var(--text-muted);text-align:center}
+    .ms-g.has svg{opacity:.38;filter:saturate(.25)}
+    .ms-g.has .ms-m.on svg{opacity:1;filter:drop-shadow(0 2px 2px rgba(60,40,20,.35));transform:translateY(-3px)}
+    .ms-g .ms-m.on .rb{opacity:1}
+    .ms-m.on span{color:var(--text);font-weight:700;transform:translateY(-3px)}
+    .ms-ls .on{color:var(--text);font-weight:700}
+    .ms-m:focus-visible{outline:2px solid var(--accent);border-radius:4px}
+    .ms-f{font-size:11px;color:var(--text-muted);margin-top:10px;padding:0 2px;text-align:right}
+    @media (prefers-reduced-motion:reduce){.ms-s svg,.ms-s .rb{transition:none}}
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -1264,10 +1286,13 @@
 
     <!-- ===== Chart ===== -->
     <div class="chart-wrap">
-      <div class="section-title">每月阅读量</div>
-      <div class="chart-container">
-        <canvas id="monthChart" role="img"></canvas>
-      </div>
+      <section class="ms" id="monthShelf">
+        <div class="ms-h"><span class="ms-t">每月阅读量</span><span class="ms-r" aria-live="polite"></span></div>
+        <div class="ms-g"></div>
+        <div class="ms-w"></div>
+        <div class="ms-ls" aria-hidden="true"></div>
+        <div class="ms-f"></div>
+      </section>
     </div>
 
     <!-- ===== Filters ===== -->
@@ -1578,18 +1603,64 @@
       if (clear) { clear.hidden = !picked.length; clear.textContent = picked.join(' · ') + '  ✕'; }
     }
 
+    function bookSVG(color, width, shift, ribbon) {
+      return `<svg viewBox="0 0 28 13" preserveAspectRatio="none" style="width:${width}%;left:${shift}px" aria-hidden="true">
+<path fill="${color}" d="M6 0H27Q28.4 1 27 2H25Q21.6 6.5 25 11H27Q28.4 12 27 13H6Q-2 6.5 6 0Z"/>
+<path fill="#F5EEDD" d="M7 2H25Q21.6 6.5 25 11H7Q3.6 6.5 7 2Z"/>
+<path fill="none" stroke="#C9B994" stroke-width=".45" d="M7 4.3H23.6M6 6.5H23M7 8.7H23.6"/>
+<path fill="#5A4020" opacity=".14" d="M25 2Q21.6 6.5 25 11H22.6Q19.4 6.5 22.6 2ZM7 2H25V3H6.4Z"/>
+<path fill="none" stroke="#EBD59B" stroke-width=".9" stroke-linecap="round" d="M4.2 2.6Q1.2 6.5 4.2 10.4"/>
+<path fill="none" stroke="#fff" opacity=".35" stroke-width=".7" d="M6 .6H26.4"/>
+<path fill="#000" opacity=".12" d="M2.5 9.6Q4 11.5 6 13H8Z"/>
+${ribbon ? '<path class="rb" fill="#B4432F" d="M20 1.5Q25.5 2 26 8V18L24.4 16.2 22.8 18V8Q22.6 4 19 2.6Z"/>' : ''}
+</svg>`;
+    }
+    /* 书堆图：counts 长度 12（下标0=1月），selected 为已选月份 Set（多选），onToggle(month) 点选回调 */
+    function renderShelf(root, counts, selected, onToggle) {
+      const cloth = ['#45586F','#9A5F47','#748863','#8A4B55','#B39A5F','#527A7B','#A77B72','#565F66','#A48A68','#85718A'];
+      const widths = [96, 88, 100, 91, 97], shifts = [0, 1, -1, .5, -.5];
+      const grid = root.querySelector('.ms-g'), labels = root.querySelector('.ms-ls');
+      const readout = root.querySelector('.ms-r');
+      const total = counts.reduce((a, c) => a + c, 0);
+      const unit = Math.min(13, Math.floor(96 / Math.max(...counts, 1)));
+      const months = counts.map((n, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ms-m' + (selected.has(i + 1) ? ' on' : '');
+        b.setAttribute('aria-label', `${i + 1}月 ${n}本`);
+        b.setAttribute('aria-pressed', selected.has(i + 1));
+        const stack = Array.from({ length: n }, (_, k) =>
+          bookSVG(cloth[(i * 3 + k * 7) % cloth.length], widths[(i + k) % 5], shifts[(i * 2 + k) % 5], k === n - 1)
+            .replace('style="', `style="height:${unit}px;`)).join('');
+        b.innerHTML = `<div class="ms-s">${stack}<span>${n}</span></div>`;
+        b.onclick = () => onToggle(i + 1);
+        return b;
+      });
+      grid.classList.toggle('has', selected.size > 0);
+      grid.replaceChildren(...months);
+      labels.replaceChildren(...counts.map((_, i) => {
+        const d = document.createElement('div');
+        d.textContent = i + 1;
+        if (selected.has(i + 1)) d.className = 'on';
+        return d;
+      }));
+      if (!selected.size) {
+        readout.innerHTML = `全年<b>${total}</b>本`;
+      } else {
+        const sel = [...selected].sort((a, b) => a - b);
+        const n = sel.reduce((a, m) => a + counts[m - 1], 0);
+        readout.innerHTML = `${sel.map(m => m + '月').join('、')}<b>${n}</b>本`;
+      }
+      const active = counts.filter(n => n > 0).length || 1;
+      root.querySelector('.ms-f').textContent = `月份 · 月均 ${(total / active).toFixed(1)} 本`;
+    }
     function updateChart() {
-      if (!monthChart) return;
-      const counts = {};
-      actualMonths.forEach(m => { counts[m] = 0; });
-      facet('month').forEach(b => { if (counts[b.month] !== undefined) counts[b.month]++; });
-      const data = monthChart.data.datasets[0];
-      data.data = actualMonths.map(m => counts[m]);
-      const dim = m => selMonths.size && !selMonths.has(m);
-      data.backgroundColor = actualMonths.map(m => dim(m) ? 'rgba(150,145,140,0.22)' : MONTH_COLORS[m - 1].bg);
-      data.borderColor = actualMonths.map(m => dim(m) ? 'rgba(150,145,140,0.35)' : MONTH_COLORS[m - 1].color);
-      monthChart.options.scales.y.max = Math.max(Math.max(...data.data) + 1, 4);
-      monthChart.update();
+      const counts = Array(12).fill(0);
+      facet('month').forEach(b => { if (b.month >= 1 && b.month <= 12) counts[b.month - 1]++; });
+      renderShelf(document.getElementById('monthShelf'), counts, selMonths, m => {
+        selMonths.has(m) ? selMonths.delete(m) : selMonths.add(m);
+        applySearchAndFilter();
+      });
     }
 
     function applySearchAndFilter() {
@@ -1794,69 +1865,6 @@
         applySearchAndFilter();
       });
     });
-
-    // ===== 图表 =====
-    const maxMonthlyCount = Math.max(...actualMonths.map(m => monthCounts[m]));
-    const isDark = document.documentElement.dataset.theme === 'dark';
-    const chartTextColor = isDark ? '#9e9a96' : '#615d59';
-    const chartGridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)';
-    // Chart.js 由仓库本地资源提供；若未加载成功则降级为不渲染图表，不影响书单/笔记等其它功能
-    let monthChart = null;
-    if (window.Chart) {
-      monthChart = new Chart(document.getElementById('monthChart'), {
-      type: 'bar',
-      data: {
-        labels: monthLabels,
-        datasets: [{
-          label: '本数',
-          data: actualMonths.map(m => monthCounts[m]),
-          backgroundColor: actualMonths.map(m => MONTH_COLORS[m - 1].bg),
-          borderColor: actualMonths.map(m => MONTH_COLORS[m - 1].color),
-          borderWidth: 1,
-          borderRadius: 6,
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-        },
-        scales: {
-          y: {
-            beginAtZero: true,
-            max: Math.max(maxMonthlyCount + 1, 4),
-            ticks: { stepSize: 1, font: { family: 'Inter', size: 11 }, color: chartTextColor },
-            grid: { color: chartGridColor },
-            border: { display: false }
-          },
-          x: {
-            ticks: { font: { family: 'Inter', size: 12 }, color: chartTextColor },
-            grid: { display: false },
-            border: { display: false }
-          }
-        }
-      },
-      plugins: [{
-        id: 'monthDataLabels',
-        afterDatasetsDraw(chart) {
-          const { ctx, data, scales } = chart;
-          ctx.save();
-          ctx.font = '600 11px Inter';
-          ctx.fillStyle = chartTextColor;
-          ctx.textAlign = 'center';
-          data.datasets[0].data.forEach((value, index) => {
-            if (value > 0) {
-              const x = scales.x.getPixelForValue(index);
-              const y = scales.y.getPixelForValue(value) - 6;
-              ctx.fillText(value, x, y);
-            }
-          });
-          ctx.restore();
-        }
-      }]
-    });
-    }
 
     // ===== Book Notes Panel =====
     const panelOverlay = document.getElementById('panelOverlay');
@@ -2771,15 +2779,6 @@
     clearBtn.hidden = true;
     clearBtn.onclick = () => { selCountries.clear(); selMonths.clear(); applySearchAndFilter(); };
     document.getElementById('filters').appendChild(clearBtn);
-    if (monthChart) {
-      monthChart.options.onClick = evt => {
-        const hit = monthChart.getElementsAtEventForMode(evt, 'index', { intersect: false }, false)[0];
-        if (!hit) return;
-        const m = actualMonths[hit.index];
-        selMonths.has(m) ? selMonths.delete(m) : selMonths.add(m);
-        applySearchAndFilter();
-      };
-    }
 
     // ===== 初始渲染 =====
     applySearchAndFilter();
