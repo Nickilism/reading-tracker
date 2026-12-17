@@ -1306,6 +1306,12 @@
     #cover-wall { position: relative; }
     .cover-item { will-change: transform, opacity; }
     .cover-item.wall-leaving { position: absolute; pointer-events: none; z-index: 1; }
+  
+    @media (max-width: 520px) {
+      .country-grid { gap: 7px; }
+      .country-badge { padding: 4px 10px; gap: 4px; }
+      .country-count { min-width: 1.9em; }
+    }
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
