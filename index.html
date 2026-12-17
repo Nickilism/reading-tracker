@@ -2494,7 +2494,7 @@
               if (state.vel > 0) { for (let i = 0; i < 6; i++) state.pos[i] -= frac; layoutCardFlow(state); }
               state.vel = 0; continue;
             }
-            state.vel = Math.min(state.vel, Math.max(0.35, frac * 6)); // 缓停加速：下限和收尾系数都提高
+            state.vel = Math.min(0.8, Math.max(0.35, frac * 6)); // 缓停速度只由距槽位距离决定：掠过时速度没起来也不会慢慢爬
           }
           for (let i = 0; i < 6; i++) {
             state.pos[i] -= state.vel * dt;
