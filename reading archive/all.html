@@ -1157,7 +1157,7 @@
     .wall { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
     .wall-bw { position: relative; flex: 1; aspect-ratio: 5.536; } /* 16 列 × 0.692 ÷ 2 行，数据未到时先占位 */
     .wall img { width: 100%; aspect-ratio: 0.692; object-fit: contain; }
-    .wall-bw img { filter: grayscale(1) sepia(0.08); }
+    .wall-bw img { filter: grayscale(1) sepia(0.15); }
     .wall-bw::after { content: ''; background: var(--wall-veil); }
     .wall-color {
       filter: var(--wall-color-filter);
@@ -1212,7 +1212,7 @@
     .masthead-card.cover-bg .wall-color { -webkit-mask-image: none; mask-image: none; }
     .masthead-card.cover-bg .wall img { height: 100%; min-height: 0; aspect-ratio: auto; object-fit: cover; }
     .masthead-card.cover-bg .wall img:nth-child(n+49) { display: none; }
-    .masthead-card.cover-bg .wall-color img { filter: grayscale(1) sepia(0.08); opacity: 0.5; transition: filter 0.6s ease, opacity 0.6s ease; }
+    .masthead-card.cover-bg .wall-color img { filter: grayscale(1) sepia(0.15); opacity: 0.5; transition: filter 0.6s ease, opacity 0.6s ease; }
     .masthead-card.cover-bg .wall-color img.on { filter: none; opacity: 1; }
     .masthead-card.cover-bg .wall-color img.no-trans { transition: none; }
     .masthead-card.cover-bg .cover-bar:focus-within .wall-color img { filter: none; opacity: 1; }
@@ -1278,7 +1278,7 @@
     @keyframes flipShadeIn { to { opacity: 0.5; } }
     @keyframes flipShadeOut { to { opacity: 0; } }
     @keyframes flipSeam { 0%, 85% { opacity: 0.3; } 100% { opacity: 0; } }
-    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1) sepia(0.08); opacity: 0.415; } /* 与静止灰同配方：灰度50%压墙底色 */
+    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1) sepia(0.15); opacity: 0.415; } /* 与静止灰同配方：灰度50%压墙底色 */
     .masthead-card.cover-bg .flip-half > i.look-c { filter: none; opacity: 0.83; } /* 与静止彩色同滤镜 */
     .masthead-card.cover-bg .flip-half > i.look-c-in { filter: none; opacity: 0.83; } /* 翻入的彩色半页；浅色与 look-c 相同 */
     @media (prefers-color-scheme: dark) {
