@@ -1318,6 +1318,10 @@
     }
       .filter-btn.active .country-count { color: rgba(255,255,255,0.75); }
       .filter-btn[hidden] { display: none; }
+      .ms-r{font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1;margin-top:-6px}
+    .ms-r b{font-size:30px;font-weight:600;color:var(--text);margin:0 3px}
+    .country-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+    .country-head .section-title{margin-bottom:0;cursor:pointer;flex:none}
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -1397,13 +1401,13 @@
 
     <!-- ===== Country Stats ===== -->
     <div class="country-section">
-      <div class="section-title">国家分布</div>
+      <div class="country-head"><span class="section-title" id="countryTitle" role="button" tabindex="0" title="点击取消所有选中国家">国家分布</span><span class="ms-r" id="countryReadout" aria-live="polite"></span></div>
       <div class="country-grid" id="country-grid"></div>
     </div>
 
     <!-- ===== Chart ===== -->
     <div class="chart-wrap">
-      <div class="section-title">每年阅读量</div>
+      <div class="country-head"><span class="section-title" id="yearTitle" role="button" tabindex="0" title="点击取消所有选中年份">每年分布</span><span class="ms-r" id="yearReadout" aria-live="polite"></span></div>
       <div class="chart-container">
         <canvas id="yearChart" role="img"></canvas>
       </div>
@@ -1702,6 +1706,32 @@
         countries: new Set(list.map(function (b) { return b.country; }).filter(function (c) { return c && c !== '未标注'; })).size
       });
       renderCountryGrid();
+      const cr = $('countryReadout');
+      if (cr) {
+        const distinct = new Set(facet('country').map(function (b) { return b.country; }).filter(function (c) { return c && c !== '未标注'; })).size;
+        const crVal = selCountries.size ? list.length : distinct;
+        cr.innerHTML = selCountries.size
+          ? (selCountries.size === 1 ? [...selCountries][0] : '已选' + selCountries.size + '个国家') + ' <b>0</b>本'
+          : ((selYears.size || searchQuery || currentFilter !== 'all') ? '当前' : '总计') + '<b>0</b>国';
+        cr.querySelector('b').dataset.rollVal = cr.dataset.val || 0; cr.dataset.val = crVal; rollTextNum(cr.querySelector('b'), crVal, function (v) { return v; });
+      }
+      const yr = $('yearReadout');
+      if (yr) {
+        const yrVal = selYears.size ? list.length : facet('year').length;
+        yr.innerHTML = selYears.size
+          ? (selYears.size === 1 ? [...selYears][0] + '年' : '已选' + selYears.size + '年') + '<b>0</b>本'
+          : '总计<b>0</b>本';
+        yr.querySelector('b').dataset.rollVal = yr.dataset.val || 0; yr.dataset.val = yrVal; rollTextNum(yr.querySelector('b'), yrVal, function (v) { return v; });
+      }
+      [['countryTitle', selCountries], ['yearTitle', selYears]].forEach(function (pair) {
+        const el = $(pair[0]);
+        if (el && !el.dataset.bound) {
+          el.dataset.bound = '1';
+          const clearSel = function () { if (pair[1].size) { pair[1].clear(); applySearchAndFilter(); } };
+          el.addEventListener('click', clearSel);
+          el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); clearSel(); } });
+        }
+      });
       updateFilterCounts(facet('rating'));
       const picked = [...selCountries, ...[...selYears].sort(function (a, b) { return a - b; }).map(function (y) { return y + '年'; })];
       const clear = $('clearPicked');
