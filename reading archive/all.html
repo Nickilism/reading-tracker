@@ -3097,6 +3097,36 @@
       }
       if (searchQuery) { wallSearchEnter(); wallSearchUpdate(searchQuery); }
       else if (!still) startWallCycle();
+      /* iOS 触摸涂色：手指在封面墙上滑动时翻彩色，轻点仍开抽屉 */
+      let touchPaint = false, touchStart = null;
+      bar.addEventListener('touchstart', e => {
+        if (wallCycle.search.mode !== 'idle') return;
+        touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        touchPaint = false;
+      }, { passive: true });
+      bar.addEventListener('touchmove', e => {
+        if (wallCycle.search.mode !== 'idle' || !touchStart) return;
+        const t = e.touches[0];
+        if (!touchPaint && Math.hypot(t.clientX - touchStart.x, t.clientY - touchStart.y) < 12) return;
+        touchPaint = true;
+        e.preventDefault();
+        clearTimeout(wallCycle.flipTimer); wallCycle.flipTimer = null;
+        const rect = bar.getBoundingClientRect();
+        const cols = window.innerWidth <= 520 ? 8 : 16;
+        const rows = document.getElementById('mastheadCard').classList.contains('cover-bg') ? 3 : 2;
+        const col = Math.floor((t.clientX - rect.left) / rect.width * cols);
+        const row = Math.floor((t.clientY - rect.top) / rect.height * rows);
+        if (col < 0 || col >= cols || row < 0 || row >= rows) return;
+        const i = row * cols + col;
+        if (!wallCycle.cells[i] || wallCycle.color[i] || wallCycle.busy[i]) return;
+        if (wallCycle.remaining) wallCycle.remaining.delete(i);
+        if (rows === 3) flipWallCell(i, cols, rect.width / cols, wallCycle.cells[i], true, false);
+        else { wallCycle.color[i] = true; if (wallCycle.colorImgs[i]) wallCycle.colorImgs[i].classList.add('on'); }
+      }, { passive: false });
+      bar.addEventListener('touchend', () => {
+        if (touchPaint && wallCycle.search.mode === 'idle' && wallCycle.phase === 'random') scheduleWallFlip();
+        touchPaint = false; touchStart = null;
+      }, { passive: true });
       /* 桌面悬停涂色：无筛选/搜索时鼠标划过暂停翻页，划过的灰封面翻彩色，离开恢复 */
       if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
         let hoverPaint = false;
