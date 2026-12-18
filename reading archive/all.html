@@ -1969,7 +1969,7 @@
       updateChart();
       if (filtered.length > 0) {
         renderWall(filtered);
-        renderBooklist(getSortedList(filtered));
+        requestAnimationFrame(function () { renderBooklist(getSortedList(filtered)); });
         if (booklistOpen) {
           $('booklist-content').classList.add('open');
           $('booklist-toggle').classList.add('open');
@@ -2036,7 +2036,7 @@
     }
 
     function refreshTop10Set() {
-      currentTop10Set = new Set(topBooksWithTies(facet('rating')));
+      currentTop10Set = new Set(topBooksWithTies(allBooks));
     }
 
     // ===== 书影留存 =====
@@ -2048,13 +2048,14 @@
       const sorted = getSortedList(list);
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches || list.length > 80;
       const firstRects = new Map();
-      wallEl.querySelectorAll('.cover-item:not(.wall-leaving)').forEach(el => {
+      if (!reduceMotion) wallEl.querySelectorAll('.cover-item:not(.wall-leaving)').forEach(el => {
         firstRects.set(el.dataset.bookIdx, el.getBoundingClientRect());
       });
       const keep = new Set(sorted.map(b => String(allBooks.indexOf(b))));
       // 离开的封面：原地淡出缩小
       wallEl.querySelectorAll('.cover-item:not(.wall-leaving)').forEach(el => {
         if (!keep.has(el.dataset.bookIdx)) {
+          if (reduceMotion) { el.remove(); wallNodes.delete(el.dataset.bookIdx); return; }
           const r = firstRects.get(el.dataset.bookIdx);
           const wr = wallEl.getBoundingClientRect();
           el.classList.add('wall-leaving');
