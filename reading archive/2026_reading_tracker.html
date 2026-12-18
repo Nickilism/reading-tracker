@@ -1094,9 +1094,9 @@
     .masthead-card.cover-bg .wall img { height: 100%; min-height: 0; aspect-ratio: auto; object-fit: cover; }
     .masthead-card.cover-bg .wall img:nth-child(n+49) { display: none; }
     .masthead-card.cover-bg .wall-color img { filter: grayscale(1) sepia(0.15); opacity: 0.5; transition: filter 0.6s ease, opacity 0.6s ease; }
-    .masthead-card.cover-bg .wall-color img.on { filter: none; opacity: 1; }
+    .masthead-card.cover-bg .wall-color img.on { filter: grayscale(0) sepia(0); opacity: 1; }
     .masthead-card.cover-bg .wall-color img.no-trans { transition: none; }
-    .masthead-card.cover-bg .cover-bar:focus-within .wall-color img { filter: none; opacity: 1; }
+    .masthead-card.cover-bg .cover-bar:focus-within .wall-color img { filter: grayscale(0) sepia(0); opacity: 1; }
     /* 窗景版搜索：撤掉光斑遮罩，逐格彩色层渐变显隐（命中渐入彩色，其余灰白） */
     .masthead-card:not(.cover-bg) .cover-bar.searching .wall-color { -webkit-mask-image: none; mask-image: none; }
     .masthead-card:not(.cover-bg) .cover-bar.searching .wall-color img { opacity: 0; transition: opacity 0.6s ease; }
@@ -1229,6 +1229,7 @@
         .panel-read-time{font-size:12px;color:var(--text-muted);margin:-4px 0 10px}
     .book-title{cursor:pointer}
       .global-summary{touch-action:none}
+      .flip.warm{opacity:.01}.flip.warm,.flip.warm::after,.flip.warm *,.flip.warm *::after{animation-play-state:paused}
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -2540,12 +2541,20 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
         const wall = document.querySelector('.wall-color');
         const el = buildWallFlip(prevUrl, nextUrl, col, row, WALL_FLIP.persp * cellW, wasColor, toColor, cols);
         overlays = [el];
+        el.classList.add('warm');
         wall.parentElement.appendChild(el); // 浮层移出带滤镜容器
         const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
         imgs.forEach(img => { img.src = nextUrl; }); // 浮层盖住期间先换底层图并解码，撤浮层时不闪回旧封面
+        await new Promise(r => requestAnimationFrame(r));
+        await new Promise(r => requestAnimationFrame(r));
+        el.classList.remove('warm');
         await new Promise(resolve => setTimeout(resolve, WALL_FLIP.ms));
         wallCycle.color[pick] = toColor;
-        if (wallCycle.colorImgs[pick]) { const ci = wallCycle.colorImgs[pick]; ci.classList.add('no-trans'); ci.classList.toggle('on', toColor); requestAnimationFrame(() => ci.classList.remove('no-trans')); }
+        if (wallCycle.colorImgs[pick]) { const ci = wallCycle.colorImgs[pick]; ci.classList.add('no-trans'); ci.classList.toggle('on', toColor); }
+        await new Promise(r => requestAnimationFrame(r));
+        await new Promise(r => requestAnimationFrame(r));
+        overlays.forEach(o => o.remove()); overlays = [];
+        if (wallCycle.colorImgs[pick]) requestAnimationFrame(() => wallCycle.colorImgs[pick].classList.remove('no-trans'));
         wallCycle.cells[pick] = next;
         if (toColor && holdAfter) {
           const cid = wallCycle.cycleId;
