@@ -1217,6 +1217,7 @@
       .global-summary{touch-action:none}
       .flip.warm{opacity:.01}.flip.warm,.flip.warm::after,.flip.warm *,.flip.warm *::after{animation-play-state:paused}
       .year-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:6px;margin-right:8px;vertical-align:1px}.panel-meta{margin:5px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--text-muted)}.panel-dates{font-variant-numeric:tabular-nums}
+      .panel-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.panel-title-row .panel-report-btn{margin:0;white-space:nowrap;font-size:11px;padding:1px 8px}
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -1616,14 +1617,13 @@
       panelHeader.innerHTML =
         coverHtml +
         '<div class="panel-book-info">' +
-          '<div class="panel-title">' + (book.doubanLink ? '<a href="' + escapeAttr(book.doubanLink) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">' + escapeHtml(book.title) + '</a>' : escapeHtml(book.title)) + '</div>' +
+          '<div class="panel-title-row"><div class="panel-title">' + (book.doubanLink ? '<a href="' + escapeAttr(book.doubanLink) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">' + escapeHtml(book.title) + '</a>' : escapeHtml(book.title)) + '</div>' +
+          (book.report ? '<a class="report-btn panel-report-btn" href="' + escapeAttr(book.report) + '" target="_blank" rel="noopener">阅读报告</a>' : '') +
+          '</div>' +
           '<div class="panel-author">' + escapeHtml(book.author) + '</div>' +
           '<div class="panel-meta"><span class="year-tag">' + book.year + '年</span>' +
             (fmtReadDates(book) ? '<span class="panel-dates">' + fmtReadDates(book) + '</span>' : '') +
           '</div>' +
-          (book.report
-            ? '<a class="report-btn panel-report-btn" href="' + escapeAttr(book.report) + '" target="_blank" rel="noopener">阅读报告</a>'
-            : '') +
           (weread && weread.rating
             ? '<div class="panel-rating">微信读书推荐值 <span class="panel-rating-score">' +
               (weread.rating / 10).toFixed(1) + '%</span> · ' +
