@@ -1236,7 +1236,7 @@ const template = `<!DOCTYPE html>
       .country-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
     .country-head .section-title { margin-bottom: 0; cursor: pointer; flex: none; }
       @media (min-width: 601px) { .cover-bar .summary-value { font-size: calc(1.05rem + 4px); } }
-      @media (min-width: 900px) { .ms{max-width:660px;margin:0 auto} .ms-s{height:150px} .ms-s svg{height:16px;max-width:38px} }
+      @media (min-width: 900px) { .ms-g,.ms-w,.ms-ls,.ms-f{max-width:660px;margin-left:auto;margin-right:auto} .ms-s{height:150px} .ms-s svg{height:16px;max-width:38px} }
       .cover-item { min-width: 0; }
   </style>
 <script>
