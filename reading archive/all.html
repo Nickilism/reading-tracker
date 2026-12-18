@@ -1969,7 +1969,7 @@
       updateChart();
       if (filtered.length > 0) {
         renderWall(filtered);
-        renderBooklist(getSortedList(filtered));
+        requestAnimationFrame(function () { renderBooklist(getSortedList(filtered)); });
         if (booklistOpen) {
           $('booklist-content').classList.add('open');
           $('booklist-toggle').classList.add('open');
