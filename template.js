@@ -1634,9 +1634,22 @@ const template = `<!DOCTYPE html>
       const cr = document.getElementById('countryReadout');
       if (cr) {
         const distinct = new Set(facet('country').map(b => b.country).filter(c => c && c !== '未标注')).size;
+        const crVal = selCountries.size ? list.length : distinct;
+        const crFrom = parseInt(cr.dataset.val || crVal, 10);
         cr.innerHTML = selCountries.size
-          ? (selCountries.size === 1 ? [...selCountries][0] : `已选${selCountries.size}个国家`) + ` <b>${list.length}</b>本`
-          : `${(selMonths.size || searchQuery || currentFilter !== 'all') ? '当前' : '全年'}<b>${distinct}</b>个国家`;
+          ? (selCountries.size === 1 ? [...selCountries][0] : `已选${selCountries.size}个国家`) + ` <b>${crFrom}</b>本`
+          : `${(selMonths.size || searchQuery || currentFilter !== 'all') ? '当前' : '全年'}<b>${crFrom}</b>国`;
+        cr.dataset.val = crVal;
+        const crB = cr.querySelector('b');
+        if (crB && crFrom !== crVal && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const t0 = performance.now();
+          const stepCr = now => {
+            const k = Math.min(1, (now - t0) / 500);
+            crB.textContent = Math.round(crFrom + (crVal - crFrom) * (1 - Math.pow(1 - k, 3)));
+            if (k < 1 && cr.dataset.val == crVal) requestAnimationFrame(stepCr);
+          };
+          requestAnimationFrame(stepCr);
+        } else if (crB) crB.textContent = crVal;
       }
       const ct = document.getElementById('countryTitle');
       if (ct && !ct.dataset.bound) {
