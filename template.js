@@ -1062,7 +1062,7 @@ const template = `<!DOCTYPE html>
     .wall img.wall-swapping { transition: opacity 0.6s ease; }
     /* 三个数字左下角一行小字，像图注，封面墙是主角（对齐首页） */
     .summary-nums {
-      display: flex; justify-content: flex-start; align-items: flex-end;
+      display: flex; justify-content: flex-end; align-items: flex-end;
       padding: 0 14px 10px; gap: 16px; text-shadow: var(--wall-halo); pointer-events: none;
     }
     .cover-bar .summary-value { color: var(--wall-text); font-size: 1.05rem; line-height: 1.25; }
@@ -1277,8 +1277,6 @@ const template = `<!DOCTYPE html>
     <div class="global-summary cover-bar" id="globalSummary" aria-label="本年书封墙">
     <div class="wall wall-bw" aria-hidden="true"></div><div class="wall wall-color" aria-hidden="true"></div>
     <div class="summary-nums">
-    <span class="summary-value"><span id="total-books">0</span><span class="unit">本</span></span>
-    <span class="summary-value"><span id="avg-reading-time">0</span><span class="unit">国</span></span>
     <span class="summary-value masthead-toggle-label"><span id="total-pages">0</span><span class="unit">页</span></span>
     </div></div>
     </section>
@@ -1589,7 +1587,7 @@ const template = `<!DOCTYPE html>
       if (from === val || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = fmt(val); return; }
       const t0 = performance.now();
       const step = now => {
-        const k = Math.min(1, (now - t0) / 500);
+        const k = Math.max(0, Math.min(1, (now - t0) / 500));
         el.textContent = fmt(Math.round(from + (val - from) * (1 - Math.pow(1 - k, 3))));
         if (k < 1 && el.dataset.rollVal == val) requestAnimationFrame(step);
       };
@@ -1604,8 +1602,8 @@ const template = `<!DOCTYPE html>
       if (statsAnim) cancelAnimationFrame(statsAnim);
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         statsShown = { ...target };
-        els.books.textContent = target.books;
-        els.countries.textContent = target.countries;
+        if (els.books) els.books.textContent = target.books;
+        if (els.countries) els.countries.textContent = target.countries;
         els.pages.textContent = target.pages.toLocaleString();
         return;
       }
@@ -1617,7 +1615,7 @@ const template = `<!DOCTYPE html>
         for (const key of ['books', 'countries', 'pages']) {
           const v = Math.round(from[key] + (target[key] - from[key]) * e);
           statsShown[key] = v;
-          els[key].textContent = key === 'pages' ? v.toLocaleString() : v;
+          if (els[key]) els[key].textContent = key === 'pages' ? v.toLocaleString() : v;
         }
         if (k < 1) statsAnim = requestAnimationFrame(step);
       };
@@ -1658,7 +1656,7 @@ const template = `<!DOCTYPE html>
         if (crB && crFrom !== crVal && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           const t0 = performance.now();
           const stepCr = now => {
-            const k = Math.min(1, (now - t0) / 500);
+            const k = Math.max(0, Math.min(1, (now - t0) / 500));
             crB.textContent = Math.round(crFrom + (crVal - crFrom) * (1 - Math.pow(1 - k, 3)));
             if (k < 1 && cr.dataset.val == crVal) requestAnimationFrame(stepCr);
           };
@@ -1729,7 +1727,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       if (msB && msFrom !== msVal && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const t0 = performance.now();
         const stepMs = now => {
-          const k = Math.min(1, (now - t0) / 500);
+          const k = Math.max(0, Math.min(1, (now - t0) / 500));
           msB.textContent = Math.round(msFrom + (msVal - msFrom) * (1 - Math.pow(1 - k, 3)));
           if (k < 1 && readout.dataset.val == msVal) requestAnimationFrame(stepMs);
         };

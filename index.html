@@ -1049,7 +1049,7 @@
     }
     /* 三个数字左下角一行小字，像图注，封面墙是主角 */
     .summary-nums {
-      display: flex; justify-content: flex-end; align-items: flex-end;
+      display: flex; justify-content: flex-start; align-items: flex-end;
       padding: 0 14px 10px; gap: 16px; text-shadow: var(--wall-halo);
       /* 统计层铺满整卡但不挡点击：整卡跳转靠底下的 summary-link，只有「页」标签自己接点击 */
       pointer-events: none;
@@ -1420,6 +1420,12 @@
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const start = instant ? totals : from;
       box.innerHTML = `
+        <div class="summary-item">
+          <span class="summary-value"><span data-sum="totalBooks">${start.totalBooks}</span><span class="value-unit">本</span></span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-value"><span data-sum="years">${start.years}</span><span class="value-unit">年</span></span>
+        </div>
         <div class="summary-item masthead-toggle-label">
           <span class="summary-value"><span data-sum="totalPages">${fmt(start.totalPages)}</span><span class="value-unit">页</span></span>
         </div>`;
@@ -2364,6 +2370,12 @@
         `<div class="skeleton-card" id="slot-${y}">${skeletonHTML(i === 0)}</div>`
       ).join('');
       document.getElementById('summaryNums').innerHTML = `
+        <div class="summary-item">
+          <div class="skeleton-line" style="width:60px;height:28px;border-radius:7px;display:inline-block;"></div>
+        </div>
+        <div class="summary-item">
+          <div class="skeleton-line" style="width:40px;height:28px;border-radius:7px;display:inline-block;"></div>
+        </div>
         <div class="summary-item">
           <div class="skeleton-line" style="width:100px;height:28px;border-radius:7px;display:inline-block;"></div>
         </div>`;
