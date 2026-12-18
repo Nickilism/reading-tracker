@@ -2156,9 +2156,6 @@
       }
     }
 
-    // ===== 排序 =====
-    const RATING_SORT_KEYS = { top10: true, high: true, normal: true, low: true };
-
     function renderSortButtons() {
       const fieldLabels = { finish: '时间', rating: '评分', pages: '页数', year: '年份' };
       document.querySelectorAll('.sort-btn').forEach(function (b) {
@@ -2167,15 +2164,6 @@
         b.textContent = fieldLabels[f] + (a === 'desc' ? ' ↓' : ' ↑');
         b.classList.toggle('active', currentSortField === f);
       });
-    }
-
-    // 评分类筛选激活时，列表默认按评分从高到低排序
-    function applyRatingDefaultSort() {
-      if (RATING_SORT_KEYS[currentFilter] && currentSortField !== 'rating') {
-        currentSortField = 'rating';
-        currentSortDir = 'desc';
-        renderSortButtons();
-      }
     }
 
     function bindSort() {
@@ -3145,7 +3133,7 @@
       if (new URLSearchParams(location.search).get('search')) openSearch();
       /* 首次进页探头提示：露出一下再缩回，告知可搜索 */
       if (!document.body.classList.contains('search-open') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        var peekTimers = [setTimeout(openSearch, 700), setTimeout(closeSearch, 2600)];
+        var peekTimers = [setTimeout(openSearch, 650), setTimeout(closeSearch, 2600)];
         var cancelPeek = function () { peekTimers.forEach(clearTimeout); };
         window.addEventListener('touchstart', cancelPeek, { passive: true, once: true });
         window.addEventListener('wheel', cancelPeek, { passive: true, once: true });
