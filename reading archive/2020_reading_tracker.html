@@ -1228,6 +1228,7 @@
     .book-title{cursor:pointer}
       .global-summary{touch-action:none}
       .flip.warm{opacity:.01}.flip.warm,.flip.warm::after,.flip.warm *,.flip.warm *::after{animation-play-state:paused}
+      .year-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:6px;margin-right:8px;vertical-align:1px}.panel-meta{margin-top:3px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--text-muted)}.panel-dates{font-variant-numeric:tabular-nums}
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -2042,6 +2043,16 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
     let panelOpen = false;
     let closingFromPopstate = false;
 
+
+    function fmtReadDates(book) {
+      if (!book.start || !book.finish) return '';
+      const s = new Date(book.start), f = new Date(book.finish);
+      if (isNaN(s) || isNaN(f)) return '';
+      const days = Math.round((f - s) / 86400000) + 1;
+      const fmt = d => (d.getFullYear() !== f.getFullYear() ? d.getFullYear() + '年' : '') + (d.getMonth() + 1) + '月' + d.getDate() + '日';
+      return fmt(s) + ' – ' + fmt(f) + ' · ' + days + '天';
+    }
+
     function openBookPanel(bookIndex) {
       const b = allBooks[bookIndex];
       if (!b) return;
@@ -2117,6 +2128,9 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
         '<div class="panel-book-info">' +
           '<div class="panel-title">' + (book.doubanLink ? '<a href="' + escapeAttr(book.doubanLink) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">' + escapeHtml(book.title) + '</a>' : escapeHtml(book.title)) + '</div>' +
           '<div class="panel-author">' + escapeHtml(book.author) + '</div>' +
+          '<div class="panel-meta"><span class="year-tag">' + 2020 + '年</span>' +
+            (fmtReadDates(book) ? '<span class="panel-dates">' + fmtReadDates(book) + '</span>' : '') +
+          '</div>' +
           (book.report
             ? '<a class="report-btn panel-report-btn" href="' + escapeAttr(book.report) + '" target="_blank" rel="noopener">阅读报告</a>'
             : '') +
@@ -2146,7 +2160,6 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       if (book.review) {
         html += '<div class="panel-section">';
         html += '<div class="panel-section-title">全书点评</div>';
-        if (book.start || book.finish) html += '<div class="panel-read-time">阅读时间 ' + escapeHtml(book.start || '') + (book.start && book.finish ? ' – ' : '') + escapeHtml(book.finish || '') + '</div>';
         html += '<div class="panel-review-card">';
         const needsCollapse = book.review.length > 200;
         html += '<div class="panel-review-text' + (needsCollapse ? ' collapsed' : '') + '" id="panelReviewText">' +
