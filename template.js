@@ -1542,14 +1542,13 @@ const template = `<!DOCTYPE html>
     const reportCount = allBooks.filter(b => b.report).length;
 
     const filterBtns = [
-      { key: 'all', label: `📚 全部 (${totalBooks})` },
       { key: 'high', label: `🟢 高分 (${highCount})` },
       { key: 'normal', label: `🟡 普通 (${normalCount})` },
       { key: 'low', label: `🔴 低分 (${lowCount})` },
       { key: 'report', label: `📖 阅读报告 (${reportCount})` },
     ];
 
-    let currentFilter = 'all';
+    const selFilters = new Set();
     let currentSortField = 'finish';
     let currentSortDir = 'desc';
     let booklistOpen = true;
@@ -1559,7 +1558,7 @@ const template = `<!DOCTYPE html>
     // skip：计算某个维度自己的数量时，忽略它自己的选择
     function facet(skip) {
       return getSearchOnlyBooks().filter(b =>
-        (skip === 'rating' || currentFilter === 'all' || filterMap[currentFilter](b)) &&
+        (skip === 'rating' || !selFilters.size || [...selFilters].some(k => filterMap[k](b))) &&
         (skip === 'country' || !selCountries.size || selCountries.has(b.country)) &&
         (skip === 'month' || !selMonths.size || selMonths.has(b.month)));
     }
@@ -1656,7 +1655,7 @@ const template = `<!DOCTYPE html>
         const crFrom = parseInt(cr.dataset.val || '0', 10);
         cr.innerHTML = selCountries.size
           ? (selCountries.size === 1 ? [...selCountries][0] : `已选${selCountries.size}个国家`) + ` <b>${crFrom}</b>本`
-          : `${(selMonths.size || searchQuery || currentFilter !== 'all') ? '当前' : '全年'}<b>${crFrom}</b>国`;
+          : `${(selMonths.size || searchQuery || selFilters.size) ? '当前' : '全年'}<b>${crFrom}</b>国`;
         cr.dataset.val = crVal;
         const crB = cr.querySelector('b');
         if (crB && crFrom !== crVal && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -1840,14 +1839,14 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
     const filtersEl = document.getElementById('filters');
     filterBtns.forEach(fb => {
       const btn = document.createElement('button');
-      btn.className = 'filter-btn' + (fb.key === 'all' ? ' active' : '');
+      btn.className = 'filter-btn';
       btn.textContent = fb.label;
       btn.dataset.filterKey = fb.key;
       btn.dataset.baseLabel = fb.label.replace(/\s*\(\d+\)\s*$/, '');
       btn.onclick = () => {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentFilter = fb.key;
+        selFilters.has(fb.key) ? selFilters.delete(fb.key) : selFilters.add(fb.key);
+        btn.classList.toggle('active', selFilters.has(fb.key));
+        btn.setAttribute('aria-pressed', selFilters.has(fb.key));
         applySearchAndFilter();
       };
       filtersEl.appendChild(btn);
@@ -2761,7 +2760,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       reconcileSearchWall();
       if (s.query) wallSearchUpdate(s.query);
     }
-    function filterActive() { return selCountries.size > 0 || selMonths.size > 0 || currentFilter !== 'all'; }
+    function filterActive() { return selCountries.size > 0 || selMonths.size > 0 || selFilters.size; }
     function wallSearchUpdate(query) {
       const s = wallCycle.search;
       s.query = (query || '').toLowerCase().trim();
@@ -3013,17 +3012,17 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       initWallExport({
         getBooks: function () { return getSortedList(getFilteredBooks()); },
         getTitle: function () {
-          if (searchQuery && currentFilter === 'all' && !selCountries.size && !selMonths.size) return 'Reading';
+          if (searchQuery && !selFilters.size && !selCountries.size && !selMonths.size) return 'Reading';
           return 'Reading in ' + YEAR;
         },
         getFilename: function () {
-          if (searchQuery && currentFilter === 'all' && !selCountries.size && !selMonths.size) return 'my-reading.jpg';
+          if (searchQuery && !selFilters.size && !selCountries.size && !selMonths.size) return 'my-reading.jpg';
           return 'my-reading-' + YEAR + '.jpg';
         },
         // 选中“全部”时返回 null；其余返回不带 emoji 与数量的干净标签
         getFilterLabel: function () {
           const ratingLabels = { high: '高分', normal: '普通', low: '低分', report: '阅读报告' };
-          return [ratingLabels[currentFilter], ...selCountries, ...[...selMonths].sort((a, b) => a - b).map(m => m + '月')]
+          return [[...selFilters].map(k => ratingLabels[k]).join('+'), ...selCountries, ...[...selMonths].sort((a, b) => a - b).map(m => m + '月')]
             .filter(Boolean).join(' · ') || null;
         },
         getTotal: function () { return allBooks.length; }

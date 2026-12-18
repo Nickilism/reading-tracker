@@ -1506,7 +1506,7 @@
     let dataReady = false;
     let searchQuery = '';
     let searchDebounce = null;
-    let currentFilter = 'all';
+    const selFilters = new Set();
     let currentSortField = 'finish';
     let currentSortDir = 'desc';
     let booklistOpen = true;
@@ -1742,7 +1742,7 @@
         const crVal = selCountries.size ? list.length : distinct;
         cr.innerHTML = selCountries.size
           ? (selCountries.size === 1 ? [...selCountries][0] : '已选' + selCountries.size + '个国家') + ' <b>0</b>本'
-          : ((selYears.size || searchQuery || currentFilter !== 'all') ? '当前' : '总计') + '<b>0</b>国';
+          : ((selYears.size || searchQuery || selFilters.size) ? '当前' : '总计') + '<b>0</b>国';
         cr.querySelector('b').dataset.rollVal = cr.dataset.val || 0; cr.dataset.val = crVal; rollTextNum(cr.querySelector('b'), crVal, function (v) { return v; });
       }
       const yr = $('yearReadout');
@@ -1853,8 +1853,7 @@
       filtersEl.innerHTML = '<span class="filter-label">筛选</span>';
 
       const base = [
-        { key: 'all', label: '📚 全部' },
-        { key: 'top10', label: '🏆 Selected Reads' },
+                { key: 'top10', label: '🏆 Selected Reads' },
         { key: 'high', label: '🟢 高分' },
         { key: 'normal', label: '🟡 普通' },
         { key: 'low', label: '🔴 低分' },
@@ -1900,7 +1899,7 @@
       btn.dataset.baseLabel = label;
       btn.textContent = label;
       btn.addEventListener('click', function () {
-        currentFilter = key;
+        if (selFilters.has(key)) selFilters.delete(key); else selFilters.add(key);
         syncActiveFilter();
         applySearchAndFilter();
       });
@@ -1909,7 +1908,7 @@
 
     function syncActiveFilter() {
       document.querySelectorAll('.filter-btn').forEach(function (b) {
-        b.classList.toggle('active', b.dataset.filterKey === currentFilter);
+        b.classList.toggle('active', selFilters.has(b.dataset.filterKey)); b.setAttribute('aria-pressed', selFilters.has(b.dataset.filterKey));
       });
     }
 
@@ -1948,7 +1947,7 @@
     // skip：计算某个维度自己的数量时，忽略它自己的选择
     function facet(skip) {
       return getSearchOnlyBooks().filter(function (b) {
-        return (skip === 'rating' || currentFilter === 'all' || filterMap[currentFilter](b)) &&
+        return (skip === 'rating' || !selFilters.size || [...selFilters].some(function (k) { return filterMap[k](b); })) &&
           (skip === 'country' || !selCountries.size || selCountries.has(b.country)) &&
           (skip === 'year' || !selYears.size || selYears.has(b.year));
       });
@@ -2930,7 +2929,7 @@
       reconcileSearchWall();
       if (s.query) wallSearchUpdate(s.query);
     }
-    function filterActive() { return selCountries.size > 0 || selYears.size > 0 || currentFilter !== 'all'; }
+    function filterActive() { return selCountries.size > 0 || selYears.size > 0 || selFilters.size; }
     function wallSearchUpdate(query) {
       const s = wallCycle.search;
       s.query = (query || '').toLowerCase().trim();
@@ -3171,17 +3170,17 @@
       initWallExport({
         getBooks: function () { return getSortedList(getFilteredBooks()); },
         getTitle: function () {
-          if (searchQuery && currentFilter === 'all' && !selCountries.size && !selYears.size) return 'Reading';
+          if (searchQuery && !selFilters.size && !selCountries.size && !selYears.size) return 'Reading';
           return 'Reading in ' + START_YEAR + '–' + CURRENT_YEAR;
         },
         getFilename: function () {
-          if (searchQuery && currentFilter === 'all' && !selCountries.size && !selYears.size) return 'my-reading.jpg';
+          if (searchQuery && !selFilters.size && !selCountries.size && !selYears.size) return 'my-reading.jpg';
           return 'my-reading-' + START_YEAR + '-' + CURRENT_YEAR + '.jpg';
         },
         // 评分/报告按钮与点选的国家、年份可叠加，全部未选时返回 null
         getFilterLabel: function () {
           const ratingLabels = { top10: 'Selected Reads', high: '高分', normal: '普通', low: '低分', report: '阅读报告' };
-          return [ratingLabels[currentFilter], ...selCountries,
+          return [[...selFilters].map(function (k) { return ratingLabels[k]; }).join('+'), ...selCountries,
                   ...[...selYears].sort(function (a, b) { return a - b; }).map(function (y) { return y + '年'; })]
             .filter(Boolean).join(' · ') || null;
         },

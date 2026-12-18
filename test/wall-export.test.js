@@ -165,9 +165,9 @@ test('模板：引用 export-wall.js，标题按筛选状态切换，导出接�
   assert.match(html, /return 'my-reading-' \+ YEAR \+ '\.jpg';/);
   assert.match(html, /\.wall-header h2\.wall-export/);
   // 有标签筛选时标题仍带年份（副标题带标签）；仅搜索（无标签）时标题才是 Reading
-  assert.match(html, /if \(searchQuery && currentFilter === 'all' && !selCountries\.size && !selMonths\.size\) return 'Reading';/);
+  assert.match(html, /if \(searchQuery && !selFilters.size && !selCountries\.size && !selMonths\.size\) return 'Reading';/);
   // 仅搜索（无标签）时仍用通用文件名；有标签时用年份名，导出脚本再加标签
-  assert.match(html, /if \(searchQuery && currentFilter === 'all' && !selCountries\.size && !selMonths\.size\) return 'my-reading\.jpg';/);
+  assert.match(html, /if \(searchQuery && !selFilters.size && !selCountries\.size && !selMonths\.size\) return 'my-reading\.jpg';/);
   // 筛选标签：评分/报告按钮与点选的国家、月份可叠加，全部未选时返回 null
   assert.match(html, /getFilterLabel: function \(\) \{/);
   assert.match(html, /\[ratingLabels\[currentFilter\], \.\.\.selCountries, \.\.\.\[\.\.\.selMonths\]/);
@@ -186,8 +186,8 @@ test('全部年份页：引用 export-wall.js，标题为 2019–当年，导出
   assert.match(html, /return 'Reading in ' \+ START_YEAR \+ '–' \+ CURRENT_YEAR;/);
   assert.match(html, /\.wall-header h2\.wall-export/);
   // 有标签筛选时标题仍带年份范围；仅搜索（无标签）时标题才是 Reading
-  assert.match(html, /if \(searchQuery && currentFilter === 'all' && !selCountries\.size && !selYears\.size\) return 'Reading';/);
-  assert.match(html, /if \(searchQuery && currentFilter === 'all' && !selCountries\.size && !selYears\.size\) return 'my-reading\.jpg';/);
+  assert.match(html, /if \(searchQuery && !selFilters.size && !selCountries\.size && !selYears\.size\) return 'Reading';/);
+  assert.match(html, /if \(searchQuery && !selFilters.size && !selCountries\.size && !selYears\.size\) return 'my-reading\.jpg';/);
   assert.match(html, /getFilterLabel: function \(\) \{/);
   assert.match(html, /\[ratingLabels\[currentFilter\], \.\.\.selCountries,/);
   assert.match(html, /\.filter\(Boolean\)\.join\(' · '\) \|\| null;/);
