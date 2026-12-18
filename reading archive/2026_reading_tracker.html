@@ -1142,7 +1142,7 @@
     /* ===== 翻页钟：墨纸版随机格子翻页 ===== */
     .flip { position: absolute; z-index: 1; perspective: 200px; pointer-events: none; }
     .flip::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: #000; opacity: 0.3; z-index: 5; animation: flipSeam 1s linear forwards; }
-    .flip-half { background: var(--wall-base); filter: saturate(1) brightness(1.01) contrast(0.85); opacity: 1; position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .flip-half { background: transparent; filter: saturate(1) brightness(1.01) contrast(0.85); opacity: 1; position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
     .flip-half > i { position: absolute; left: 0; right: 0; height: 200%; background-size: cover; background-position: center; background-repeat: no-repeat; }
     .flip-top { top: 0; transform-origin: 50% 100%; }
     .flip-top > i { top: 0; }
@@ -1231,8 +1231,7 @@
       .global-summary{touch-action:none}
       .flip.warm{opacity:.01}.flip.warm,.flip.warm::after,.flip.warm *,.flip.warm *::after{animation-play-state:paused}
       .year-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:6px;margin-right:8px;vertical-align:1px}.panel-meta{margin:5px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--text-muted)}.panel-dates{font-variant-numeric:tabular-nums}
-      .panel-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.panel-title-row .panel-report-btn{margin:0;white-space:nowrap;font-size:11px;padding:1px 8px}
-  </style>
+      .panel-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.panel-title-row .panel-report-btn{margin:0;white-space:nowrap;font-size:11px;padding:1px 8px}  </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
     (function () {
