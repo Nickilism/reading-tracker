@@ -377,7 +377,7 @@ const template = `<!DOCTYPE html>
       padding: 1.25rem;
     }
 
-    .filter-label {
+    .filter-label { cursor: pointer;
       flex: 0 0 100%;
       font-family: 'Noto Serif SC', serif;
       font-size: 15px;
@@ -1850,6 +1850,14 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
         applySearchAndFilter();
       };
       filtersEl.appendChild(btn);
+    });
+
+
+    document.querySelector('.filter-label').addEventListener('click', function () {
+      if (!selFilters.size) return;
+      selFilters.clear();
+      document.querySelectorAll('.filter-btn.active').forEach(function (b) { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+      applySearchAndFilter();
     });
 
     // ===== 渲染封面墙 =====
