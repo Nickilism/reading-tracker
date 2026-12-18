@@ -1977,7 +1977,7 @@
       searchInput.addEventListener('focus', function () { wallSearchEnter(); });
       searchInput.addEventListener('blur', function () {
         setTimeout(function () {
-          if (document.activeElement !== searchInput && !searchInput.value.trim()) wallSearchExit();
+          if (document.activeElement !== searchInput && !searchInput.value.trim() && !filterActive()) wallSearchExit();
         }, 120);
       });
     }
@@ -2874,13 +2874,16 @@
       reconcileSearchWall();
       if (s.query) wallSearchUpdate(s.query);
     }
+    function filterActive() { return selCountries.size > 0 || selYears.size > 0 || currentFilter !== 'all'; }
     function wallSearchUpdate(query) {
       const s = wallCycle.search;
       s.query = (query || '').toLowerCase().trim();
-      if (s.mode === 'idle' && s.query) wallSearchEnter(); // 聚焦事件错过时（如数据未加载完）靠输入补进入
+      const active = !!s.query || filterActive();
+      if (s.mode === 'idle' && active) wallSearchEnter();
+      if (!active && s.mode === 'search' && document.activeElement !== document.getElementById('searchInput')) { wallSearchExit(); return; }
       if (s.mode !== 'search' || !s.snapshot) return;
       const { cols, rows, cap, cellW, cellH } = wallDims();
-      const matches = s.query ? matchBooks(s.query) : [];
+      const matches = active ? matchBooks(s.query) : [];
       const order = wallCenterOrder(cols, rows, cellW, cellH);
       const prevPlaced = s.placed;
       s.placed = planSearchCells(matches, prevPlaced, order, cap);
@@ -2990,7 +2993,7 @@
     });
     window.addEventListener('masthead-toggle', (e) => {
       const input = document.getElementById('searchInput');
-      const active = document.activeElement === input || input.value.trim();
+      const active = document.activeElement === input || input.value.trim() || filterActive();
       wallSearchResetInstant();
       if (active) { wallSearchEnter(); wallSearchUpdate(input.value); }
       else if (e.detail) startWallCycle();
