@@ -2125,9 +2125,11 @@
     }
 
     // ===== 书籍清单 =====
+    let booklistGen = 0;
     function renderBooklist(list) {
       const content = $('booklist-content');
-      content.innerHTML = list.map(function (b, idx) {
+      const gen = ++booklistGen;
+      const rows = list.map(function (b, idx) {
         let reviewSection = '';
         if (b.review) {
           const needsTruncation = b.review.length > 60;
@@ -2157,7 +2159,16 @@
             reviewSection +
           '</div>' +
         '</div>';
-      }).join('');
+      });
+      content.innerHTML = rows.slice(0, 60).join('');
+      let i = 60;
+      const more = function () {
+        if (gen !== booklistGen || i >= rows.length) return;
+        content.insertAdjacentHTML('beforeend', rows.slice(i, i + 80).join(''));
+        i += 80;
+        if (i < rows.length) (window.requestIdleCallback || setTimeout)(more, 50);
+      };
+      if (rows.length > 60) (window.requestIdleCallback || setTimeout)(more, 50);
     }
 
     function toggleReview(idx, btn) {
