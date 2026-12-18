@@ -1322,6 +1322,8 @@
     .ms-r b{font-size:30px;font-weight:600;color:var(--text);margin:0 3px}
     .country-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
     .country-head .section-title{margin-bottom:0;cursor:pointer;flex:none}
+      .cover-item { content-visibility: auto; contain-intrinsic-size: auto 180px; }
+    .book-item { content-visibility: auto; contain-intrinsic-size: auto 120px; }
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -1834,7 +1836,7 @@
       });
       yearChart.data.datasets[1].data = cum;
       yearChart.options.scales.y.max = Math.max(Math.max.apply(null, barData) + 2, 5);
-      yearChart.update();
+      yearChart.update('none');
     }
 
     // ===== 筛选 =====
@@ -2040,7 +2042,7 @@
       const wallEl = $('cover-wall');
       wallEl.querySelectorAll('.no-results').forEach(el => el.remove());
       const sorted = getSortedList(list);
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches || list.length > 80;
       const firstRects = new Map();
       wallEl.querySelectorAll('.cover-item:not(.wall-leaving)').forEach(el => {
         firstRects.set(el.dataset.bookIdx, el.getBoundingClientRect());
