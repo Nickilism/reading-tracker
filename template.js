@@ -801,13 +801,13 @@ const template = `<!DOCTYPE html>
     .panel-author {
       font-size: 14px;
       color: var(--text-secondary);
-      margin-bottom: 8px;
+      margin-bottom: 0;
     }
     .panel-report-btn {
       align-self: flex-start;
       margin-bottom: 8px;
     }
-    .panel-rating {
+    .panel-rating { margin-top: 5px;
       font-size: 13px;
       color: var(--text-muted);
     }
@@ -1242,7 +1242,7 @@ const template = `<!DOCTYPE html>
     .book-title{cursor:pointer}
       .global-summary{touch-action:none}
       .flip.warm{opacity:.01}.flip.warm,.flip.warm::after,.flip.warm *,.flip.warm *::after{animation-play-state:paused}
-      .year-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:6px;margin-right:8px;vertical-align:1px}.panel-meta{margin-top:3px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--text-muted)}.panel-dates{font-variant-numeric:tabular-nums}
+      .year-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:6px;margin-right:8px;vertical-align:1px}.panel-meta{margin:5px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--text-muted)}.panel-dates{font-variant-numeric:tabular-nums}
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
