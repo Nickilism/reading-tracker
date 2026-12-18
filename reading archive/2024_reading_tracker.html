@@ -1678,7 +1678,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
 </svg>`;
     }
     /* 书堆图：counts 长度 12（下标0=1月），selected 为已选月份 Set（多选），onToggle(month) 点选回调 */
-    function renderShelf(root, counts, selected, onToggle, animateMonths) {
+    function renderShelf(root, counts, selected, onToggle, animateMonths, fullMax) {
       const cloth = ['#45586F','#9A5F47','#748863','#8A4B55','#B39A5F','#527A7B','#A77B72','#565F66','#A48A68','#85718A'];
       const widths = [96, 88, 100, 91, 97], shifts = [0, 1, -1, .5, -.5];
       const grid = root.querySelector('.ms-g'), labels = root.querySelector('.ms-ls');
@@ -1688,7 +1688,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       const unit = Math.min(desk ? 19 : 13, Math.floor((desk ? 140 : 96) / Math.max(...counts, 1)));
       if (!root.dataset.shelfInit) {
         root.dataset.shelfInit = '1';
-        const maxN = Math.max(...counts, 1);
+        const maxN = Math.max(fullMax || 0, ...counts, 1);
         root.style.setProperty('--shelf-h', Math.max(52, Math.min(13, Math.floor(96 / maxN)) * maxN + 24) + 'px');
         root.style.setProperty('--shelf-h-d', Math.max(72, Math.min(19, Math.floor(140 / maxN)) * maxN + 30) + 'px');
       }
@@ -1740,10 +1740,12 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       const counts = Array(12).fill(0);
       facet('month').forEach(b => { if (b.month >= 1 && b.month <= 12) counts[b.month - 1]++; });
       const animateMonths = new Set([...selMonths].filter(m => !prevSelMonths.has(m)));
+      const fullCounts = Array(12).fill(0);
+      allBooks.forEach(b => { if (b.month >= 1 && b.month <= 12) fullCounts[b.month - 1]++; });
       renderShelf(document.getElementById('monthShelf'), counts, selMonths, m => {
         selMonths.has(m) ? selMonths.delete(m) : selMonths.add(m);
         applySearchAndFilter();
-      }, animateMonths);
+      }, animateMonths, Math.max(...fullCounts, 1));
       prevSelMonths = new Set(selMonths);
       const shelfTitle = document.getElementById('shelfTitle');
       if (shelfTitle && !shelfTitle.dataset.bound) {
