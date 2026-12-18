@@ -2565,13 +2565,9 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
         const wall = document.querySelector('.wall-color');
         const el = buildWallFlip(prevUrl, nextUrl, col, row, WALL_FLIP.persp * cellW, wasColor, toColor, cols);
         overlays = [el];
-        el.classList.add('warm');
         wall.parentElement.appendChild(el); // 浮层移出带滤镜容器
         const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
-        await new Promise(r => requestAnimationFrame(r));
-        await new Promise(r => requestAnimationFrame(r));
-        el.classList.remove('warm');
-        imgs.forEach(img => { img.src = nextUrl; }); // 浮层不透明后再换底层图，避免预热期透出新封面
+        setTimeout(() => imgs.forEach(img => { img.src = nextUrl; }), WALL_FLIP.ms / 2); // 翻到一半浮层已画好再换底层，避免空窗露新图
         await new Promise(resolve => setTimeout(resolve, WALL_FLIP.ms));
         wallCycle.color[pick] = toColor;
         if (wallCycle.colorImgs[pick]) { const ci = wallCycle.colorImgs[pick]; ci.classList.add('no-trans'); ci.classList.toggle('on', toColor); }
