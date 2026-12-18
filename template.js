@@ -1698,7 +1698,8 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       const grid = root.querySelector('.ms-g'), labels = root.querySelector('.ms-ls');
       const readout = root.querySelector('.ms-r');
       const total = counts.reduce((a, c) => a + c, 0);
-      const unit = Math.min(13, Math.floor(96 / Math.max(...counts, 1)));
+      const unit = Math.min(window.innerWidth >= 900 ? 19 : 13, Math.floor((window.innerWidth >= 900 ? 140 : 96) / Math.max(...counts, 1)));
+      const thick = [1, .82, 1.18, .9, 1.08, .86, 1.12];
       const months = counts.map((n, i) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -1707,7 +1708,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
         b.setAttribute('aria-pressed', selected.has(i + 1));
         const stack = Array.from({ length: n }, (_, k) =>
           bookSVG(cloth[(i * 3 + k * 7) % cloth.length], widths[(i + k) % 5], shifts[(i * 2 + k) % 5], k === n - 1, animateMonths && animateMonths.has(i + 1))
-            .replace('style="', `style="height:${unit}px;`)).join('');
+            .replace('style="', `style="height:${(unit * thick[(i + k * 2) % 7]).toFixed(1)}px;`)).join('');
         b.innerHTML = `<div class="ms-s">${stack}<span>${n}</span></div>`;
         b.onclick = () => onToggle(i + 1);
         return b;
