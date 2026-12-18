@@ -3012,6 +3012,14 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       }
       /* 带 ?search= 进来直接露出 */
       if (new URLSearchParams(location.search).get('search')) openSearch();
+      /* 首次进页探头提示：露出一下再缩回，告知可搜索 */
+      if (!document.body.classList.contains('search-open') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var peekTimers = [setTimeout(openSearch, 700), setTimeout(closeSearch, 2600)];
+        var cancelPeek = function () { peekTimers.forEach(clearTimeout); };
+        window.addEventListener('touchstart', cancelPeek, { passive: true, once: true });
+        window.addEventListener('wheel', cancelPeek, { passive: true, once: true });
+        if (input) input.addEventListener('focus', cancelPeek, { once: true });
+      }
     })();
   </script>
 </body>
