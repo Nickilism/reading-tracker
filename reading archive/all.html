@@ -1344,6 +1344,8 @@
     .ys-row:focus-visible{outline:2px solid var(--accent);border-radius:4px}
     .ys-f{font-size:11px;color:var(--text-muted);margin-top:14px;text-align:right}
     @media (prefers-reduced-motion:reduce){.ys-book,.ys-rb{transition:none}}
+      @media (max-width: 600px) { .year-badge { display: none; } }
+      @media (min-width: 601px) { .cover-bar .summary-value { font-size: calc(1.05rem + 4px); } }
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -1379,7 +1381,7 @@
         <h1><a class="home-link" href="../index.html">阅读记录</a></h1>
         <p id="subtitle">正在汇总各年度页…</p>
       </div>
-      <div class="year-badge" id="yearBadge">ALL</div>
+      <div class="year-badge" id="yearBadge"></div>
     </header>
 
     <!-- ===== 封面墙横条 ===== -->
@@ -1646,6 +1648,7 @@
       }
       yearsAsc = loadedYears.slice().sort(function (a, b) { return a - b; });
       $('subtitle').textContent = START_YEAR + ' – ' + CURRENT_YEAR + ' · ' + loadedYears.length + ' 年';
+      $('yearBadge').textContent = START_YEAR + '–' + CURRENT_YEAR;
 
       if (failedYears.length) {
         $('footerNote').textContent = '已加载 ' + loadedYears.length + '/' + yrs.length + ' 年 · 未加载：' + failedYears.join('、');
