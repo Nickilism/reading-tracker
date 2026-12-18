@@ -1157,9 +1157,9 @@ const template = `<!DOCTYPE html>
     .flip-half { background: transparent; filter: saturate(1) brightness(1.01) contrast(0.85); opacity: 1; position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
     .flip-half > img { position: absolute; left: 0; right: 0; width: 100%; height: 200%; object-fit: cover; }
     .flip-top { top: 0; transform-origin: 50% 100%; }
-    .flip-top > i { top: 0; }
+    .flip-top > img { top: 0; }
     .flip-bottom { bottom: 0; transform-origin: 50% 0; }
-    .flip-bottom > i { bottom: 0; }
+    .flip-bottom > img { bottom: 0; }
     .flip-half::after { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; }
     .flip-static { z-index: 1; }
     .flip-flap-top { z-index: 3; animation: flipTop 0.46s ease-in forwards; }
