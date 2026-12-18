@@ -1415,8 +1415,8 @@
     function renderGlobalSummary(totals, animate) {
       globalTotals = totals;
       const box = document.getElementById('summaryNums');
-      const from = summaryShown;
-      const instant = !animate || !from ||
+      const from = summaryShown || { totalBooks: 0, years: 0, totalPages: 0 };
+      const instant = !animate && !!summaryShown ||
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const start = instant ? totals : from;
       box.innerHTML = `
@@ -2404,7 +2404,7 @@
           if (stats) setupCardCycle(year);
         }
 
-        renderGlobalSummary(totals);
+        renderGlobalSummary(totals, true);
         feedWallPool(yearBooks[year]);
       });
 

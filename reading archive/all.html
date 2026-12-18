@@ -1360,9 +1360,9 @@
     <div class="global-summary cover-bar" id="globalSummary" aria-label="全部年份书封墙">
     <div class="wall wall-bw" aria-hidden="true"></div><div class="wall wall-color" aria-hidden="true"></div>
     <div class="summary-nums">
-    <span class="summary-value"><span id="total-books">—</span><span class="unit">本</span></span>
-    <span class="summary-value"><span id="avg-reading-time">—</span><span class="unit">国</span></span>
-    <span class="summary-value masthead-toggle-label"><span id="total-pages">—</span><span class="unit">页</span></span>
+    <span class="summary-value"><span id="total-books">0</span><span class="unit">本</span></span>
+    <span class="summary-value"><span id="avg-reading-time">0</span><span class="unit">国</span></span>
+    <span class="summary-value masthead-toggle-label"><span id="total-pages">0</span><span class="unit">页</span></span>
     </div></div>
     </section>
     <script>
@@ -1420,7 +1420,7 @@
     <div class="wall-section">
       <div class="wall-header">
         <h2>书影留存</h2>
-        <span id="wall-count">— 本</span>
+        <span id="wall-count">0 本</span>
       </div>
       <div id="cover-wall"></div>
     </div>
@@ -1657,13 +1657,26 @@
     }
 
     let statsShown = null, statsAnim = null;
+    function rollTextNum(el, val, fmt) {
+      if (!el) return;
+      const from = parseInt(el.dataset.rollVal || '0', 10);
+      el.dataset.rollVal = val;
+      if (from === val || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = fmt(val); return; }
+      const t0 = performance.now();
+      const step = now => {
+        const k = Math.min(1, (now - t0) / 500);
+        el.textContent = fmt(Math.round(from + (val - from) * (1 - Math.pow(1 - k, 3))));
+        if (k < 1 && el.dataset.rollVal == val) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
     function tweenStats(target) {
       const els = { books: document.getElementById('total-books'),
         countries: document.getElementById('avg-reading-time'),
         pages: document.getElementById('total-pages') };
-      const from = statsShown;
+      const from = statsShown || { books: 0, countries: 0, pages: 0 };
       if (statsAnim) cancelAnimationFrame(statsAnim);
-      if (!from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         statsShown = { ...target };
         els.books.textContent = target.books;
         els.countries.textContent = target.countries;
@@ -1995,7 +2008,7 @@
     // ===== 书影留存 =====
     const wallNodes = new Map();
     function renderWall(list) {
-      $('wall-count').textContent = list.length + ' 本';
+      rollTextNum($('wall-count'), list.length, v => v + ' 本');
       const wallEl = $('cover-wall');
       wallEl.querySelectorAll('.no-results').forEach(el => el.remove());
       const sorted = getSortedList(list);

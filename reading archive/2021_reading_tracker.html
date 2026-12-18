@@ -1184,7 +1184,7 @@
     .ms{color:var(--text);font-family:"Songti SC","Noto Serif SC",serif}
     .ms-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
     .ms-t{font-family:'Noto Serif SC',serif;font-size:15px;color:var(--text);letter-spacing:.06em;font-weight:700;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-    .ms-r{font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1;margin-top:-6px}
+    .ms-r{font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1;margin-top:-6px}
     .ms-r b{font-size:30px;font-weight:600;color:var(--text);margin:0 2px 0 8px}
     .ms-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:2px;margin-top:10px;padding:0 3px}
     .ms-m{all:unset;cursor:pointer;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
@@ -1263,9 +1263,9 @@
     <div class="global-summary cover-bar" id="globalSummary" aria-label="本年书封墙">
     <div class="wall wall-bw" aria-hidden="true"></div><div class="wall wall-color" aria-hidden="true"></div>
     <div class="summary-nums">
-    <span class="summary-value"><span id="total-books">—</span><span class="unit">本</span></span>
-    <span class="summary-value"><span id="avg-reading-time">—</span><span class="unit">国</span></span>
-    <span class="summary-value masthead-toggle-label"><span id="total-pages">—</span><span class="unit">页</span></span>
+    <span class="summary-value"><span id="total-books">0</span><span class="unit">本</span></span>
+    <span class="summary-value"><span id="avg-reading-time">0</span><span class="unit">国</span></span>
+    <span class="summary-value masthead-toggle-label"><span id="total-pages">0</span><span class="unit">页</span></span>
     </div></div>
     </section>
     <script>
@@ -1561,21 +1561,34 @@
         const key = btn.dataset.filterKey;
         if (!key) return;
         if (key === 'all') {
-          btn.innerHTML = `📚 全部<span class="country-count">×${list.length}</span>`;
+          btn.innerHTML = `📚 全部<span class="country-count">×0</span>`; btn.querySelector('.country-count').dataset.rollVal = btn.dataset.prevCount || 0; btn.dataset.prevCount = list.length; rollTextNum(btn.querySelector('.country-count'), list.length, v => `×${v}`);
         } else if (filterMap[key]) {
-          btn.innerHTML = btn.dataset.baseLabel + `<span class="country-count">×${list.filter(filterMap[key]).length}</span>`;
+          btn.innerHTML = btn.dataset.baseLabel + `<span class="country-count">×0</span>`; btn.querySelector('.country-count').dataset.rollVal = btn.dataset.prevCount || 0; btn.dataset.prevCount = list.filter(filterMap[key]).length; rollTextNum(btn.querySelector('.country-count'), list.filter(filterMap[key]).length, v => `×${v}`);
         }
       });
     }
 
+    function rollTextNum(el, val, fmt) {
+      if (!el) return;
+      const from = parseInt(el.dataset.rollVal || '0', 10);
+      el.dataset.rollVal = val;
+      if (from === val || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = fmt(val); return; }
+      const t0 = performance.now();
+      const step = now => {
+        const k = Math.min(1, (now - t0) / 500);
+        el.textContent = fmt(Math.round(from + (val - from) * (1 - Math.pow(1 - k, 3))));
+        if (k < 1 && el.dataset.rollVal == val) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
     let statsShown = null, statsAnim = null;
     function tweenStats(target) {
       const els = { books: document.getElementById('total-books'),
         countries: document.getElementById('avg-reading-time'),
         pages: document.getElementById('total-pages') };
-      const from = statsShown;
+      const from = statsShown || { books: 0, countries: 0, pages: 0 };
       if (statsAnim) cancelAnimationFrame(statsAnim);
-      if (!from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         statsShown = { ...target };
         els.books.textContent = target.books;
         els.countries.textContent = target.countries;
@@ -1613,15 +1626,16 @@
         badge.className = 'country-badge';
         badge.setAttribute('aria-pressed', selCountries.has(country));
         badge.disabled = !count && !selCountries.has(country);
-        badge.innerHTML = `<span class="country-flag">${COUNTRY_FLAGS[country] || ''}</span>${country}<span class="country-count">×${count}</span>`;
+        badge.innerHTML = `<span class="country-flag">${COUNTRY_FLAGS[country] || ''}</span>${country}<span class="country-count" data-country="${country}">×0</span>`;
         badge.onclick = () => { selCountries.has(country) ? selCountries.delete(country) : selCountries.add(country); applySearchAndFilter(); };
         cg.appendChild(badge);
+        badge.querySelector('.country-count').dataset.rollVal = (window.__countryPrev || {})[country] || 0; (window.__countryPrev = window.__countryPrev || {})[country] = count; rollTextNum(badge.querySelector('.country-count'), count, v => `×${v}`);
       });
       const cr = document.getElementById('countryReadout');
       if (cr) {
         const distinct = new Set(facet('country').map(b => b.country).filter(c => c && c !== '未标注')).size;
         const crVal = selCountries.size ? list.length : distinct;
-        const crFrom = parseInt(cr.dataset.val || crVal, 10);
+        const crFrom = parseInt(cr.dataset.val || '0', 10);
         cr.innerHTML = selCountries.size
           ? (selCountries.size === 1 ? [...selCountries][0] : `已选${selCountries.size}个国家`) + ` <b>${crFrom}</b>本`
           : `${(selMonths.size || searchQuery || currentFilter !== 'all') ? '当前' : '全年'}<b>${crFrom}</b>国`;
@@ -1691,13 +1705,22 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
         if (selected.has(i + 1)) d.className = 'on';
         return d;
       }));
-      if (!selected.size) {
-        readout.innerHTML = `全年<b>${total}</b>本`;
-      } else {
-        const sel = [...selected].sort((a, b) => a - b);
-        const n = sel.reduce((a, m) => a + counts[m - 1], 0);
-        readout.innerHTML = sel.length === 1 ? `${sel[0]}月<b>${n}</b>本` : `已选${sel.length}个月<b>${n}</b>本`;
-      }
+      const sel = [...selected].sort((a, b) => a - b);
+      const msVal = selected.size ? sel.reduce((a, m) => a + counts[m - 1], 0) : total;
+      const msFrom = parseInt(readout.dataset.val || '0', 10);
+      readout.innerHTML = !selected.size ? `全年<b>${msFrom}</b>本`
+        : sel.length === 1 ? `${sel[0]}月<b>${msFrom}</b>本` : `已选${sel.length}个月<b>${msFrom}</b>本`;
+      readout.dataset.val = msVal;
+      const msB = readout.querySelector('b');
+      if (msB && msFrom !== msVal && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const t0 = performance.now();
+        const stepMs = now => {
+          const k = Math.min(1, (now - t0) / 500);
+          msB.textContent = Math.round(msFrom + (msVal - msFrom) * (1 - Math.pow(1 - k, 3)));
+          if (k < 1 && readout.dataset.val == msVal) requestAnimationFrame(stepMs);
+        };
+        requestAnimationFrame(stepMs);
+      } else if (msB) msB.textContent = msVal;
       const active = counts.filter(n => n > 0).length || 1;
       root.querySelector('.ms-f').textContent = `月均 ${(total / active).toFixed(1)} 本`;
     }
@@ -1803,7 +1826,8 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
     // ===== 渲染封面墙 =====
     const wallNodes = new Map();
     function renderWall(list) {
-      document.getElementById('wall-count').textContent = `${list.length} 本`;
+      const wc = document.getElementById('wall-count');
+      rollTextNum(wc, list.length, v => `${v} 本`);
       const wallEl = document.getElementById('cover-wall');
       wallEl.querySelectorAll('.no-results').forEach(el => el.remove());
       const sorted = getSortedList(list);
