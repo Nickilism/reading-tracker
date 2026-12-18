@@ -419,7 +419,7 @@
       padding: 1.25rem;
     }
 
-    .filter-label {
+    .filter-label { cursor: pointer;
       flex: 0 0 100%;
       font-family: 'Noto Serif SC', serif;
       font-size: 15px;
@@ -1905,6 +1905,14 @@
       });
       container.appendChild(btn);
     }
+
+
+    document.querySelector('.filter-label').addEventListener('click', function () {
+      if (!selFilters.size) return;
+      selFilters.clear();
+      document.querySelectorAll('.filter-btn.active').forEach(function (b) { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+      applySearchAndFilter();
+    });
 
     function syncActiveFilter() {
       document.querySelectorAll('.filter-btn').forEach(function (b) {
