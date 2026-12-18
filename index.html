@@ -1160,12 +1160,12 @@
     .flip { position: absolute; z-index: 1; perspective: 200px; pointer-events: none; }
     .wall-bw .flip { filter: grayscale(1) sepia(0.15); }
     .flip::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: #000; opacity: 0.3; z-index: 5; animation: flipSeam 1s linear forwards; }
-    .flip-half { background: transparent; filter: saturate(1) brightness(1.01) contrast(0.85); opacity: 1; position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-    .flip-half > img { position: absolute; left: 0; right: 0; width: 100%; height: 200%; object-fit: cover; }
+    .flip-half { background: var(--wall-base); filter: saturate(1) brightness(1.01) contrast(0.85); opacity: 1; position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .flip-half > i { position: absolute; left: 0; right: 0; height: 200%; background-size: cover; background-position: center; background-repeat: no-repeat; }
     .flip-top { top: 0; transform-origin: 50% 100%; }
-    .flip-top > img { top: 0; }
+    .flip-top > i { top: 0; }
     .flip-bottom { bottom: 0; transform-origin: 50% 0; }
-    .flip-bottom > img { bottom: 0; }
+    .flip-bottom > i { bottom: 0; }
     .flip-half::after { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; }
     .flip-static { z-index: 1; }
     .flip-flap-top { z-index: 3; animation: flipTop 0.46s ease-in forwards; }
@@ -1182,9 +1182,9 @@
     .masthead-card.cover-bg .cover-bar { --wall-color-filter: saturate(1) brightness(1.01) contrast(0.85); --wall-color-opacity: 0.83; }
     .masthead-card.cover-bg .wall-color { -webkit-mask-image: none; mask-image: none; }
     .masthead-card.cover-bg .wall-color img { filter: grayscale(1) sepia(0.15); opacity: 0.5; transition: filter 0.6s ease, opacity 0.6s ease; }
-    .masthead-card.cover-bg .wall-color img.on { filter: grayscale(0) sepia(0); opacity: 1; }
+    .masthead-card.cover-bg .wall-color img.on { filter: none; opacity: 1; }
     .masthead-card.cover-bg .wall-color img.no-trans { transition: none; }
-    .masthead-card.cover-bg .cover-bar:focus-within .wall-color img { filter: grayscale(0) sepia(0); opacity: 1; }
+    .masthead-card.cover-bg .cover-bar:focus-within .wall-color img { filter: none; opacity: 1; }
     /* 窗景版搜索：撤掉光斑遮罩，逐格彩色层渐变显隐（命中渐入彩色，其余灰白） */
     .masthead-card:not(.cover-bg) .cover-bar.searching .wall-color { -webkit-mask-image: none; mask-image: none; }
     .masthead-card:not(.cover-bg) .cover-bar.searching .wall-color img { opacity: 0; transition: opacity 0.6s ease; }
@@ -1192,12 +1192,12 @@
     @media (prefers-reduced-motion: reduce) {
       .masthead-card:not(.cover-bg) .cover-bar.searching .wall-color img { transition: none; }
     }
-    .masthead-card.cover-bg .flip-half > img.look-g { filter: grayscale(1) sepia(0.15); opacity: 0.415; } /* 与静止灰同配方：灰度50%压墙底色 */
-    .masthead-card.cover-bg .flip-half > img.look-c { filter: none; opacity: 0.83; } /* 与静止彩色同滤镜 */
-    .masthead-card.cover-bg .flip-half > img.look-c-in { filter: none; opacity: 0.83; } /* 翻入的彩色半页；浅色与 look-c 相同 */
+    .masthead-card.cover-bg .flip-half > i.look-g { filter: grayscale(1) sepia(0.15); opacity: 0.415; } /* 与静止灰同配方：灰度50%压墙底色 */
+    .masthead-card.cover-bg .flip-half > i.look-c { filter: none; opacity: 0.83; } /* 与静止彩色同滤镜 */
+    .masthead-card.cover-bg .flip-half > i.look-c-in { filter: none; opacity: 0.83; } /* 翻入的彩色半页；浅色与 look-c 相同 */
     html[data-theme="dark"] {
       /* 暗色灰→彩：彩色先以灰格亮度（41.5%）出现，再平滑升到 83%，避免先提亮再变彩 */
-      .masthead-card.cover-bg .flip-half > img.look-c-in { animation: lookCIn 0.8s ease 0.15s both; }
+      .masthead-card.cover-bg .flip-half > i.look-c-in { animation: lookCIn 0.8s ease 0.15s both; }
       @keyframes lookCIn { from { opacity: 0.415; } to { opacity: 0.83; } }
     }
   
@@ -1215,7 +1215,6 @@
       @media (min-width: 601px) { .cover-bar .summary-value { font-size: calc(1.05rem + 4px); } }
       .panel-read-time{font-size:12px;color:var(--text-muted);margin:-4px 0 10px}
       .global-summary{touch-action:none}
-      .flip.warm{opacity:.01}.flip.warm,.flip.warm::after,.flip.warm *,.flip.warm *::after{animation-play-state:paused}
       .year-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:6px;margin-right:8px;vertical-align:1px}.panel-meta{margin:5px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--text-muted)}.panel-dates{font-variant-numeric:tabular-nums}
       .panel-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.panel-title-row .panel-report-btn{margin:0;white-space:nowrap;font-size:11px;padding:1px 8px}  </style>
 <script>
@@ -1958,9 +1957,9 @@
       const half = (cls, url, look) => {
         const h = document.createElement('div');
         h.className = 'flip-half ' + cls;
-        const i = document.createElement('img');
+        const i = document.createElement('i');
         i.className = look;
-        i.src = url;
+        i.style.backgroundImage = 'url(' + JSON.stringify(url) + ')';
         h.appendChild(i);
         return h;
       };
@@ -1992,14 +1991,10 @@
         overlays = [el];
         wall.parentElement.appendChild(el); // 浮层移出带滤镜容器
         const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
-        setTimeout(() => imgs.forEach(img => { img.src = nextUrl; }), WALL_FLIP.ms / 2); // 翻到一半浮层已画好再换底层，避免空窗露新图
+        imgs.forEach(img => { img.src = nextUrl; }); // 浮层盖住期间先换底层图并解码，撤浮层时不闪回旧封面
         await new Promise(resolve => setTimeout(resolve, WALL_FLIP.ms));
         wallCycle.color[pick] = toColor;
-        if (wallCycle.colorImgs[pick]) { const ci = wallCycle.colorImgs[pick]; ci.classList.add('no-trans'); ci.classList.toggle('on', toColor); }
-        await new Promise(r => requestAnimationFrame(r));
-        await new Promise(r => requestAnimationFrame(r));
-        overlays.forEach(o => o.remove()); overlays = [];
-        if (wallCycle.colorImgs[pick]) requestAnimationFrame(() => wallCycle.colorImgs[pick].classList.remove('no-trans'));
+        if (wallCycle.colorImgs[pick]) { const ci = wallCycle.colorImgs[pick]; ci.classList.add('no-trans'); ci.classList.toggle('on', toColor); requestAnimationFrame(() => ci.classList.remove('no-trans')); }
         wallCycle.cells[pick] = next;
         if (toColor && holdAfter) {
           const cid = wallCycle.cycleId;
