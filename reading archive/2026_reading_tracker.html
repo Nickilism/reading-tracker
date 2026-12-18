@@ -1725,7 +1725,9 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
         requestAnimationFrame(stepMs);
       } else if (msB) msB.textContent = msVal;
       const active = counts.filter(n => n > 0).length || 1;
-      root.querySelector('.ms-f').textContent = `月均 ${(total / active).toFixed(1)} 本`;
+      root.querySelector('.ms-f').textContent = sel.length
+        ? `截至 ${sel[sel.length - 1]} 月累计 ${counts.slice(0, sel[sel.length - 1]).reduce((a, n) => a + n, 0)} 本`
+        : `一本一层 · 月均 ${(total / active).toFixed(1)} 本`;
     }
     let prevSelMonths = new Set();
     function updateChart() {
