@@ -1238,7 +1238,9 @@ const template = `<!DOCTYPE html>
       @media (min-width: 601px) { .cover-bar .summary-value { font-size: calc(1.05rem + 4px); } }
       @media (min-width: 900px) { .ms-s{height:var(--shelf-h-d,175px)} .ms-s svg{height:19px;max-width:none;transform:scaleX(.85)} .ms-m.on svg{transform:translateY(-3px) scaleX(.85)} }
       .cover-item { min-width: 0; }
-    </style>
+        .panel-read-time{font-size:12px;color:var(--text-muted);margin:-4px 0 10px}
+    .book-title{cursor:pointer}
+  </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
     (function () {
@@ -1955,7 +1957,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
           <div class="book-info">
             <div class="book-dates">${b.start}<br>${b.finish}</div>
             <div class="book-title-row">
-              <div class="book-title"><a href="${escapeAttr(b.doubanLink)}" target="_blank" style="color:inherit;text-decoration:none;">${escapeHtml(b.title)}</a></div>
+              <div class="book-title" onclick="openBookPanel(${allBooks.indexOf(b)})">${escapeHtml(b.title)}</div>
               ${reportBtn}
             </div>
             <div class="book-author">${escapeHtml(b.author)}</div>
@@ -2118,7 +2120,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       panelHeader.innerHTML =
         coverHtml +
         '<div class="panel-book-info">' +
-          '<div class="panel-title">' + escapeHtml(book.title) + '</div>' +
+          '<div class="panel-title">' + (book.doubanLink ? '<a href="' + escapeAttr(book.doubanLink) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">' + escapeHtml(book.title) + '</a>' : escapeHtml(book.title)) + '</div>' +
           '<div class="panel-author">' + escapeHtml(book.author) + '</div>' +
           (book.report
             ? '<a class="report-btn panel-report-btn" href="' + escapeAttr(book.report) + '" target="_blank" rel="noopener">阅读报告</a>'
@@ -2149,6 +2151,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       if (book.review) {
         html += '<div class="panel-section">';
         html += '<div class="panel-section-title">全书点评</div>';
+        if (book.start || book.finish) html += '<div class="panel-read-time">阅读时间 ' + escapeHtml(book.start || '') + (book.start && book.finish ? ' – ' : '') + escapeHtml(book.finish || '') + '</div>';
         html += '<div class="panel-review-card">';
         const needsCollapse = book.review.length > 200;
         html += '<div class="panel-review-text' + (needsCollapse ? ' collapsed' : '') + '" id="panelReviewText">' +
