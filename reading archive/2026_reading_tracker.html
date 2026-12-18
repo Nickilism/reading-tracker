@@ -1190,7 +1190,7 @@
     .ms-r b{font-size:30px;font-weight:600;color:var(--text);margin:0 3px}
     .ms-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:2px;margin-top:10px;padding:0 3px}
     .ms-m{all:unset;cursor:pointer;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
-    .ms-s{height:118px;display:flex;flex-direction:column-reverse;align-items:center}
+    .ms-s{height:var(--shelf-h,118px);display:flex;flex-direction:column-reverse;align-items:center}
     .ms-s svg{display:block;flex:none;max-width:30px;height:13px;overflow:visible;position:relative;filter:drop-shadow(0 1px .6px rgba(60,40,20,.28));transition:opacity .3s,filter .3s,transform .3s}
     .ms-s span{font-size:11px;color:var(--text-muted);line-height:18px}
     .ms-s .rb{opacity:0;transition:opacity .3s}
@@ -1224,7 +1224,7 @@
       .country-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
     .country-head .section-title { margin-bottom: 0; cursor: pointer; flex: none; }
       @media (min-width: 601px) { .cover-bar .summary-value { font-size: calc(1.05rem + 4px); } }
-      @media (min-width: 900px) { .ms-s{height:175px} .ms-s svg{height:19px;max-width:none;transform:scaleX(.85)} .ms-m.on svg{transform:translateY(-3px) scaleX(.85)} }
+      @media (min-width: 900px) { .ms-s{height:var(--shelf-h-d,175px)} .ms-s svg{height:19px;max-width:none;transform:scaleX(.85)} .ms-m.on svg{transform:translateY(-3px) scaleX(.85)} }
       .cover-item { min-width: 0; }
   </style>
 <script>
@@ -1686,7 +1686,14 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       const grid = root.querySelector('.ms-g'), labels = root.querySelector('.ms-ls');
       const readout = root.querySelector('.ms-r');
       const total = counts.reduce((a, c) => a + c, 0);
-      const unit = Math.min(window.innerWidth >= 900 ? 19 : 13, Math.floor((window.innerWidth >= 900 ? 140 : 96) / Math.max(...counts, 1)));
+      const desk = window.innerWidth >= 900;
+      const unit = Math.min(desk ? 19 : 13, Math.floor((desk ? 140 : 96) / Math.max(...counts, 1)));
+      if (!root.dataset.shelfInit) {
+        root.dataset.shelfInit = '1';
+        const maxN = Math.max(...counts, 1);
+        root.style.setProperty('--shelf-h', Math.max(52, Math.min(13, Math.floor(96 / maxN)) * maxN + 24) + 'px');
+        root.style.setProperty('--shelf-h-d', Math.max(72, Math.min(19, Math.floor(140 / maxN)) * maxN + 30) + 'px');
+      }
       const thick = [1, .82, 1.18, .9, 1.08, .86, 1.12];
       const months = counts.map((n, i) => {
         const b = document.createElement('button');
