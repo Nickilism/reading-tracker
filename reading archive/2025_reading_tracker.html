@@ -2820,6 +2820,9 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
           : null;
       }
       reconcileSearchWall();
+      const exitWatchdog = setTimeout(() => {
+        if (s.mode === 'exiting') { wallCycle.busy.fill(false); finishSearchExit(); }
+      }, 3000);
     }
     function wallSearchResetInstant() {
       const s = wallCycle.search;
