@@ -38,21 +38,21 @@
       --border: rgba(90, 70, 40, 0.08);
       --border-strong: rgba(90, 70, 40, 0.12);
       --border-card: rgba(90, 70, 40, 0.07);
-      --accent: #3b5573;
-      --accent-soft: rgba(59, 85, 115, 0.09);
+      --accent: #0066cc;
+      --accent-soft: #e8f2fb;
       --stat-num: #1a1817;
       --stat-label: #8a8580;
       --card-shadow: 0 1px 2px rgba(80, 60, 30, 0.04), 0 2px 6px rgba(80, 60, 30, 0.05);
       --card-shadow-hover: 0 2px 4px rgba(80, 60, 30, 0.05), 0 6px 16px rgba(80, 60, 30, 0.09);
       --skeleton-base: #e8e5e2;
       --skeleton-shine: #f5f3f1;
-      --badge-bg: #3b5573;
+      --badge-bg: #0075de;
       --badge-text: #ffffff;
       --summary-bg: #ffffff;
       --summary-border: rgba(0, 0, 0, 0.05);
       --summary-shadow: 0 1px 3px rgba(0, 0, 0, 0.03), 0 4px 12px rgba(0, 0, 0, 0.04);
       --divider: rgba(0, 0, 0, 0.08);
-      --header-dot: #3b5573;
+      --header-dot: #0066cc;
       --year-watermark: #e9e5e0;
       --star-empty: rgba(0, 0, 0, 0.15);
     }
@@ -71,21 +71,21 @@
         --border: rgba(255, 255, 255, 0.06);
         --border-strong: rgba(255, 255, 255, 0.12);
         --border-card: rgba(255, 255, 255, 0.05);
-        --accent: #8fb0d6;
-        --accent-soft: rgba(143, 176, 214, 0.10);
+        --accent: #5ba4f0;
+        --accent-soft: rgba(91, 164, 240, 0.10);
         --stat-num: rgba(255, 255, 255, 0.88);
         --stat-label: rgba(255, 255, 255, 0.38);
         --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.15), 0 2px 6px rgba(0, 0, 0, 0.2);
         --card-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.2), 0 8px 20px rgba(0, 0, 0, 0.35);
         --skeleton-base: #252528;
         --skeleton-shine: #323236;
-        --badge-bg: #8fb0d6;
+        --badge-bg: #4da3f0;
         --badge-text: #121214;
         --summary-bg: #161618;
         --summary-border: rgba(255, 255, 255, 0.06);
         --summary-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 6px 16px rgba(0, 0, 0, 0.3);
         --divider: rgba(255, 255, 255, 0.08);
-        --header-dot: #8fb0d6;
+        --header-dot: #5ba4f0;
         --year-watermark: #242428;
         --star-empty: rgba(255, 255, 255, 0.15);
       }
@@ -1224,9 +1224,7 @@
       @media (min-width: 601px) { .cover-bar .summary-value { font-size: calc(1.05rem + 4px); } }
       @media (min-width: 900px) { .ms-s{height:var(--shelf-h-d,175px)} .ms-s svg{height:19px;max-width:none;transform:scaleX(.85)} .ms-m.on svg{transform:translateY(-3px) scaleX(.85)} }
       .cover-item { min-width: 0; }
-      html[data-theme="dark"] .filter-btn.active, html[data-theme="dark"] .sort-btn.active, html[data-theme="dark"] button.country-badge[aria-pressed="true"] { color: #121214; }
-    html[data-theme="dark"] .filter-btn.active .country-count, html[data-theme="dark"] button.country-badge[aria-pressed="true"] .country-count { color: rgba(18, 18, 20, .65); }
-  </style>
+    </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
     (function () {
