@@ -2891,6 +2891,7 @@
       }, { passive: true });
       window.addEventListener('wheel', function (e) {
         if (window.scrollY <= 0 && e.deltaY < -24) openSearch();
+        else if (e.deltaY > 24) closeSearch();
       }, { passive: true });
       var ticking = false;
       window.addEventListener('scroll', function () {
