@@ -2344,7 +2344,7 @@
           if (wallCycle.search.mode !== 'idle') return;
           const rect = bar.getBoundingClientRect();
           const cols = window.innerWidth <= 520 ? 8 : 16;
-          const rows = bar.classList.contains('cover-bg') ? 3 : 2;
+          const rows = document.getElementById('mastheadCard').classList.contains('cover-bg') ? 3 : 2;
           const col = Math.floor((e.clientX - rect.left) / rect.width * cols);
           const row = Math.floor((e.clientY - rect.top) / rect.height * rows);
           if (col < 0 || col >= cols || row < 0 || row >= rows) return;
