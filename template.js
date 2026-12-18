@@ -1829,7 +1829,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
     searchInput.addEventListener('focus', () => wallSearchEnter());
     searchInput.addEventListener('blur', () => {
       setTimeout(() => {
-        if (document.activeElement !== searchInput && !searchInput.value.trim()) wallSearchExit();
+        if (document.activeElement !== searchInput && !searchInput.value.trim() && !filterActive()) wallSearchExit();
       }, 120);
     });
 
@@ -2649,7 +2649,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       // 与下方书单同一套筛选（搜索词+国家/月份/年份/评分），保证墙与列表同步
       return getFilteredBooks()
         .filter(b => b.cover)
-        .sort((a, b) => (b.rating || 0) - (a.rating || 0) || String(b.finish || '').localeCompare(String(a.finish || '')));
+        .sort((a, b) => String(b.finish || '').localeCompare(String(a.finish || '')));
     }
     function planSearchCells(matches, placed, order, cap) {
       const next = new Map(), used = new Set();
@@ -2757,13 +2757,16 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       reconcileSearchWall();
       if (s.query) wallSearchUpdate(s.query);
     }
+    function filterActive() { return selCountries.size > 0 || selMonths.size > 0 || currentFilter !== 'all'; }
     function wallSearchUpdate(query) {
       const s = wallCycle.search;
       s.query = (query || '').toLowerCase().trim();
-      if (s.mode === 'idle' && s.query) wallSearchEnter(); // 聚焦事件错过时（如数据未加载完）靠输入补进入
+      const active = !!s.query || filterActive();
+      if (s.mode === 'idle' && active) wallSearchEnter();
+      if (!active && s.mode === 'search' && document.activeElement !== document.getElementById('searchInput')) { wallSearchExit(); return; }
       if (s.mode !== 'search' || !s.snapshot) return;
       const { cols, rows, cap, cellW, cellH } = wallDims();
-      const matches = s.query ? matchBooks(s.query) : [];
+      const matches = active ? matchBooks(s.query) : [];
       const order = wallCenterOrder(cols, rows, cellW, cellH);
       const prevPlaced = s.placed;
       s.placed = planSearchCells(matches, prevPlaced, order, cap);
@@ -2873,7 +2876,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
     });
     window.addEventListener('masthead-toggle', (e) => {
       const input = document.getElementById('searchInput');
-      const active = document.activeElement === input || input.value.trim();
+      const active = document.activeElement === input || input.value.trim() || filterActive();
       wallSearchResetInstant();
       if (active) { wallSearchEnter(); wallSearchUpdate(input.value); }
       else if (e.detail) startWallCycle();
