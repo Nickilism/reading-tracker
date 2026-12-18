@@ -2771,7 +2771,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
           const isNew = seqOf.has(placedBook.id);
           s.want[i] = { book: placedBook, color: true, notBefore: isNew ? now + seqOf.get(placedBook.id) * 160 : 0 };
         } else {
-          const target = grayTargetFor(i, placedBooks);
+          const target = (!wallCycle.color[i] && wallCycle.cells[i] && !placedBooks.has(wallCycle.cells[i])) ? wallCycle.cells[i] : grayTargetFor(i, placedBooks);
           const needsFlip = wallCycle.cells[i] !== target || wallCycle.color[i];
           // 翻回灰色也走 0~0.8 秒随机错落；同一目标已在等错落时不重置时间
           const notBefore = !needsFlip ? 0
