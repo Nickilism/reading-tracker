@@ -2270,6 +2270,16 @@
       return wereadCache[year];
     }
 
+
+    function fmtReadDates(book) {
+      if (!book.start || !book.finish) return '';
+      const s = new Date(book.start), f = new Date(book.finish);
+      if (isNaN(s) || isNaN(f)) return '';
+      const days = Math.round((f - s) / 86400000) + 1;
+      const fmt = d => (d.getFullYear() !== f.getFullYear() ? d.getFullYear() + '年' : '') + (d.getMonth() + 1) + '月' + d.getDate() + '日';
+      return fmt(s) + ' – ' + fmt(f) + ' · ' + days + '天';
+    }
+
     async function openBookPanel(bookIndex) {
       const b = allBooks[bookIndex];
       if (!b) return;
