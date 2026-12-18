@@ -1692,7 +1692,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
         b.setAttribute('aria-label', `${i + 1}月 ${n}本`);
         b.setAttribute('aria-pressed', selected.has(i + 1));
         const stack = Array.from({ length: n }, (_, k) =>
-          bookSVG(cloth[(i * 3 + k * 7) % cloth.length], widths[(i + k) % 5], shifts[(i * 2 + k) % 5], k === n - 1, animateMonths && animateMonths.has(i + 1))
+          bookSVG(cloth[(i * 2 + k * 3) % cloth.length], widths[(i + k) % 5], shifts[(i * 2 + k) % 5], k === n - 1, animateMonths && animateMonths.has(i + 1))
             .replace('style="', `style="height:${unit}px;`)).join('');
         b.innerHTML = `<div class="ms-s">${stack}<span>${n}</span></div>`;
         b.onclick = () => onToggle(i + 1);
