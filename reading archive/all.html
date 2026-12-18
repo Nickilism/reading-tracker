@@ -2779,7 +2779,7 @@
       // 与下方书单同一套筛选（搜索词+国家/月份/年份/评分），保证墙与列表同步
       return getFilteredBooks()
         .filter(b => b.cover)
-        .sort((a, b) => (b.rating || 0) - (a.rating || 0) || String(b.finish || '').localeCompare(String(a.finish || '')));
+        .sort((a, b) => String(b.finish || '').localeCompare(String(a.finish || '')));
     }
     function planSearchCells(matches, placed, order, cap) {
       const next = new Map(), used = new Set();
