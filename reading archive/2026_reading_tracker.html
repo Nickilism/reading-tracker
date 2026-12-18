@@ -2046,7 +2046,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
     let closingFromPopstate = false;
 
 
-    function fmtReadDates(book) {
+    function fmtReadDates(book) { // 乙方案
       if (!book.start || !book.finish) return '';
       const s = new Date(book.start), f = new Date(book.finish);
       if (isNaN(s) || isNaN(f)) return '';
