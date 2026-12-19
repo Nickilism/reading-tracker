@@ -390,6 +390,7 @@ const template = `<!DOCTYPE html>
       color: var(--text);
       letter-spacing: 0.06em;
       font-weight: 700;
+      line-height: 1;
       margin-bottom: 0.5rem;
     }
 
@@ -1243,7 +1244,7 @@ const template = `<!DOCTYPE html>
     }
       .filter-btn.active .country-count { color: rgba(255,255,255,0.75); }
       .filter-btn[hidden] { display: none; }
-      .country-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+      .country-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; }
     .country-head .section-title { margin-bottom: 0; cursor: pointer; flex: none; }
       @media (min-width: 601px) { .cover-bar .summary-value { font-size: calc(1.05rem + 4px); } }
       @media (min-width: 900px) { .ms-s{height:var(--shelf-h-d,175px)} .ms-s svg{height:19px;max-width:none;transform:scaleX(.85)} .ms-m.on svg{transform:translateY(-3px) scaleX(.85)} }
@@ -1273,7 +1274,7 @@ const template = `<!DOCTYPE html>
     @keyframes rsSway{0%,100%{transform:translateX(-50%) rotate(-2.5deg)}50%{transform:translateX(-50%) rotate(2.5deg)}}
     .rs-vals{display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted)}
     .rs-range{font-family:Georgia,serif;font-size:14px;color:var(--text)}
-    .filter-readout{align-self:baseline;margin-top:0;margin-left:auto;font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1}
+    .filter-readout{align-self:baseline;line-height:1;margin-top:0;margin-left:auto;font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1}
     .filter-readout b{font-size:30px;font-weight:600;color:var(--text);margin:0 3px}
   </style>
 <script>
