@@ -1247,16 +1247,20 @@
       a.year-badge{z-index:6;pointer-events:auto}
       html{scroll-behavior:smooth}
   
-    .rating-slider{flex-basis:100%;margin-top:10px}
-    .rs-hist{display:flex;align-items:flex-end;gap:2px;height:40px;margin:0 10px}
-    .rs-hist i{flex:1;background:var(--border-strong,#d8cfbc);border-radius:2px 2px 0 0;opacity:.55}
-    .rs-hist i.in{background:#b03a2e;opacity:.8}
-    .rs-track{position:relative;height:28px;margin:0 10px;touch-action:none}
-    .rs-track::before{content:'';position:absolute;top:13px;left:0;right:0;height:3px;background:var(--border);border-radius:2px}
-    .rs-fill{position:absolute;top:13px;height:3px;background:#b03a2e;border-radius:2px}
-    .rs-knob{position:absolute;top:6px;width:17px;height:17px;border-radius:50%;background:var(--bg-card);border:2px solid #b03a2e;box-shadow:0 1px 4px rgba(0,0,0,.15);transform:translateX(-50%);cursor:grab}
+    .rating-slider{flex-basis:100%;margin-top:6px}
+    .rs-stacks{display:flex;align-items:flex-end;gap:2px;height:76px;margin:0 8px}
+    .rs-stack{flex:1;display:flex;flex-direction:column-reverse;align-items:center;transition:opacity .3s,filter .3s}
+    .rs-stack svg{width:100%;max-width:34px;display:block}
+    .rs-stack.out{opacity:.22;filter:grayscale(.7)}
+    .rs-shelf{height:6px;background:linear-gradient(#c9a877,#a9855a);border-radius:2px;margin:0 2px}
+    .rs-track{position:relative;height:30px;margin:2px 10px 0;touch-action:none}
+    .rs-track::before{content:'';position:absolute;top:8px;left:0;right:0;height:3px;background:var(--border);border-radius:2px}
+    .rs-fill{position:absolute;top:8px;height:3px;background:#8A4B55;border-radius:2px}
+    .rs-knob{position:absolute;top:0;width:13px;height:26px;background:#B4432F;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);transform:translateX(-50%);cursor:grab;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
     .rs-vals{display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted)}
     .rs-range{font-family:Georgia,serif;font-size:14px;color:var(--text)}
+    .filter-readout{margin-left:auto;font-family:"Songti SC","Noto Serif SC",serif;color:var(--text-muted);font-size:13px}
+    .filter-readout b{font-family:Georgia,serif;font-size:26px;color:var(--text);font-weight:600;margin:0 3px}
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -1546,20 +1550,20 @@
     // ===== 筛选器 =====
     const filterMap = {
       all: () => true,
-      high: b => b.rating >= 8.4,
-      normal: b => b.rating > 7.9 && b.rating < 8.4,
+      high: b => b.rating >= 8.5,
+      normal: b => b.rating >= 8.0 && b.rating < 8.5,
       low: b => b.rating <= 7.9,
       report: b => Boolean(b.report),
     };
 
-    const highCount = allBooks.filter(b => b.rating >= 8.4).length;
-    const normalCount = allBooks.filter(b => b.rating > 7.9 && b.rating < 8.4).length;
+    const highCount = allBooks.filter(b => b.rating >= 8.5).length;
+    const normalCount = allBooks.filter(b => b.rating >= 8.0 && b.rating < 8.5).length;
     const lowCount = allBooks.filter(b => b.rating <= 7.9).length;
     const reportCount = allBooks.filter(b => b.report).length;
 
     const filterBtns = [
-      { key: 'high', label: `🟢 8.4分以上 (${highCount})` },
-      { key: 'normal', label: `🟡 8.0–8.3分 (${normalCount})` },
+      { key: 'high', label: `🟢 8.5分及以上 (${highCount})` },
+      { key: 'normal', label: `🟡 8.0–8.4分 (${normalCount})` },
       { key: 'low', label: `🔴 7.9分以下 (${lowCount})` },
       { key: 'report', label: `📖 阅读报告 (${reportCount})` },
     ];
@@ -1571,34 +1575,39 @@
     let booklistOpen = true;
 
 
-    // 乙方案：分数分布柱 + 双滑杆
+    // 丙方案：书堆分布 + 朱红书签滑钮，与红绿黄预设同步
     (function initRatingSlider(){
       const box=document.getElementById('filters'); if(!box) return;
-      const wrap=document.createElement('div'); wrap.className='rating-slider';
       const ratings=allBooks.map(b=>b.rating).filter(r=>r>0);
       const lo0=Math.floor(Math.min(...ratings)*10)/10, hi0=10;
       let lo=lo0, hi=hi0;
-      const bins=new Array(40).fill(0);
-      ratings.forEach(r=>{const i=Math.min(39,Math.floor((r-lo0)/(hi0-lo0)*40));bins[i]++});
-      const max=Math.max(...bins);
-      wrap.innerHTML='<div class="rs-hist">'+bins.map(n=>`<i style="height:${Math.max(8,n/max*100)}%"></i>`).join('')+'</div>'
+      const NB=15, bins=new Array(NB).fill(0);
+      ratings.forEach(r=>{bins[Math.min(NB-1,Math.floor((r-lo0)/(hi0-lo0)*NB))]++});
+      const cloth=['#45586F','#9A5F47','#748863','#8A4B55','#B39A5F','#527A7B','#A77B72','#565F66','#A48A68','#85718A'];
+      const readout=document.createElement('span'); readout.className='filter-readout';
+      box.querySelector('.filter-label').after(readout);
+      const wrap=document.createElement('div'); wrap.className='rating-slider';
+      const stacks=bins.map((n,i)=>'<div class="rs-stack">'+Array.from({length:n},(_,k)=>bookSVG(cloth[(i*3+k*7)%10],[96,88,100,91,97][(i+k)%5],[0,1,-1,.5,-.5][(i*2+k)%5],false,false).replace('style="','style="height:9px;')).join('')+'</div>').join('');
+      wrap.innerHTML='<div class="rs-stacks">'+stacks+'</div><div class="rs-shelf"></div>'
         +'<div class="rs-track"><div class="rs-fill"></div><div class="rs-knob" data-k="lo"></div><div class="rs-knob" data-k="hi"></div></div>'
         +`<div class="rs-vals"><span>${lo0.toFixed(1)}</span><span class="rs-range"></span><span>10.0</span></div>`;
       box.appendChild(wrap);
       const track=wrap.querySelector('.rs-track'), fill=wrap.querySelector('.rs-fill'),
             knobs=wrap.querySelectorAll('.rs-knob'), label=wrap.querySelector('.rs-range'),
-            bars=wrap.querySelectorAll('.rs-hist i');
+            cols=wrap.querySelectorAll('.rs-stack');
       function draw(){
         const a=(lo-lo0)/(hi0-lo0)*100, b=(hi-lo0)/(hi0-lo0)*100;
         fill.style.left=a+'%'; fill.style.right=(100-b)+'%';
         knobs[0].style.left=a+'%'; knobs[1].style.left=b+'%';
-        bars.forEach((el,i)=>{const c=lo0+(i+.5)/40*(hi0-lo0);el.classList.toggle('in',c>=lo&&c<=hi)});
+        cols.forEach((el,i)=>{const c=lo0+(i+.5)/NB*(hi0-lo0);el.classList.toggle('out',c<lo||c>hi)});
         const n=allBooks.filter(x=>x.rating>=lo&&x.rating<=hi).length;
-        label.textContent=lo.toFixed(1)+' – '+hi.toFixed(1)+' · 命中 '+n+' 本';
+        label.textContent=lo.toFixed(1)+' – '+hi.toFixed(1);
+        readout.innerHTML='命中 <b>'+n+'</b> 本';
       }
-      function apply(){
+      function apply(fromPreset){
         ratingRange=(lo<=lo0&&hi>=hi0)?null:[lo,hi];
-        if(ratingRange){selFilters.clear();document.querySelectorAll('.filter-btn.active').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false')});}
+        if(ratingRange&&!fromPreset){['high','normal','low'].forEach(k=>selFilters.delete(k));
+          document.querySelectorAll('.filter-btn.active').forEach(b=>{if(['high','normal','low'].includes(b.dataset.filterKey)){b.classList.remove('active');b.setAttribute('aria-pressed','false')}});}
         draw(); applySearchAndFilter();
       }
       knobs.forEach(k=>{
@@ -1606,18 +1615,25 @@
           k.setPointerCapture(e.pointerId);
           const move=ev=>{
             const r=track.getBoundingClientRect();
-            let v=lo0+Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width))*(hi0-lo0);
-            v=Math.round(v*10)/10;
+            let v=Math.round((lo0+Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width))*(hi0-lo0))*10)/10;
             if(k.dataset.k==='lo') lo=Math.min(v,hi); else hi=Math.max(v,lo);
-            apply();
+            apply(false);
           };
           const up=()=>{k.removeEventListener('pointermove',move);k.removeEventListener('pointerup',up)};
           k.addEventListener('pointermove',move); k.addEventListener('pointerup',up);
         });
       });
+      // 预设同步滑块：绿≥8.5 黄8.0–8.4 红≤7.9，多选取并集区间
+      const presetRange={high:[8.5,10],normal:[8.0,8.4],low:[lo0,7.9]};
+      box.addEventListener('click',e=>{
+        const btn=e.target.closest('.filter-btn'); if(!btn||!presetRange[btn.dataset.filterKey]) return;
+        const sel=['high','normal','low'].filter(k=>selFilters.has(k));
+        if(!sel.length){lo=lo0;hi=hi0;ratingRange=null;draw();return;}
+        lo=Math.min(...sel.map(k=>presetRange[k][0])); hi=Math.max(...sel.map(k=>presetRange[k][1]));
+        ratingRange=[lo,hi]; draw();
+      });
       draw();
     })();
-
     // ===== 搜索 + 筛选组合逻辑 =====
     const selCountries = new Set(), selMonths = new Set(); // 国家/月份多选：同维度内为或，跨维度为且
     // skip：计算某个维度自己的数量时，忽略它自己的选择
