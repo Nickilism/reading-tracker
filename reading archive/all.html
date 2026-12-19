@@ -1362,6 +1362,7 @@
       .global-summary{touch-action:none}
       .panel-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.panel-title-row .panel-report-btn{margin:0;white-space:nowrap;font-size:11px;padding:1px 8px}      button{-webkit-tap-highlight-color:transparent}
       .footer-quote{font-family:Georgia,"DM Serif Display",serif;font-style:italic;font-size:13px;color:var(--text-muted)}.footer-quote span{margin-left:8px;font-size:11px;letter-spacing:.04em}
+      .subtitle{font-family:Georgia,"Times New Roman",serif}
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -2368,12 +2369,12 @@
           (book.report ? '<a class="report-btn panel-report-btn" href="' + escapeAttr(book.report) + '" target="_blank" rel="noopener">阅读报告</a>' : '') +
           '</div>' +
           '<div class="panel-author">' + escapeHtml(book.author) + '</div>' +
-          '<div class="panel-meta">' + yearTag(book.year) +
-            (fmtReadDates(book) ? '<span class="panel-dates">' + fmtReadDates(book) + '</span>' : '') +
-          '</div>' +
           (weread && weread.rating
             ? '<div class="panel-rating">微信读书推荐值 <span class="panel-rating-score">' + (weread.rating / 10).toFixed(1) + '%</span> · ' + formatRatingCount(weread.ratingCount) + '人评价</div>'
             : '') +
+          '<div class="panel-meta">' + yearTag(book.year) +
+            (fmtReadDates(book) ? '<span class="panel-dates">' + fmtReadDates(book) + '</span>' : '') +
+          '</div>' +
         '</div>';
 
       let html = '';
