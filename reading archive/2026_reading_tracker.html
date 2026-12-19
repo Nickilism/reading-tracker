@@ -1262,7 +1262,7 @@
     @keyframes rsSway{0%,100%{transform:translateX(-50%) rotate(-2.5deg)}50%{transform:translateX(-50%) rotate(2.5deg)}}
     .rs-vals{display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted)}
     .rs-range{font-family:Georgia,serif;font-size:14px;color:var(--text)}
-    .filter-readout{align-self:center;transform:translateY(-4px);line-height:1;margin-top:0;margin-left:auto;font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1}
+    .filter-readout{line-height:1;margin-top:0;margin-left:auto;font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1}
     .filter-readout b{font-size:30px;font-weight:600;color:var(--text);margin:0 3px}
   </style>
 <script>
@@ -1588,7 +1588,9 @@
       ratings.forEach(r=>{bins[Math.min(NB-1,Math.floor((r-lo0)/(hi0-lo0)*NB))]++});
       const cloth=['#45586F','#9A5F47','#748863','#8A4B55','#B39A5F','#527A7B','#A77B72','#565F66','#A48A68','#85718A'];
       const readout=document.createElement('span'); readout.className='filter-readout';
-      box.querySelector('.filter-label').after(readout);
+      const head=document.createElement('div');head.className='ms-h';head.style.flexBasis='100%';
+      const lab=box.querySelector('.filter-label');lab.style.marginBottom='0';lab.style.flex='none';
+      box.prepend(head);head.append(lab,readout);
       const wrap=document.createElement('div'); wrap.className='rating-slider';
       const maxBin=Math.max(...bins,1);
       const stacks=bins.map((n,i)=>`<div class="rs-stack" style="height:${Math.max(8,n/maxBin*100)}%;background:linear-gradient(180deg,transparent 18%,rgba(201,168,119,.85) 18%,rgba(201,168,119,.85) 23%,transparent 23%,transparent 78%,rgba(201,168,119,.85) 78%,rgba(201,168,119,.85) 83%,transparent 83%),linear-gradient(90deg,rgba(255,255,255,.22),transparent 35%,transparent 75%,rgba(0,0,0,.22)),${cloth[i%10]}"></div>`).join('');
