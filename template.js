@@ -402,11 +402,16 @@ const template = `<!DOCTYPE html>
       color: var(--text);
       cursor: pointer;
       transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
     }
+    .filter-btn:focus { outline: none; }
+    .filter-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+    @media (hover: hover) and (pointer: fine) {
     .filter-btn:hover {
       border-color: var(--text);
       color: var(--text);
+    }
     }
 
     .filter-btn.active {
