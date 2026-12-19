@@ -1667,7 +1667,7 @@
       $('yearBadge').textContent = START_YEAR + '–' + CURRENT_YEAR;
 
       if (failedYears.length) {
-        $('footerNote').textContent = '已加载 ' + loadedYears.length + '/' + yrs.length + ' 年 · 未加载：' + failedYears.join('、');
+        const fn=$('footerNote'); if(fn) fn.textContent = '已加载 ' + loadedYears.length + '/' + yrs.length + ' 年 · 未加载：' + failedYears.join('、');
       }
 
       dataReady = true;
