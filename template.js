@@ -1619,7 +1619,7 @@ const template = `<!DOCTYPE html>
         cols.forEach((el,i)=>{const c=lo0+(i+.5)/NB*(hi0-lo0);
           const lit=presetSel.length?presetSel.some(k=>c>=presetRange2[k][0]&&c<=presetRange2[k][1]):(c>=lo&&c<=hi);
           el.classList.toggle('out',!lit)});
-        const n=allBooks.filter(x=>x.rating>=lo&&x.rating<=hi).length;
+        const n=presetSel.length?allBooks.filter(x=>presetSel.some(k=>x.rating>=presetRange2[k][0]&&x.rating<=presetRange2[k][1])).length:allBooks.filter(x=>x.rating>=lo&&x.rating<=hi).length;
         label.textContent=lo.toFixed(1)+' – '+hi.toFixed(1);
         readout.innerHTML='命中<b>'+n+'</b>本';
       }
