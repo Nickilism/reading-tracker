@@ -1261,7 +1261,7 @@
     @keyframes rsSway{0%,100%{transform:translateX(-50%) rotate(-2.5deg)}50%{transform:translateX(-50%) rotate(2.5deg)}}
     .rs-vals{display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted)}
     .rs-range{font-family:Georgia,serif;font-size:14px;color:var(--text)}
-    .filter-readout{align-self:center;margin-left:auto;font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1}
+    .filter-readout{align-self:flex-start;margin-top:-6px;margin-left:auto;font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1}
     .filter-readout b{font-size:30px;font-weight:600;color:var(--text);margin:0 3px}
   </style>
 <script>
@@ -1609,7 +1609,7 @@
           el.classList.toggle('out',!lit)});
         const n=presetSel.length?allBooks.filter(x=>presetSel.some(k=>x.rating>=presetRange2[k][0]&&x.rating<=presetRange2[k][1])).length:allBooks.filter(x=>x.rating>=lo&&x.rating<=hi).length;
         label.textContent=lo.toFixed(1)+' – '+hi.toFixed(1);
-        readout.innerHTML='命中<b>'+n+'</b>本';
+        readout.innerHTML='命中<b>0</b>本';const rb=readout.querySelector('b');rb.dataset.rollVal=readout.dataset.prev||0;readout.dataset.prev=n;rollTextNum(rb,n,v=>''+v);
       }
       function apply(fromPreset){
         ratingRange=(lo<=lo0&&hi>=hi0)?null:[lo,hi];
