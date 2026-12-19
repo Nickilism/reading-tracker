@@ -2572,8 +2572,11 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
         const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
         imgs.forEach(img => { img.src = nextUrl; }); // 浮层盖住期间先换底层图并解码，撤浮层时不闪回旧封面
         await new Promise(resolve => setTimeout(resolve, WALL_FLIP.ms));
+        // 终态先在遮罩下切好并等两帧绘制，再撤遮罩，避免灰层闪现
         wallCycle.color[pick] = toColor;
-        if (wallCycle.colorImgs[pick]) { const ci = wallCycle.colorImgs[pick]; ci.classList.add('no-trans'); ci.classList.toggle('on', toColor); requestAnimationFrame(() => ci.classList.remove('no-trans')); }
+        if (wallCycle.colorImgs[pick]) { const ci = wallCycle.colorImgs[pick]; ci.classList.add('no-trans'); ci.classList.toggle('on', toColor); }
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        if (wallCycle.colorImgs[pick]) requestAnimationFrame(() => wallCycle.colorImgs[pick].classList.remove('no-trans'));
         wallCycle.cells[pick] = next;
         if (toColor && holdAfter) {
           const cid = wallCycle.cycleId;
