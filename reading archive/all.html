@@ -1366,6 +1366,7 @@
           .footer-quote{text-transform:none;letter-spacing:normal;font-family:UnifrakturMaguntia,Georgia,serif;font-size:26px;line-height:1.25;color:var(--text-secondary);text-align:center;margin:0}.footer-quote small{display:block;font-style:normal;letter-spacing:.25em;font-size:10px;color:var(--text-muted);margin-top:8px}
       .subtitle{font-family:Georgia,"Times New Roman",serif}
       a.year-badge{z-index:6;pointer-events:auto}
+      html{scroll-behavior:smooth}
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -1401,7 +1402,7 @@
         <h1><a class="home-link" href="../index.html">阅读记录</a></h1>
         <p id="subtitle">正在汇总各年度页…</p>
       </div>
-      <a class="year-badge" id="yearBadge" href="../wall.html" style="text-decoration:none;cursor:pointer"></a>
+      <a class="year-badge" id="yearBadge" href="#coverWallSection" style="text-decoration:none;cursor:pointer"></a>
     </header>
 
     <!-- ===== 封面墙横条 ===== -->
@@ -1464,7 +1465,7 @@
     </div>
 
     <!-- ===== Cover Wall ===== -->
-    <div class="wall-section">
+    <div class="wall-section" id="coverWallSection">
       <div class="wall-header">
         <h2>书影留存</h2>
         <span id="wall-count">0 本</span>
