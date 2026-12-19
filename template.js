@@ -1260,9 +1260,8 @@ const template = `<!DOCTYPE html>
       html{scroll-behavior:smooth}
   
     .rating-slider{flex-basis:100%;margin-top:6px}
-    .rs-stacks{display:flex;align-items:flex-end;gap:2px;height:76px;margin:0 8px}
-    .rs-stack{flex:1;display:flex;flex-direction:column-reverse;align-items:center;transition:opacity .3s,filter .3s}
-    .rs-stack svg{width:100%;max-width:34px;display:block}
+    .rs-stacks{display:flex;align-items:flex-end;gap:3px;height:52px;margin:0 8px}
+    .rs-stack{flex:1;border-radius:3px 3px 1px 1px;transition:opacity .3s,filter .3s;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.22),inset 2px 0 0 rgba(0,0,0,.12)}
     .rs-stack.out{opacity:.22;filter:grayscale(.7)}
     .rs-shelf{height:6px;background:linear-gradient(#c9a877,#a9855a);border-radius:2px;margin:0 2px}
     .rs-track{position:relative;height:30px;margin:2px 10px 0;touch-action:none}
@@ -1271,8 +1270,8 @@ const template = `<!DOCTYPE html>
     .rs-knob{position:absolute;top:0;width:13px;height:26px;background:#B4432F;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);transform:translateX(-50%);cursor:grab;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
     .rs-vals{display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted)}
     .rs-range{font-family:Georgia,serif;font-size:14px;color:var(--text)}
-    .filter-readout{margin-left:auto;font-family:"Songti SC","Noto Serif SC",serif;color:var(--text-muted);font-size:13px}
-    .filter-readout b{font-family:Georgia,serif;font-size:26px;color:var(--text);font-weight:600;margin:0 3px}
+    .filter-readout{margin-left:auto;font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1}
+    .filter-readout b{font-size:30px;font-weight:600;color:var(--text);margin:0 3px}
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -1599,7 +1598,8 @@ const template = `<!DOCTYPE html>
       const readout=document.createElement('span'); readout.className='filter-readout';
       box.querySelector('.filter-label').after(readout);
       const wrap=document.createElement('div'); wrap.className='rating-slider';
-      const stacks=bins.map((n,i)=>'<div class="rs-stack">'+Array.from({length:n},(_,k)=>bookSVG(cloth[(i*3+k*7)%10],[96,88,100,91,97][(i+k)%5],[0,1,-1,.5,-.5][(i*2+k)%5],false,false).replace('style="','style="height:9px;')).join('')+'</div>').join('');
+      const maxBin=Math.max(...bins,1);
+      const stacks=bins.map((n,i)=>`<div class="rs-stack" style="height:${Math.max(6,n/maxBin*100)}%;background:linear-gradient(180deg,${cloth[i%10]} 0,${cloth[i%10]} 70%,rgba(0,0,0,.18) 100%)"></div>`).join('');
       wrap.innerHTML='<div class="rs-stacks">'+stacks+'</div><div class="rs-shelf"></div>'
         +'<div class="rs-track"><div class="rs-fill"></div><div class="rs-knob" data-k="lo"></div><div class="rs-knob" data-k="hi"></div></div>'
         +`<div class="rs-vals"><span>${lo0.toFixed(1)}</span><span class="rs-range"></span><span>10.0</span></div>`;
@@ -1644,6 +1644,7 @@ const template = `<!DOCTYPE html>
         lo=Math.min(...sel.map(k=>presetRange[k][0])); hi=Math.max(...sel.map(k=>presetRange[k][1]));
         ratingRange=[lo,hi]; draw();
       });
+      window.__resetRatingSlider=function(){lo=lo0;hi=hi0;ratingRange=null;draw();};
       draw();
     })();
     // ===== 搜索 + 筛选组合逻辑 =====
@@ -1947,8 +1948,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
 
 
     document.querySelector('.filter-label').addEventListener('click', function () {
-      if (!selFilters.size) return;
-      selFilters.clear();
+      selFilters.clear(); if(window.__resetRatingSlider)window.__resetRatingSlider();
       document.querySelectorAll('.filter-btn.active').forEach(function (b) { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
       applySearchAndFilter();
     });
