@@ -1606,7 +1606,7 @@
           el.classList.toggle('out',!lit)});
         const n=allBooks.filter(x=>x.rating>=lo&&x.rating<=hi).length;
         label.textContent=lo.toFixed(1)+' – '+hi.toFixed(1);
-        readout.innerHTML='命中 <b>'+n+'</b> 本';
+        readout.innerHTML='命中<b>'+n+'</b>本';
       }
       function apply(fromPreset){
         ratingRange=(lo<=lo0&&hi>=hi0)?null:[lo,hi];
