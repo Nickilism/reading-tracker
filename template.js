@@ -1254,7 +1254,7 @@ const template = `<!DOCTYPE html>
       .global-summary{touch-action:none}
       .year-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:6px;margin-right:8px;vertical-align:1px}.panel-meta{margin:5px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--text-muted)}.panel-dates{font-variant-numeric:tabular-nums}
       .panel-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.panel-title-row .panel-report-btn{margin:0;white-space:nowrap;font-size:11px;padding:1px 8px}      button{-webkit-tap-highlight-color:transparent}
-          .footer-quote{ /*v3*/font-family:UnifrakturMaguntia,Georgia,serif;font-size:26px;color:var(--text-secondary);text-align:center;margin:0 0 12px}.footer-quote small{display:block;font-style:normal;letter-spacing:.25em;font-size:10px;color:var(--text-muted);margin-top:6px}
+          .footer-quote{text-transform:none;letter-spacing:normal; /*v3*/font-family:UnifrakturMaguntia,Georgia,serif;font-size:26px;color:var(--text-secondary);text-align:center;margin:0 0 12px}.footer-quote small{display:block;font-style:normal;letter-spacing:.25em;font-size:10px;color:var(--text-muted);margin-top:6px}
       .subtitle{font-family:Georgia,"Times New Roman",serif}
   </style>
 <script>
