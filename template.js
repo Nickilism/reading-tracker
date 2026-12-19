@@ -1274,7 +1274,7 @@ const template = `<!DOCTYPE html>
     @keyframes rsSway{0%,100%{transform:translateX(-50%) rotate(-2.5deg)}50%{transform:translateX(-50%) rotate(2.5deg)}}
     .rs-vals{display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted)}
     .rs-range{font-family:Georgia,serif;font-size:14px;color:var(--text)}
-    .filter-readout{align-self:baseline;line-height:1;margin-top:0;margin-left:auto;font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1}
+    .filter-readout{align-self:center;transform:translateY(-4px);line-height:1;margin-top:0;margin-left:auto;font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1}
     .filter-readout b{font-size:30px;font-weight:600;color:var(--text);margin:0 3px}
   </style>
 <script>
