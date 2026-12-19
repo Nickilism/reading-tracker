@@ -1257,6 +1257,7 @@ const template = `<!DOCTYPE html>
       .subtitle{font-family:Georgia,"Times New Roman",serif}
       footer > a{margin-top:14px}
       a.year-badge{z-index:6;pointer-events:auto}
+      html{scroll-behavior:smooth}
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -1292,7 +1293,7 @@ const template = `<!DOCTYPE html>
         <h1><a class="home-link" href="../index.html">阅读记录</a></h1>
         <p id="subtitle">Nickilism</p>
       </div>
-      <a class="year-badge" href="../wall.html?year={{YEAR}}" style="text-decoration:none;cursor:pointer">{{YEAR}}</a>
+      <a class="year-badge" href="#coverWallSection" style="text-decoration:none;cursor:pointer">{{YEAR}}</a>
     </header>
 
     <!-- ===== Stats Grid ===== -->
@@ -1355,7 +1356,7 @@ const template = `<!DOCTYPE html>
     </div>
 
     <!-- ===== Cover Wall ===== -->
-    <div class="wall-section">
+    <div class="wall-section" id="coverWallSection">
       <div class="wall-header">
         <h2>书影留存</h2>
         <span id="wall-count">— 本</span>
