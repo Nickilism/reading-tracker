@@ -339,9 +339,13 @@ const template = `<!DOCTYPE html>
       cursor: default;
     }
 
+    .country-badge:focus { outline: none; }
+    .country-badge:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (hover: hover) and (pointer: fine) {
     .country-badge:hover {
       box-shadow: var(--card-shadow-hover);
       transform: translateY(-1px);
+    }
     }
 
     .country-flag { font-size: 14px; }
@@ -1247,7 +1251,8 @@ const template = `<!DOCTYPE html>
     .book-title{cursor:pointer}
       .global-summary{touch-action:none}
       .year-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:6px;margin-right:8px;vertical-align:1px}.panel-meta{margin:5px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--text-muted)}.panel-dates{font-variant-numeric:tabular-nums}
-      .panel-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.panel-title-row .panel-report-btn{margin:0;white-space:nowrap;font-size:11px;padding:1px 8px}  </style>
+      .panel-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.panel-title-row .panel-report-btn{margin:0;white-space:nowrap;font-size:11px;padding:1px 8px}      button{-webkit-tap-highlight-color:transparent}
+  </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
     (function () {
