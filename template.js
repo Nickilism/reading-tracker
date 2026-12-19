@@ -1267,7 +1267,10 @@ const template = `<!DOCTYPE html>
     .rs-track{position:relative;height:30px;margin:2px 10px 0;touch-action:none}
     .rs-track::before{content:'';position:absolute;top:8px;left:0;right:0;height:3px;background:var(--border);border-radius:2px}
     .rs-fill{position:absolute;top:8px;height:3px;background:#8A4B55;border-radius:2px}
-    .rs-knob{position:absolute;top:0;width:13px;height:26px;background:#B4432F;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);transform:translateX(-50%);cursor:grab;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+    .rs-knob{position:absolute;top:0;width:13px;height:26px;background:#B4432F;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);transform:translateX(-50%);cursor:grab;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25));transform-origin:50% 0;animation:rsSway 3.2s ease-in-out infinite}
+    .rs-knob[data-k="hi"]{animation-delay:-1.6s}
+    .rs-knob.dragging{animation:none}
+    @keyframes rsSway{0%,100%{transform:translateX(-50%) rotate(-2.5deg)}50%{transform:translateX(-50%) rotate(2.5deg)}}
     .rs-vals{display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted)}
     .rs-range{font-family:Georgia,serif;font-size:14px;color:var(--text)}
     .filter-readout{align-self:center;margin-left:auto;font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1}
@@ -1628,14 +1631,14 @@ const template = `<!DOCTYPE html>
       }
       knobs.forEach(k=>{
         k.addEventListener('pointerdown',e=>{
-          k.setPointerCapture(e.pointerId);
+          k.setPointerCapture(e.pointerId);k.classList.add('dragging');
           const move=ev=>{
             const r=track.getBoundingClientRect();
             let v=Math.round((lo0+Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width))*(hi0-lo0))*10)/10;
             if(k.dataset.k==='lo') lo=Math.min(v,hi); else hi=Math.max(v,lo);
             apply(false);
           };
-          const up=()=>{k.removeEventListener('pointermove',move);k.removeEventListener('pointerup',up)};
+          const up=()=>{k.classList.remove('dragging');k.removeEventListener('pointermove',move);k.removeEventListener('pointerup',up)};
           k.addEventListener('pointermove',move); k.addEventListener('pointerup',up);
         });
       });
