@@ -384,7 +384,7 @@ const template = `<!DOCTYPE html>
     }
 
     .filter-label { cursor: pointer;
-      flex: 0 0 100%;
+      flex: 1 1 auto;
       font-family: 'Noto Serif SC', serif;
       font-size: 15px;
       color: var(--text);
@@ -1646,7 +1646,7 @@ const template = `<!DOCTYPE html>
         const sel=['high','normal','low'].filter(k=>selFilters.has(k));
         if(!sel.length){lo=lo0;hi=hi0;ratingRange=null;draw();return;}
         lo=Math.min(...sel.map(k=>presetRange[k][0])); hi=Math.max(...sel.map(k=>presetRange[k][1]));
-        ratingRange=[lo,hi]; draw();
+        ratingRange=null; draw();
       });
       window.__resetRatingSlider=function(){lo=lo0;hi=hi0;ratingRange=null;draw();};
       draw();
