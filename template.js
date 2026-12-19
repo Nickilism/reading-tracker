@@ -1256,6 +1256,7 @@ const template = `<!DOCTYPE html>
           .footer-quote{text-transform:none;letter-spacing:normal;font-family:UnifrakturMaguntia,Georgia,serif;font-size:26px;line-height:1.25;color:var(--text-secondary);text-align:center;margin:0}.footer-quote small{display:block;font-style:normal;letter-spacing:.25em;font-size:10px;color:var(--text-muted);margin-top:8px}
       .subtitle{font-family:Georgia,"Times New Roman",serif}
       footer > a{margin-top:14px}
+      a.year-badge{position:relative;z-index:6;pointer-events:auto}
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
