@@ -1207,7 +1207,7 @@ const template = `<!DOCTYPE html>
   
     /* ===== 每月阅读量书堆图（交接文档设计，多选适配） ===== */
     .ms{color:var(--text);font-family:"Songti SC","Noto Serif SC",serif}
-    .ms-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+    .ms-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:-8px}
     .ms-t{font-family:'Noto Serif SC',serif;font-size:15px;color:var(--text);letter-spacing:.06em;font-weight:700;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
     .ms-r{font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1;margin-top:0}
     .ms-r b{font-size:30px;font-weight:600;color:var(--text);margin:0 3px}
@@ -1244,7 +1244,7 @@ const template = `<!DOCTYPE html>
     }
       .filter-btn.active .country-count { color: rgba(255,255,255,0.75); }
       .filter-btn[hidden] { display: none; }
-      .country-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; }
+      .country-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; margin-top: -8px; }
     .country-head .section-title { margin-bottom: 0; cursor: pointer; flex: none; }
       @media (min-width: 601px) { .cover-bar .summary-value { font-size: calc(1.05rem + 4px); } }
       @media (min-width: 900px) { .ms-s{height:var(--shelf-h-d,175px)} .ms-s svg{height:19px;max-width:none;transform:scaleX(.85)} .ms-m.on svg{transform:translateY(-3px) scaleX(.85)} }
