@@ -1291,7 +1291,7 @@ const template = `<!DOCTYPE html>
         <h1><a class="home-link" href="../index.html">阅读记录</a></h1>
         <p id="subtitle">Nickilism</p>
       </div>
-      <div class="year-badge">{{YEAR}}</div>
+      <a class="year-badge" href="../wall.html?year={{YEAR}}" style="text-decoration:none;cursor:pointer">{{YEAR}}</a>
     </header>
 
     <!-- ===== Stats Grid ===== -->

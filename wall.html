@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>封面墙 · 阅读记录</title>
+<script>
+(function(){var p='auto';try{p=localStorage.getItem('reading-tracker-theme')||'auto'}catch(e){}
+var d=p==='dark'||(p==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+document.documentElement.dataset.theme=d?'dark':'light';})();
+</script>
+<style>
+:root{--wall-base:#f1eade;--text:#1a1817;--text-muted:#8a857f;--bg-card:#fcfaf5;--border:#e5ded0;--accent:#0066cc}
+html[data-theme="dark"]{--wall-base:#1c1917;--text:#f0ede8;--text-muted:#8a857f;--bg-card:#161618;--border:#2c2c2e;--accent:#5ba4f0}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--wall-base)}
+#wall{position:fixed;inset:0;display:grid}
+.cell{position:relative;overflow:hidden;cursor:pointer;background:var(--wall-base)}
+.cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cell .grey{filter:grayscale(1) sepia(.15);opacity:.415}
+html[data-theme="dark"] .cell .grey{opacity:.5}
+.cell .color{opacity:0;transition:opacity .5s}
+.cell.on .color{opacity:.83}
+.flip{position:absolute;inset:0;perspective:600px;z-index:3;pointer-events:none}
+.flip-half{position:absolute;left:0;width:100%;height:50%;overflow:hidden;background:var(--wall-base);backface-visibility:hidden}
+.flip-half i{position:absolute;left:0;width:100%;height:200%;background-size:cover;background-position:center;display:block}
+.flip-top{top:0;transform-origin:bottom;animation:ft .5s ease-in forwards}
+.flip-top i{top:0}
+.flip-bottom{bottom:0;transform-origin:top;transform:rotateX(90deg);animation:fb .5s ease-out .5s forwards}
+.flip-bottom i{bottom:0}
+@keyframes ft{to{transform:rotateX(-90deg)}}
+@keyframes fb{to{transform:rotateX(0)}}
+.look-grey{filter:grayscale(1) sepia(.15);opacity:.415}
+.look-color{opacity:.83}
+#back{position:fixed;top:calc(env(safe-area-inset-top) + 14px);left:16px;z-index:10;color:#fff;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);border-radius:999px;padding:7px 16px;font:14px sans-serif;text-decoration:none}
+#label{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:10;color:#fff;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);border-radius:999px;padding:6px 14px;font:13px Georgia,serif;letter-spacing:.15em}
+#panelWrap{position:fixed;inset:0;z-index:20;display:none}
+#panelWrap.open{display:block}
+#mask{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+#panel{position:absolute;top:0;right:0;height:100%;width:min(420px,92vw);background:var(--bg-card);color:var(--text);overflow-y:auto;padding:28px 24px;font-family:sans-serif;box-shadow:-8px 0 30px rgba(0,0,0,.25)}
+#panel img.cover{width:110px;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#panel h2{font-family:"Songti SC","Noto Serif SC",serif;margin:16px 0 6px;font-size:22px}
+#panel .meta{color:var(--text-muted);font-size:13px;line-height:1.7}
+#panel .review{white-space:pre-wrap;line-height:1.85;font-size:15px;margin-top:18px}
+#close{position:absolute;top:14px;right:16px;border:0;background:none;font-size:22px;color:var(--text-muted);cursor:pointer}
+</style>
+</head>
+<body>
+<div id="wall"></div>
+<a id="back" href="index.html">← 返回</a>
+<div id="label"></div>
+<div id="panelWrap"><div id="mask"></div><div id="panel"><button id="close">×</button><div id="panelBody"></div></div></div>
+<script>
+const params=new URLSearchParams(location.search);
+const yearParam=params.get('year');
+const START=2019,CURRENT=new Date().getFullYear();
+document.getElementById('label').textContent=yearParam?yearParam:START+'–'+CURRENT;
+document.getElementById('back').href=yearParam?`reading%20archive/${yearParam}_reading_tracker.html`:'reading%20archive/all.html';
+function extractBalanced(html,marker,open,close){const s=html.indexOf(marker);if(s<0)return null;let i=html.indexOf(open,s),d=0,inStr=false,esc=false;const start=i;for(;i<html.length;i++){const ch=html[i];if(inStr){if(esc)esc=false;else if(ch==='\\')esc=true;else if(ch==='"')inStr=false;continue}if(ch==='"')inStr=true;else if(ch===open)d++;else if(ch===close){d--;if(!d)return html.slice(start,i+1)}}return null}
+let pool=[],cells=[],remaining=[],timer=null;
+const wall=document.getElementById('wall');
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function layout(){
+  const w=innerWidth,h=innerHeight,target=w<600?104:148;
+  const cols=Math.max(3,Math.round(w/target)),rows=Math.max(3,Math.round(h/(w/cols*1.42)));
+  wall.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  wall.style.gridTemplateRows=`repeat(${rows},1fr)`;
+  return cols*rows;
+}
+function build(){
+  const n=layout();wall.innerHTML='';cells=[];
+  const books=shuffle([...pool]);
+  for(let i=0;i<n;i++){
+    const book=books[i%books.length];
+    const d=document.createElement('div');d.className='cell on';
+    d.innerHTML=`<img class="grey" src="${book.cover}" alt=""><img class="color" src="${book.cover}" alt="">`;
+    d.onclick=()=>openPanel(book);
+    wall.appendChild(d);cells.push({el:d,book,on:true,busy:false});
+  }
+  remaining=new Set(cells.keys());
+  clearTimeout(timer);timer=setTimeout(greyAll,1000);
+}
+function flip(cell,next,toColor){
+  if(cell.busy)return;cell.busy=true;
+  const old=cell.book;
+  const ov=document.createElement('div');ov.className='flip';
+  ov.innerHTML=`<div class="flip-half flip-top"><i class="${toColor?'look-grey':'look-color'}" style="background-image:url(${old.cover})"></i></div><div class="flip-half flip-bottom"><i class="${toColor?'look-color':'look-grey'}" style="background-image:url(${next.cover})"></i></div>`;
+  cell.el.appendChild(ov);
+  cell.book=next;
+  cell.el.querySelector('.grey').src=next.cover;
+  cell.el.querySelector('.color').src=next.cover;
+  cell.el.classList.toggle('on',toColor);cell.on=toColor;
+  setTimeout(()=>{ov.remove();cell.busy=false},1050);
+}
+function greyAll(){
+  cells.forEach((c,i)=>setTimeout(()=>flip(c,c.book,false),Math.random()*800));
+  timer=setTimeout(step,1400);
+}
+function step(){
+  if(!remaining.size){timer=setTimeout(()=>{remaining=new Set(cells.keys());greyAll()},1600);return}
+  const picks=shuffle([...remaining]).slice(0,3);
+  picks.forEach(i=>{remaining.delete(i);
+    const used=new Set(cells.map(c=>c.book));
+    const spare=pool.filter(b=>!used.has(b));
+    const next=spare.length?spare[Math.floor(Math.random()*spare.length)]:cells[i].book;
+    setTimeout(()=>flip(cells[i],next,true),Math.random()*800);
+  });
+  timer=setTimeout(step,1100);
+}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function openPanel(b){
+  document.getElementById('panelBody').innerHTML=
+   `<img class="cover" src="${b.cover}" alt=""><h2>${esc(b.title)}</h2>
+    <div class="meta">${esc(b.author||'')}${b.rating?' · 评分 '+b.rating:''}<br>${esc(b.startDate||'')}${b.finishDate?' – '+esc(b.finishDate):''}${b.pages?' · '+b.pages+' 页':''}</div>
+    ${b.review?`<div class="review">${esc(b.review)}</div>`:''}
+    ${b.doubanLink?`<p><a href="${b.doubanLink}" target="_blank" rel="noopener" style="color:var(--accent)">豆瓣页面 →</a></p>`:''}`;
+  document.getElementById('panelWrap').classList.add('open');
+}
+document.getElementById('close').onclick=document.getElementById('mask').onclick=()=>document.getElementById('panelWrap').classList.remove('open');
+async function load(){
+  const years=yearParam?[+yearParam]:Array.from({length:CURRENT-START+1},(_,i)=>START+i);
+  const all=[];
+  await Promise.all(years.map(async y=>{
+    try{const r=await fetch(`reading%20archive/${y}_reading_tracker.html`);const html=await r.text();
+      const j=extractBalanced(html,'const books = ','[',']');
+      if(j)JSON.parse(j).forEach(b=>{if(b.cover)all.push({...b,year:y})});
+    }catch(e){}
+  }));
+  pool=all;if(pool.length)build();
+}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>pool.length&&build(),300)});
+load();
+</script>
+</body>
+</html>
