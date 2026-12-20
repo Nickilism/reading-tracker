@@ -1253,6 +1253,10 @@
       a.year-badge{z-index:6;pointer-events:auto}
       .title-block .year-badge{position:static;font-family:'DM Serif Display',Georgia,serif;font-size:14px;font-weight:400;letter-spacing:.02em;color:inherit;pointer-events:auto}
       .masthead-card.cover-bg .title-block .year-badge{color:inherit;font-weight:400;transform:none}
+      .masthead-card.cover-bg .year-big{display:none}
+      .masthead-card:not(.cover-bg) .year-inline{display:none}
+      .masthead-card:not(.cover-bg) .title-block .year-big{position:absolute;font-size:3rem;font-weight:900;letter-spacing:-1px;color:var(--year-watermark);inset-inline-end:0;inset-block-start:-0.16em}
+      @media (min-width:768px){.masthead-card:not(.cover-bg) .title-block .year-big{font-size:4rem}}
       html{scroll-behavior:smooth}
   
     /* ===== 筛选卡片：书脊分数尺（6.0–10.0，41格） ===== */
@@ -1346,7 +1350,7 @@
     <header>
       <div class="title-block">
         <h1><a class="home-link" href="../index.html">阅读记录</a></h1>
-        <p><span id="subtitle">Nickilism</span> · <a class="year-badge" href="#coverWallSection" style="text-decoration:none;cursor:pointer">2024</a></p>
+        <p><span id="subtitle">Nickilism</span><span class="year-inline"> · <a class="year-badge" href="#coverWallSection" style="text-decoration:none;cursor:pointer">2024</a></span></p><a class="year-badge year-big" href="#coverWallSection" style="text-decoration:none;cursor:pointer">2024</a>
       </div>
     </header>
 
