@@ -2006,7 +2006,7 @@
           });
           const fo = document.createElement('span'); fo.className = 'ct-fo'; fo.textContent = ['i','ii','iii','iv','v','vi','vii','viii'][spreadIdx*2+idx] || (spreadIdx*2+idx+1); fo.setAttribute('aria-hidden', 'true');
           if (idx && !leafList.length) { const q=document.createElement('div'); q.className='ct-quote';
-            q.innerHTML='<span class="ct-qmark" aria-hidden="true">\u201c</span><p>We do not think ourselves into new ways of living; we live ourselves into new ways of thinking.</p>';
+            q.innerHTML='<span class="ct-qmark" aria-hidden="true">\u201c</span><p>We do not think ourselves into new ways of living;<br>we live ourselves into new ways of thinking.</p>';
             leaf.appendChild(q); }
           else for (let k=leafList.length;k<half;k++){ const sp=document.createElement('div'); sp.className='ct-row'; sp.style.visibility='hidden'; sp.textContent='\u00a0'; leaf.appendChild(sp); }
           leaf.appendChild(fo); return leaf;
