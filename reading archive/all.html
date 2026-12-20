@@ -1586,11 +1586,6 @@
     <!-- ===== Cover Wall ===== -->
     <div class="wall-section" id="coverWallSection">
       <div class="wall-header">
-    </div>
-
-    <!-- ===== Cover Wall ===== -->
-    <div class="wall-section" id="coverWallSection">
-      <div class="wall-header">
         <h2>书影留存</h2>
         <span id="wall-count">0 本</span>
       </div>
@@ -2521,9 +2516,9 @@
         if (gen !== booklistGen || i >= rows.length) return;
         content.insertAdjacentHTML('beforeend', rows.slice(i, i + 80).join(''));
         i += 80;
-        if (i < rows.length) (window.requestIdleCallback || setTimeout)(more, 50);
+        if (i < rows.length) (window.requestIdleCallback ? function(cb){requestIdleCallback(cb,{timeout:50})} : function(cb){setTimeout(cb,50)})(more);
       };
-      if (rows.length > 60) (window.requestIdleCallback || setTimeout)(more, 50);
+      if (rows.length > 60) (window.requestIdleCallback ? function(cb){requestIdleCallback(cb,{timeout:50})} : function(cb){setTimeout(cb,50)})(more);
     }
 
     function toggleReview(idx, btn) {
