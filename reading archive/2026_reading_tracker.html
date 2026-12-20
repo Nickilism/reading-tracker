@@ -1984,6 +1984,7 @@
         r.setAttribute('aria-pressed', on); r.disabled = !count && !on;
         r.setAttribute('aria-label', c + ' ' + count + ' 本');
         const bEl = r.querySelector('b');
+        if (!bEl) return;
         if (bEl.dataset.rollVal === undefined) { bEl.textContent = count; bEl.dataset.rollVal = count; }
         else rollTextNum(bEl, count, v => `${v}`);
       });
