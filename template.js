@@ -1316,7 +1316,7 @@ const template = `<!DOCTYPE html>
       .masthead-card:not(.cover-bg) .title-block .year-big{position:absolute;font-size:3rem;font-weight:900;letter-spacing:-1px;color:var(--year-watermark);inset-inline-end:0;inset-block-start:-0.16em}
       @media (min-width:768px){.masthead-card:not(.cover-bg) .title-block .year-big{font-size:4rem}}
       /* 桌面墨纸版：年份恢复封面墙右上角大数字，副标题旁小年份仅手机 */
-      @media (min-width:900px){.masthead-card.cover-bg .year-inline{display:none}.masthead-card.cover-bg .title-block .year-big{display:block;position:absolute;font-size:4rem;font-weight:900;letter-spacing:-1px;line-height:1;color:rgba(26,24,23,0.20);inset-block-start:11px;inset-inline-end:22px;transform:translateZ(0)}html[data-theme="dark"] .masthead-card.cover-bg .title-block .year-big{color:rgba(255,255,255,0.20)}}
+      @media (min-width:900px){.masthead-card.cover-bg .year-inline{display:none}.masthead-card.cover-bg .title-block .year-big{display:block;position:absolute;font-size:4rem;font-weight:900;letter-spacing:-1px;line-height:1;color:rgba(26,24,23,0.20);inset-block-start:-11px;inset-inline-end:0;transform:translateZ(0)}html[data-theme="dark"] .masthead-card.cover-bg .title-block .year-big{color:rgba(255,255,255,0.20)}}
       html{scroll-behavior:smooth}
   
     /* ===== 筛选卡片：书脊分数尺（6.0–10.0，41格） ===== */
