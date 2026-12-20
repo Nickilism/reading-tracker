@@ -1939,7 +1939,7 @@
         return;
       }
       yearsAsc = loadedYears.slice().sort(function (a, b) { return a - b; });
-      $('subtitle').textContent = START_YEAR + ' – ' + CURRENT_YEAR + ' · ' + loadedYears.length + ' 年';
+      const setSub=()=>{$('subtitle').textContent=matchMedia('(min-width:900px)').matches?'READING ARCHIVE':START_YEAR+' – '+CURRENT_YEAR+' · '+loadedYears.length+' 年';};setSub();matchMedia('(min-width:900px)').addEventListener('change',setSub);
       $('yearBadge').textContent = START_YEAR + '–' + CURRENT_YEAR;
 
       if (failedYears.length) {
