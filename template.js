@@ -2035,7 +2035,7 @@ const template = `<!DOCTYPE html>
         clearTimeout(window.__crLiveT);
         window.__crLiveT = setTimeout(() => { if (live) live.textContent = pre + val + suf; }, 350);
         const sel = order.map(([c]) => c).filter(c => selCountries.has(c));
-        document.getElementById('countryFoot').textContent = sel.length ? '页码即本数 · 已选' + sel.join('、') : '页码即本数';
+        document.getElementById('countryFoot').textContent = sel.length ? sel.length>3 ? '页码即本数 · 已选' + sel[0] + '等' + sel.length + '国' : '页码即本数 · 已选' + sel.join('、') : '页码即本数';
       }
       const ct = document.getElementById('countryTitle');
       if (ct && !ct.dataset.bound) {
