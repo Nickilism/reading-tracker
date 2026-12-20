@@ -389,7 +389,7 @@ const template = `<!DOCTYPE html>
     .ct-fo{font-family:'DM Serif Display',Georgia,serif;margin-top:auto;padding-top:2px;text-align:center;font-size:11px;line-height:13px;color:var(--text-muted);user-select:none}
     #countryFoot{margin-top:8px}
     .ct{perspective:1200px}
-    .ct-edge{position:absolute;top:0;bottom:0;width:30px;z-index:6;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .ct-arrow{position:absolute;right:10px;bottom:6px;z-index:3;color:var(--text-muted);font-size:14px;pointer-events:none;animation:ctNudge 1.8s ease-in-out infinite}@keyframes ctNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@media (prefers-reduced-motion:reduce){.ct-arrow{animation:none}}.ct-edge{position:absolute;top:0;bottom:0;width:30px;z-index:6;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
     .ct-edge.l{left:0}.ct-edge.r{right:0}
     .ct-flip{position:absolute;top:5px;bottom:5px;width:calc(50% - 5px);z-index:8;pointer-events:none;transform-style:preserve-3d;background:var(--ct-leaf);box-shadow:0 6px 18px rgba(50,30,10,.35);overflow:hidden}
     .ct-flip.next{right:5px;transform-origin:left center;animation:ctFlipNext .62s cubic-bezier(.3,.6,.3,1) forwards}
@@ -1982,6 +1982,7 @@ const template = `<!DOCTYPE html>
             setTimeout(() => { delete cg.dataset.flipping; window.__ctSpread = nx; updateStats(list); }, 620); };
           ['l','r'].forEach(side => { const e = document.createElement('button'); e.type='button'; e.className='ct-edge '+side;
             e.setAttribute('aria-label', side==='r'?'下一页':'上一页'); e.onclick = ev => { ev.stopPropagation(); flipTo(side==='r'?1:-1); }; cg.appendChild(e); });
+          const ar=document.createElement('span');ar.className='ct-arrow';ar.setAttribute('aria-hidden','true');ar.textContent=window.__ctSpread<spreads-1?'›':'‹';cg.appendChild(ar);
           let sx = null;
           cg.onpointerdown = e => { sx = e.clientX; };
           cg.onpointerup = e => { if (sx === null) return; const dx = e.clientX - sx; sx = null;
