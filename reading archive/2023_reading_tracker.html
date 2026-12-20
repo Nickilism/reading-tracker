@@ -377,7 +377,7 @@
     .ct-fo{font-family:'DM Serif Display',Georgia,serif;margin-top:auto;padding-top:2px;text-align:center;font-size:11px;line-height:13px;color:var(--text-muted);user-select:none}
     .ct-quote{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 2px;pointer-events:none;user-select:none;-webkit-user-select:none}
     .ct-qmark{font-family:'DM Serif Display',Georgia,serif;font-size:40px;line-height:.55;color:var(--ct-ring);opacity:.28;margin-bottom:12px}
-    .ct-quote p{margin:0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:14.5px;line-height:1.5;color:var(--text-secondary)}
+    .ct-quote p{margin:0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:13.5px;line-height:1.5;color:var(--text-secondary)}
     #countryFoot{margin-top:8px;font-family:'Noto Serif SC',serif}
     .ct{perspective:1200px}
     .ct-arrow{position:absolute;right:10px;bottom:6px;z-index:3;color:var(--text-muted);font-size:14px;pointer-events:none;animation:ctNudge 1.8s ease-in-out infinite}@keyframes ctNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@media (prefers-reduced-motion:reduce){.ct-arrow{animation:none}}.ct-edge{position:absolute;top:0;bottom:0;width:30px;z-index:6;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -393,7 +393,7 @@
     @keyframes ctFlipPrev{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
     @keyframes ctShade{0%{opacity:.2}50%{opacity:1}100%{opacity:.2}}
     @media (prefers-reduced-motion:reduce){.ct-flip{display:none}}
-    @media (min-width:900px){.ct{padding:6px}.ct-flip{top:6px;bottom:6px;width:calc(50% - 6px)}.ct-flip.next{right:6px}.ct-flip.prev{left:6px}.ct-in::before{width:56px}.ct-leaf{padding:16px 38px 12px 32px}.ct-r{padding:16px 32px 12px 38px}.ct-row{padding:11px 6px}.ct-nm{font-size:15px}.ct-n{font-size:15px}.ct-fo{padding-top:8px;font-size:12px}}
+    @media (min-width:900px){.ct{padding:6px}.ct-flip{top:6px;bottom:6px;width:calc(50% - 6px)}.ct-flip.next{right:6px}.ct-flip.prev{left:6px}.ct-in::before{width:56px}.ct-leaf{padding:16px 38px 12px 32px}.ct-r{padding:16px 32px 12px 38px}.ct-row{padding:11px 6px}.ct-nm{font-size:15px}.ct-n{font-size:15px}.ct-fo{padding-top:8px;font-size:12px}.ct-quote{margin:0 -24px;padding:0}.ct-quote p{font-size:13.5px;letter-spacing:-.01em;white-space:nowrap}}
     @media (max-width:380px){.ct-leaf{padding:4px 12px 3px 7px}.ct-r{padding:4px 7px 3px 12px}}
     @media (prefers-reduced-motion:reduce){.ct *,.ct{transition:none!important;animation:none!important}}
 
@@ -1943,10 +1943,21 @@
       if (new URLSearchParams(location.search).has('ctdemo')) { const demo=['法国','德国','意大利','西班牙','俄罗斯','加拿大','澳大利亚','印度','韩国']; demo.forEach((c,i)=>{ if(!order.some(([x])=>x===c)) order.push([c,9-i]); }); }
       const per = matchMedia('(min-width: 900px)').matches ? 16 : 12; /* 桌面每跨页16国(每页8行)，手机12国 */
       if (!window.__ctMqBound) { window.__ctMqBound = 1; matchMedia('(min-width: 900px)').addEventListener('change', () => applySearchAndFilter()); }
-      const spreads = Math.max(1, Math.ceil(order.length / per));
+      /* 金句只放最后：手机字号13.5px实测金句块高115px(正文4行)/行高32px需>=4空行，桌面高99px(3行)/行高40px需>=3空行。
+         中间跨页不放；末跨页右页空白或剩余空行够则金句放右页剩余空间，不够则另起一跨页(左页空白、右页金句，扉页居右页)。 */
+      const half0 = per / 2, qNeed = per === 16 ? 3 : 4, spreadList = [];
+      const nSpread = Math.max(1, Math.ceil(order.length / per));
+      for (let s = 0; s < nSpread; s++) {
+        const items = order.slice(s * per, s * per + per);
+        if (s < nSpread - 1) { spreadList.push({ items, quote: false }); continue; }
+        const empty = half0 - Math.max(0, items.length - half0);
+        if (empty >= qNeed) spreadList.push({ items, quote: true });
+        else { spreadList.push({ items, quote: false }); spreadList.push({ items: [], quote: true }); }
+      }
+      const spreads = spreadList.length;
       window.__ctSpread = Math.min(window.__ctSpread || 0, spreads - 1);
-      const spreadOrder = order.slice(window.__ctSpread * per, window.__ctSpread * per + per);
-      const sig = order.map(([c, n]) => c + ':' + n).join('|') + '@' + window.__ctSpread + '/' + per;
+      const spreadOrder = spreadList[window.__ctSpread].items;
+      const sig = order.map(([c, n]) => c + ':' + n).join('|') + '@' + window.__ctSpread + '/' + per + '/' + spreads;
       const fillRows = root => root.querySelectorAll('.ct-row').forEach(r => {
         if (!r.dataset.c) return;
         const c = r.dataset.c, count = cc[c] || 0, on = selCountries.has(c);
@@ -1970,7 +1981,7 @@
           return d+' L'+f(P[N]); })();
         const inner = document.createElement('div'); inner.className = 'ct-in';
         const half = per / 2;
-        const buildLeaf = (leafList, idx, spreadIdx) => {
+        const buildLeaf = (leafList, idx, spreadIdx, quoteHere) => {
           const leaf = document.createElement('div'); leaf.className = 'ct-leaf' + (idx ? ' ct-r' : '');
           leafList.forEach(([country]) => {
             const b = document.createElement('button'); b.type = 'button'; b.className = 'ct-row';
@@ -1981,14 +1992,14 @@
             n.innerHTML = `<svg class="ct-ring" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><path d="${ringD}" pathLength="1"/></svg><b></b>`;
             b.append(nm, dots, n); leaf.appendChild(b);
           });
-          const fo = document.createElement('span'); fo.className = 'ct-fo'; fo.textContent = ['i','ii','iii','iv','v','vi','vii','viii'][spreadIdx*2+idx] || (spreadIdx*2+idx+1); fo.setAttribute('aria-hidden', 'true');
-          if (idx && !leafList.length) { const q=document.createElement('div'); q.className='ct-quote';
+          const fo = document.createElement('span'); fo.className = 'ct-fo'; fo.textContent = ['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii'][spreadIdx*2+idx] || (spreadIdx*2+idx+1); fo.setAttribute('aria-hidden', 'true');
+          if (idx && quoteHere) { const q=document.createElement('div'); q.className='ct-quote';
             q.innerHTML='<span class="ct-qmark" aria-hidden="true">\u201c</span><p>We do not think ourselves into new ways of living;<br>we live ourselves into new ways of thinking.</p>';
             leaf.appendChild(q); }
           else for (let k=leafList.length;k<half;k++){ const sp=document.createElement('div'); sp.className='ct-row'; sp.style.visibility='hidden'; sp.textContent='\u00a0'; leaf.appendChild(sp); }
           leaf.appendChild(fo); return leaf;
         };
-        [spreadOrder.slice(0, half), spreadOrder.slice(half)].forEach((leafList, idx) => inner.appendChild(buildLeaf(leafList, idx, window.__ctSpread)));
+        [spreadOrder.slice(0, half), spreadOrder.slice(half)].forEach((leafList, idx) => inner.appendChild(buildLeaf(leafList, idx, window.__ctSpread, spreadList[window.__ctSpread].quote)));
         cg.appendChild(inner);
         if (spreads > 1) {
           const flipTo = dir => { const nx = window.__ctSpread + dir; if (nx < 0 || nx >= spreads || cg.dataset.flipping) return;
@@ -1997,11 +2008,11 @@
             cg.dataset.flipping = '1';
             // 拟物翻页：底层先换成「保留的当前半页 + 目标揭示半页」，
             // 翻页层正面=当前页、背面=目标对应半页，落地即目标跨页，结束重渲染无跳变
-            const target = order.slice(nx * per, nx * per + per);
+            const target = spreadList[nx].items;
             const frontIdx = dir > 0 ? 1 : 0;
             const front = inner.children[frontIdx].cloneNode(true);
-            const back = buildLeaf(dir > 0 ? target.slice(0, half) : target.slice(half), dir > 0 ? 0 : 1, nx);
-            const under = buildLeaf(dir > 0 ? target.slice(half) : target.slice(0, half), frontIdx, nx);
+            const back = buildLeaf(dir > 0 ? target.slice(0, half) : target.slice(half), dir > 0 ? 0 : 1, nx, spreadList[nx].quote);
+            const under = buildLeaf(dir > 0 ? target.slice(half) : target.slice(0, half), frontIdx, nx, spreadList[nx].quote);
             inner.replaceChild(under, inner.children[frontIdx]);
             const f = document.createElement('div'); f.className = 'ct-flip ' + (dir > 0 ? 'next' : 'prev');
             const ff = document.createElement('div'); ff.className = 'ct-face'; ff.appendChild(front);
