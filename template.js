@@ -386,7 +386,7 @@ const template = `<!DOCTYPE html>
     .ct .ct-row:disabled,.ct[data-has-sel] .ct-row:disabled{opacity:.35}
     @media (hover:hover) and (pointer:fine){.ct-row:not(:disabled):hover{background:var(--ct-hover)}}
     .ct-row:not(:disabled):active{background:var(--ct-hover)}
-    .ct-fo{margin-top:auto;padding-top:2px;text-align:center;font:italic 11px/13px Georgia,serif;color:var(--text-muted);user-select:none}
+    .ct-fo{font-family:'DM Serif Display',Georgia,serif;margin-top:auto;padding-top:2px;text-align:center;font:italic 11px/13px Georgia,serif;color:var(--text-muted);user-select:none}
     #countryFoot{margin-top:8px}
     @media (min-width:900px){.ct{padding:6px}.ct-in::before{width:56px}.ct-leaf{padding:8px 32px 6px 26px}.ct-r{padding:8px 26px 6px 32px}.ct-row{padding:10px 6px}.ct-nm{font-size:15px}}
     @media (max-width:380px){.ct-leaf{padding:4px 12px 3px 7px}.ct-r{padding:4px 7px 3px 12px}}
@@ -1952,7 +1952,7 @@ const template = `<!DOCTYPE html>
             n.innerHTML = `<svg class="ct-ring" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><path d="${ringD}" pathLength="1"/></svg><b></b>`;
             b.append(nm, dots, n); leaf.appendChild(b);
           });
-          const fo = document.createElement('span'); fo.className = 'ct-fo'; fo.textContent = idx ? 'iii' : 'ii'; fo.setAttribute('aria-hidden', 'true');
+          const fo = document.createElement('span'); fo.className = 'ct-fo'; fo.textContent = idx ? 'ii' : 'i'; fo.setAttribute('aria-hidden', 'true');
           leaf.appendChild(fo); inner.appendChild(leaf);
         });
         cg.appendChild(inner);
