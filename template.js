@@ -1966,6 +1966,7 @@ const template = `<!DOCTYPE html>
         if (bEl.dataset.rollVal === undefined) { bEl.textContent = count; bEl.dataset.rollVal = count; }
         else rollTextNum(bEl, count, v => `${v}`);
       });
+      window.__ctList = list; window.__ctFillRows = fillRows; // 翻页闭包在建页时绑定，读数/本数须取最新一轮
       if (cg.dataset.sig !== sig) {
         cg.dataset.sig = sig; cg.textContent = '';
         const cd = String(Math.max(...order.map(([, n]) => n), 1)).length;
@@ -1998,7 +1999,7 @@ const template = `<!DOCTYPE html>
         if (spreads > 1) {
           const flipTo = dir => { const nx = window.__ctSpread + dir; if (nx < 0 || nx >= spreads || cg.dataset.flipping) return;
             const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (reduced) { window.__ctSpread = nx; updateStats(list); return; }
+            if (reduced) { window.__ctSpread = nx; updateStats(window.__ctList || list); return; }
             cg.dataset.flipping = '1';
             // 拟物翻页：底层先换成「保留的当前半页 + 目标揭示半页」，
             // 翻页层正面=当前页、背面=目标对应半页，落地即目标跨页，结束重渲染无跳变
@@ -2012,9 +2013,9 @@ const template = `<!DOCTYPE html>
             const ff = document.createElement('div'); ff.className = 'ct-face'; ff.appendChild(front);
             const bf = document.createElement('div'); bf.className = 'ct-face ct-back'; bf.appendChild(back);
             f.append(ff, bf); cg.appendChild(f);
-            fillRows(cg);
+            (window.__ctFillRows || fillRows)(cg);
             if (typeof ar !== 'undefined') ar.textContent = nx < spreads - 1 ? '›' : '‹';
-            setTimeout(() => { delete cg.dataset.flipping; window.__ctSpread = nx; updateStats(list); }, 620); };
+            setTimeout(() => { delete cg.dataset.flipping; window.__ctSpread = nx; updateStats(window.__ctList || list); }, 620); };
           ['l','r'].forEach(side => { const e = document.createElement('button'); e.type='button'; e.className='ct-edge '+side;
             e.setAttribute('aria-label', side==='r'?'下一页':'上一页'); e.onclick = ev => { ev.stopPropagation(); flipTo(side==='r'?1:-1); }; cg.appendChild(e); });
           const ar=document.createElement('span');ar.className='ct-arrow';ar.setAttribute('aria-hidden','true');ar.textContent=window.__ctSpread<spreads-1?'›':'‹';cg.appendChild(ar);
