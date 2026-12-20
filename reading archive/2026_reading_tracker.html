@@ -379,15 +379,18 @@
     .ct{perspective:1200px}
     .ct-arrow{position:absolute;right:10px;bottom:6px;z-index:3;color:var(--text-muted);font-size:14px;pointer-events:none;animation:ctNudge 1.8s ease-in-out infinite}@keyframes ctNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@media (prefers-reduced-motion:reduce){.ct-arrow{animation:none}}.ct-edge{position:absolute;top:0;bottom:0;width:30px;z-index:6;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
     .ct-edge.l{left:0}.ct-edge.r{right:0}
-    .ct-flip{position:absolute;top:5px;bottom:5px;width:calc(50% - 5px);z-index:8;pointer-events:none;transform-style:preserve-3d;background:var(--ct-leaf);box-shadow:0 6px 18px rgba(50,30,10,.35);overflow:hidden}
+    .ct-flip{position:absolute;top:5px;bottom:5px;width:calc(50% - 5px);z-index:8;pointer-events:none;transform-style:preserve-3d}
     .ct-flip.next{right:5px;transform-origin:left center;animation:ctFlipNext .62s cubic-bezier(.3,.6,.3,1) forwards}
     .ct-flip.prev{left:5px;transform-origin:right center;animation:ctFlipPrev .62s cubic-bezier(.3,.6,.3,1) forwards}
-    .ct-flip::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28),transparent 45%,rgba(255,255,255,.25) 70%,rgba(0,0,0,.18));animation:ctShade .62s ease forwards}
+    .ct-face{position:absolute;inset:0;background:var(--ct-leaf);box-shadow:0 6px 18px rgba(50,30,10,.35);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+    .ct-face .ct-leaf{height:100%}
+    .ct-back{transform:rotateY(180deg)}
+    .ct-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.28),transparent 45%,rgba(255,255,255,.25) 70%,rgba(0,0,0,.18));animation:ctShade .62s ease forwards}
     @keyframes ctFlipNext{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
     @keyframes ctFlipPrev{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
     @keyframes ctShade{0%{opacity:.2}50%{opacity:1}100%{opacity:.2}}
     @media (prefers-reduced-motion:reduce){.ct-flip{display:none}}
-    @media (min-width:900px){.ct{padding:6px}.ct-in::before{width:56px}.ct-leaf{padding:8px 32px 6px 26px}.ct-r{padding:8px 26px 6px 32px}.ct-row{padding:8px 6px}.ct-nm{font-size:15px}}
+    @media (min-width:900px){.ct{padding:6px}.ct-flip{top:6px;bottom:6px;width:calc(50% - 6px)}.ct-flip.next{right:6px}.ct-flip.prev{left:6px}.ct-in::before{width:56px}.ct-leaf{padding:8px 32px 6px 26px}.ct-r{padding:8px 26px 6px 32px}.ct-row{padding:8px 6px}.ct-nm{font-size:15px}}
     @media (max-width:380px){.ct-leaf{padding:4px 12px 3px 7px}.ct-r{padding:4px 7px 3px 12px}}
     @media (prefers-reduced-motion:reduce){.ct *,.ct{transition:none!important;animation:none!important}}
 
@@ -1932,6 +1935,16 @@
       window.__ctSpread = Math.min(window.__ctSpread || 0, spreads - 1);
       const spreadOrder = order.slice(window.__ctSpread * 12, window.__ctSpread * 12 + 12);
       const sig = order.map(([c, n]) => c + ':' + n).join('|') + '@' + window.__ctSpread;
+      const fillRows = root => root.querySelectorAll('.ct-row').forEach(r => {
+        if (!r.dataset.c) return;
+        const c = r.dataset.c, count = cc[c] || 0, on = selCountries.has(c);
+        r.setAttribute('aria-pressed', on); r.disabled = !count && !on;
+        r.setAttribute('aria-label', c + ' ' + count + ' 本');
+        const bEl = r.querySelector('b');
+        if (!bEl) return;
+        if (bEl.dataset.rollVal === undefined) { bEl.textContent = count; bEl.dataset.rollVal = count; }
+        else rollTextNum(bEl, count, v => `${v}`);
+      });
       if (cg.dataset.sig !== sig) {
         cg.dataset.sig = sig; cg.textContent = '';
         const cd = String(Math.max(...order.map(([, n]) => n), 1)).length;
@@ -1944,9 +1957,9 @@
           return d+' L'+f(P[N]); })();
         const inner = document.createElement('div'); inner.className = 'ct-in';
         const half = 6;
-        [spreadOrder.slice(0, half), spreadOrder.slice(half)].forEach((list, idx) => {
+        const buildLeaf = (leafList, idx, spreadIdx) => {
           const leaf = document.createElement('div'); leaf.className = 'ct-leaf' + (idx ? ' ct-r' : '');
-          list.forEach(([country]) => {
+          leafList.forEach(([country]) => {
             const b = document.createElement('button'); b.type = 'button'; b.className = 'ct-row';
             b.dataset.c = country; b.setAttribute('aria-pressed', 'false');
             const nm = document.createElement('span'); nm.className = 'ct-nm'; nm.textContent = country; nm.title = country;
@@ -1955,18 +1968,31 @@
             n.innerHTML = `<svg class="ct-ring" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><path d="${ringD}" pathLength="1"/></svg><b></b>`;
             b.append(nm, dots, n); leaf.appendChild(b);
           });
-          const fo = document.createElement('span'); fo.className = 'ct-fo'; fo.textContent = ['i','ii','iii','iv','v','vi','vii','viii'][window.__ctSpread*2+idx] || (window.__ctSpread*2+idx+1); fo.setAttribute('aria-hidden', 'true');
-          for (let k=list.length;k<6;k++){ const sp=document.createElement('div'); sp.className='ct-row'; sp.style.visibility='hidden'; sp.textContent='\u00a0'; leaf.appendChild(sp); }
-          leaf.appendChild(fo); inner.appendChild(leaf);
-        });
+          const fo = document.createElement('span'); fo.className = 'ct-fo'; fo.textContent = ['i','ii','iii','iv','v','vi','vii','viii'][spreadIdx*2+idx] || (spreadIdx*2+idx+1); fo.setAttribute('aria-hidden', 'true');
+          for (let k=leafList.length;k<6;k++){ const sp=document.createElement('div'); sp.className='ct-row'; sp.style.visibility='hidden'; sp.textContent='\u00a0'; leaf.appendChild(sp); }
+          leaf.appendChild(fo); return leaf;
+        };
+        [spreadOrder.slice(0, half), spreadOrder.slice(half)].forEach((leafList, idx) => inner.appendChild(buildLeaf(leafList, idx, window.__ctSpread)));
         cg.appendChild(inner);
         if (spreads > 1) {
           const flipTo = dir => { const nx = window.__ctSpread + dir; if (nx < 0 || nx >= spreads || cg.dataset.flipping) return;
             const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduced) { window.__ctSpread = nx; updateStats(list); return; }
             cg.dataset.flipping = '1';
+            // 拟物翻页：底层先换成「保留的当前半页 + 目标揭示半页」，
+            // 翻页层正面=当前页、背面=目标对应半页，落地即目标跨页，结束重渲染无跳变
+            const target = order.slice(nx * 12, nx * 12 + 12);
+            const frontIdx = dir > 0 ? 1 : 0;
+            const front = inner.children[frontIdx].cloneNode(true);
+            const back = buildLeaf(dir > 0 ? target.slice(0, half) : target.slice(half), dir > 0 ? 0 : 1, nx);
+            const under = buildLeaf(dir > 0 ? target.slice(half) : target.slice(0, half), frontIdx, nx);
+            inner.replaceChild(under, inner.children[frontIdx]);
             const f = document.createElement('div'); f.className = 'ct-flip ' + (dir > 0 ? 'next' : 'prev');
-            f.innerHTML = inner.children[dir > 0 ? 1 : 0].outerHTML; cg.appendChild(f);
+            const ff = document.createElement('div'); ff.className = 'ct-face'; ff.appendChild(front);
+            const bf = document.createElement('div'); bf.className = 'ct-face ct-back'; bf.appendChild(back);
+            f.append(ff, bf); cg.appendChild(f);
+            fillRows(cg);
+            if (typeof ar !== 'undefined') ar.textContent = nx < spreads - 1 ? '›' : '‹';
             setTimeout(() => { delete cg.dataset.flipping; window.__ctSpread = nx; updateStats(list); }, 620); };
           ['l','r'].forEach(side => { const e = document.createElement('button'); e.type='button'; e.className='ct-edge '+side;
             e.setAttribute('aria-label', side==='r'?'下一页':'上一页'); e.onclick = ev => { ev.stopPropagation(); flipTo(side==='r'?1:-1); }; cg.appendChild(e); });
@@ -1980,15 +2006,7 @@
           selCountries.has(b.dataset.c) ? selCountries.delete(b.dataset.c) : selCountries.add(b.dataset.c); applySearchAndFilter(); };
       }
       if (selCountries.size) cg.setAttribute('data-has-sel', ''); else cg.removeAttribute('data-has-sel');
-      cg.querySelectorAll('.ct-row').forEach(r => {
-        const c = r.dataset.c, count = cc[c] || 0, on = selCountries.has(c);
-        r.setAttribute('aria-pressed', on); r.disabled = !count && !on;
-        r.setAttribute('aria-label', c + ' ' + count + ' 本');
-        const bEl = r.querySelector('b');
-        if (!bEl) return;
-        if (bEl.dataset.rollVal === undefined) { bEl.textContent = count; bEl.dataset.rollVal = count; }
-        else rollTextNum(bEl, count, v => `${v}`);
-      });
+      fillRows(cg);
       const cr = document.getElementById('countryReadout');
       if (cr) {
         const distinct = new Set(facet('country').map(b => b.country).filter(c => c && c !== '未标注')).size;
