@@ -57,6 +57,11 @@
       --header-dot: #0066cc;
       --year-watermark: #e9e5e0;
       --star-empty: rgba(0, 0, 0, 0.15);
+      --ribbon: #B4432F; --cloth-low: #8A4B55; --cloth-mid: #B39A5F; --cloth-high: #748863;
+      --gilt-line: rgba(238,216,158,.85); --veil: rgba(252,250,245,.76);
+      --band-shadow: 0 5px 7px -3px rgba(70,48,24,.45),0 1px 0 rgba(255,255,255,.5);
+      --lift-shadow: 0 5px 8px -4px rgba(70,48,24,.38); --tip-bg: #fffdf8;
+      --linen: repeating-linear-gradient(0deg,rgba(0,0,0,.075) 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 1px,transparent 1px 2px);
     }
 
     html[data-theme="dark"] {
@@ -90,6 +95,9 @@
         --header-dot: #5ba4f0;
         --year-watermark: #242428;
         --star-empty: rgba(255, 255, 255, 0.15);
+        --gilt-line: rgba(224,200,140,.75); --veil: rgba(22,22,24,.66);
+        --band-shadow: 0 5px 7px -3px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.08);
+        --lift-shadow: 0 5px 8px -4px rgba(0,0,0,.7); --tip-bg: #232326;
       }
     }
 
@@ -359,11 +367,8 @@
 
     /* ===== Filters ===== */
     .filters {
-      display: flex;
-      gap: 8px;
+      display: block;
       margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-      align-items: center;
       background: var(--bg-card);
       border: 1px solid var(--border-card);
       box-shadow: var(--card-shadow);
@@ -372,12 +377,13 @@
     }
 
     .filter-label { cursor: pointer;
-      flex: 0 0 100%;
+      flex: 1 1 auto;
       font-family: 'Noto Serif SC', serif;
       font-size: 15px;
       color: var(--text);
       letter-spacing: 0.06em;
       font-weight: 700;
+      line-height: 1;
       margin-bottom: 0.5rem;
     }
 
@@ -1177,6 +1183,8 @@
       .masthead-card.cover-bg .flip-half > img.look-c-in { animation: lookCIn 0.8s ease 0.15s both; }
       @keyframes lookCIn { from { opacity: 0.415; } to { opacity: 0.83; } }
     }
+
+
   
     /* ===== 主题三段按钮 + 下拉露出搜索行（iOS 式） ===== */
     .search-reveal { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 0.35s ease, opacity 0.3s ease, margin 0.35s ease; margin-bottom: 0; }
@@ -1192,9 +1200,9 @@
   
     /* ===== 每月阅读量书堆图（交接文档设计，多选适配） ===== */
     .ms{color:var(--text);font-family:"Songti SC","Noto Serif SC",serif}
-    .ms-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .ms-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:-8px}
     .ms-t{font-family:'Noto Serif SC',serif;font-size:15px;color:var(--text);letter-spacing:.06em;font-weight:700;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-    .ms-r{font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1;margin-top:-6px}
+    .ms-r{font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1;margin-top:0}
     .ms-r b{font-size:30px;font-weight:600;color:var(--text);margin:0 3px}
     .ms-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:2px;margin-top:10px;padding:0 3px}
     .ms-m{all:unset;cursor:pointer;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
@@ -1229,7 +1237,7 @@
     }
       .filter-btn.active .country-count { color: rgba(255,255,255,0.75); }
       .filter-btn[hidden] { display: none; }
-      .country-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+      .country-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; margin-top: -8px; }
     .country-head .section-title { margin-bottom: 0; cursor: pointer; flex: none; }
       @media (min-width: 601px) { .cover-bar .summary-value { font-size: calc(1.05rem + 4px); } }
       @media (min-width: 900px) { .ms-s{height:var(--shelf-h-d,175px)} .ms-s svg{height:19px;max-width:none;transform:scaleX(.85)} .ms-m.on svg{transform:translateY(-3px) scaleX(.85)} }
@@ -1244,6 +1252,65 @@
       footer > a{margin-top:14px}
       a.year-badge{z-index:6;pointer-events:auto}
       html{scroll-behavior:smooth}
+  
+    /* ===== 筛选卡片：书脊分数尺（6.0–10.0，41格） ===== */
+    .fc-ruler{margin-top:18px}
+    .fc-scale{position:relative;height:14px;margin:0 8px 8px;font:11px/14px Georgia,"Times New Roman",serif;color:var(--text-muted)}
+    .fc-scale span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+    .fc-scale .fc-l{transform:none}.fc-scale .fc-r{transform:translateX(-100%)}
+    .fc-wrap{position:relative;z-index:0;height:64px;margin:0 8px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+    .fc-band{position:absolute;left:0;right:0;top:0;height:20px;z-index:2;border-radius:6px;overflow:hidden;display:flex;box-shadow:var(--band-shadow)}
+    .fc-seg{height:100%;background:var(--linen),linear-gradient(rgba(255,255,255,.1),rgba(0,0,0,.1)),var(--c)}
+    .fc-seg.low{flex:20 0 0;--c:var(--cloth-low)}.fc-seg.mid{flex:5 0 0;--c:var(--cloth-mid)}.fc-seg.high{flex:16 0 0;--c:var(--cloth-high)}
+    .fc-sheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.36) 0,rgba(255,255,255,.1) 26%,rgba(0,0,0,0) 48%,rgba(0,0,0,.14) 78%,rgba(0,0,0,.36) 100%),linear-gradient(90deg,rgba(0,0,0,.3) 0,rgba(0,0,0,0) 5%,rgba(0,0,0,0) 95%,rgba(0,0,0,.3) 100%)}
+    .fc-gilt{position:absolute;left:5px;right:5px;height:1px;background:linear-gradient(90deg,var(--gilt-line),#fff3cf 50%,var(--gilt-line));opacity:.9;pointer-events:none}
+    .fc-gilt.t{top:3px}.fc-gilt.b{bottom:3px}
+    .fc-ticks{position:absolute;left:5px;right:5px;top:3px;height:5px;pointer-events:none;background:repeating-linear-gradient(90deg,var(--gilt-line) 0 1px,transparent 1px calc(100%/41))}
+    .fc-ticks.long{height:8px;background:repeating-linear-gradient(90deg,var(--gilt-line) 0 1px,transparent 1px calc(500%/41))}
+    .fc-hub{position:absolute;top:0;bottom:0;width:6px;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.32),rgba(255,255,255,.2) 32%,rgba(255,255,255,.02) 68%,rgba(0,0,0,.34));box-shadow:inset 1px 0 0 var(--gilt-line),inset -1px 0 0 var(--gilt-line)}
+    .fc-hub.h1{left:calc(48.78% - 3px)}.fc-hub.h2{left:calc(60.98% - 3px)}
+    .fc-veil{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--veil);transition:left .32s ease,width .32s ease;pointer-events:none}
+    .fc-stitch{display:none;position:absolute;top:24px;height:2px;left:0;width:0;z-index:0;pointer-events:none;transition:left .32s ease,width .32s ease,opacity .3s;background:repeating-linear-gradient(90deg,var(--ribbon) 0 4px,transparent 4px 7px);border-radius:1px;opacity:.85}
+    .fc-wrap.idle .fc-stitch{opacity:.3}
+    .fc-wrap.drag .fc-veil,.fc-wrap.drag .fc-stitch{transition:none}
+    .fc-knob{position:absolute;top:10px;left:0;width:14px;height:40px;margin-left:-7px;z-index:1;pointer-events:none;will-change:transform;filter:drop-shadow(0 2px 1.5px rgba(40,16,8,.32))}
+    .fc-knob.on{filter:drop-shadow(0 4px 3px rgba(40,16,8,.4))}
+    .fc-rb{position:absolute;left:0;top:0;display:block;transform-origin:50% 10px;overflow:visible}
+    .fc-knob:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+    .fc-tip{position:absolute;left:50%;top:-40px;transform:translateX(-50%) translateY(4px);opacity:0;transition:opacity .15s,transform .15s;background:var(--tip-bg);color:var(--text);border:1px solid var(--border-strong);border-radius:6px;padding:2px 7px;font:600 13px/18px Georgia,serif;white-space:nowrap;box-shadow:0 2px 6px rgba(40,24,8,.2)}
+    .fc-tip::after{content:'';position:absolute;left:50%;bottom:-4px;width:6px;height:6px;margin-left:-3px;background:var(--tip-bg);border-right:1px solid var(--border-strong);border-bottom:1px solid var(--border-strong);transform:rotate(45deg)}
+    .fc-knob.on .fc-tip{opacity:1;transform:translateX(-50%)}
+    .fc-range{display:flex;justify-content:center;align-items:baseline;gap:8px;margin-top:2px;line-height:1;color:var(--text-muted);font-size:12px}
+    .fc-range .fc-v{font:15px/1 Georgia,serif;color:var(--text);letter-spacing:.01em}
+    .fc-range i{font-style:normal;color:var(--text-muted)}
+    .fc-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+    .fc-tab{all:unset;box-sizing:border-box;position:relative;overflow:hidden;cursor:pointer;text-align:center;padding:16px 4px 11px;border:1px solid var(--border-strong);border-radius:8px;background:var(--bg-alt);display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;min-height:62px;transition:transform .25s,background .25s,border-color .25s,opacity .3s,filter .3s,box-shadow .25s}
+    .fc-tab::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:var(--linen),var(--c);box-shadow:inset 0 -1px 0 var(--gilt-line),inset 0 -2px 0 rgba(0,0,0,.14)}
+    .fc-tab.low{--c:var(--cloth-low)}.fc-tab.mid{--c:var(--cloth-mid)}.fc-tab.high{--c:var(--cloth-high)}
+    .fc-tab .fc-n{font-size:13px;font-weight:700;color:var(--text);line-height:1.25;text-wrap:balance;font-family:"Songti SC","Noto Serif SC",serif}
+    .fc-tab .fc-c{font:11px/1 'Inter',sans-serif;color:var(--text-muted);font-variant-numeric:tabular-nums}
+    @media (hover:hover) and (pointer:fine){.fc-tab:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--border-strong))}}
+    .fc-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .fc-tab .fc-tag{position:absolute;top:0;right:9px;width:7px;height:16px;background:var(--ribbon);transform-origin:50% 0;transform:scaleY(0);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);transition:transform .2s}
+    .fc-tab.on{background:color-mix(in srgb,var(--c) 14%,var(--bg-card));border-color:var(--c);transform:translateY(-2px);box-shadow:var(--lift-shadow)}
+    .fc-tab.on .fc-c{color:var(--text);font-weight:600}
+    .fc-tab.on .fc-tag{transform:scaleY(1);animation:fcGrow .5s cubic-bezier(.25,.8,.35,1) both}
+    @keyframes fcGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+    .fc-tabs.has .fc-tab:not(.on){opacity:.55;filter:saturate(.45)}
+    .fc-rep{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;margin-top:16px;padding-top:13px;border-top:1px dashed var(--border-strong);cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .fc-rep:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    .fc-rep svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--text-secondary);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s}
+    .fc-rep .fc-rl{font-size:13px;font-weight:700;color:var(--text);font-family:"Songti SC","Noto Serif SC",serif}
+    .fc-rep .fc-rc{font:11px/1 'Inter',sans-serif;color:var(--text-muted);font-variant-numeric:tabular-nums}
+    .fc-sw{margin-left:auto;width:38px;height:22px;border-radius:11px;background:var(--toggle-bg);box-shadow:inset 0 1px 2px rgba(0,0,0,.18),0 0 0 1px var(--border-strong);position:relative;transition:background .25s}
+    .fc-sw i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#f4efe4;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.3,.8,.3,1)}
+    .fc-rep[aria-checked="true"] .fc-sw{background:var(--ribbon)}
+    .fc-rep[aria-checked="true"] .fc-sw i{transform:translateX(16px)}
+    .fc-rep[aria-checked="true"] svg{stroke:var(--ribbon)}
+    .fc-foot{font-size:11px;color:var(--text-muted);margin-top:14px;text-align:right;min-height:14px;text-wrap:balance}
+    #clearPicked{margin-top:12px}
+    @media (max-width:360px){.fc-tab .fc-n{font-size:12px}}
+    @media (prefers-reduced-motion:reduce){.fc-tab .fc-tag{animation:none!important}.fc-veil,.fc-stitch,.fc-tab,.fc-tip,.fc-sw,.fc-sw i{transition:none!important}}
   </style>
 <script>
     /* 主题三态：亮/暗/自动，存本机；首屏前定好防闪 */
@@ -1338,7 +1405,44 @@
 
     <!-- ===== Filters ===== -->
     <div class="filters" id="filters">
-      <span class="filter-label">筛选</span>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+        <linearGradient id="rbG" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#8d3221"/><stop offset=".22" stop-color="#B4432F"/><stop offset=".5" stop-color="#C75C42"/><stop offset=".78" stop-color="#B4432F"/><stop offset="1" stop-color="#86301f"/></linearGradient>
+        <linearGradient id="rbS" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".3" stop-color="#000" stop-opacity=".14"/><stop offset=".6" stop-color="#000" stop-opacity="0"/></linearGradient>
+        <pattern id="rbW" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1" height="2" fill="#000" opacity=".11"/></pattern>
+      </defs></svg>
+      <div class="ms-h">
+        <span class="filter-label ms-t" role="button" tabindex="0" title="点击清除所有筛选">评分分布</span>
+        <span class="ms-r" aria-live="polite">命中<b id="fcHit">0</b>本</span>
+      </div>
+      <div class="fc-ruler">
+        <div class="fc-scale" aria-hidden="true">
+          <span class="fc-l" style="left:0">6.0</span><span style="left:48.78%">8.0</span><span style="left:60.98%">8.5</span><span class="fc-r" style="left:100%">10.0</span>
+        </div>
+        <div class="fc-wrap idle" id="fcWrap">
+          <div class="fc-stitch" id="fcSA"></div><div class="fc-stitch" id="fcSB"></div>
+          <div class="fc-knob" id="fcKLo" role="slider" tabindex="0" aria-label="最低分" aria-valuemin="6.0" aria-valuemax="10.0" aria-valuenow="6.0"><span class="fc-tip"></span><svg class="fc-rb" viewBox="0 0 14 40" width="14" height="40" aria-hidden="true"><path d="M0 0H14V40L7 33L0 40Z" fill="url(#rbG)"/><path d="M0 0H14V40L7 33L0 40Z" fill="url(#rbW)"/><path d="M0 0H14V40L7 33L0 40Z" fill="url(#rbS)"/><path d="M4.6 11V35" stroke="#fff" stroke-opacity=".17" stroke-width="1"/><path d="M0 0H14V40L7 33L0 40Z" fill="none" stroke="#6f2518" stroke-opacity=".4" stroke-width=".6"/></svg></div>
+          <div class="fc-knob" id="fcKHi" role="slider" tabindex="0" aria-label="最高分" aria-valuemin="6.0" aria-valuemax="10.0" aria-valuenow="10.0"><span class="fc-tip"></span><svg class="fc-rb" viewBox="0 0 14 40" width="14" height="40" aria-hidden="true"><path d="M0 0H14V40L7 33L0 40Z" fill="url(#rbG)"/><path d="M0 0H14V40L7 33L0 40Z" fill="url(#rbW)"/><path d="M0 0H14V40L7 33L0 40Z" fill="url(#rbS)"/><path d="M4.6 11V35" stroke="#fff" stroke-opacity=".17" stroke-width="1"/><path d="M0 0H14V40L7 33L0 40Z" fill="none" stroke="#6f2518" stroke-opacity=".4" stroke-width=".6"/></svg></div>
+          <div class="fc-band" id="fcBand">
+            <div class="fc-seg low"></div><div class="fc-seg mid"></div><div class="fc-seg high"></div>
+            <div class="fc-sheen"></div><div class="fc-gilt t"></div><div class="fc-gilt b"></div>
+            <div class="fc-ticks"></div><div class="fc-ticks long"></div>
+            <div class="fc-hub h1"></div><div class="fc-hub h2"></div>
+            <div class="fc-veil" id="fcVA"></div><div class="fc-veil" id="fcVB"></div>
+          </div>
+        </div>
+        <div class="fc-range"><span>评分</span><span class="fc-v" id="fcRLo">6.0</span><i>—</i><span class="fc-v" id="fcRHi">10.0</span><span>分</span></div>
+      </div>
+      <div class="fc-tabs" id="fcTabs">
+        <button type="button" class="fc-tab low" data-k="low" aria-pressed="false"><span class="fc-tag"></span><span class="fc-n">7.9分以下</span><span class="fc-c">×0</span></button>
+        <button type="button" class="fc-tab mid" data-k="normal" aria-pressed="false"><span class="fc-tag"></span><span class="fc-n">8.0–8.4分</span><span class="fc-c">×0</span></button>
+        <button type="button" class="fc-tab high" data-k="high" aria-pressed="false"><span class="fc-tag"></span><span class="fc-n">8.5分及以上</span><span class="fc-c">×0</span></button>
+      </div>
+      <button type="button" class="fc-rep" id="fcRep" role="switch" aria-checked="false">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3.5c2.6-1.2 5.2-1.2 8 .4 2.8-1.6 5.4-1.6 8-.4v12.5c-2.6-1.2-5.2-1.2-8 .4-2.8-1.6-5.4-1.6-8-.4z"/><path d="M10 4v12.5"/></svg>
+        <span class="fc-rl">阅读报告</span><span class="fc-rc" id="fcRepC">×0</span>
+        <span class="fc-sw"><i></i></span>
+      </button>
+      <div class="fc-foot" id="fcFoot">拖动书签选分数段，或点选分档</div>
     </div>
 
     <!-- ===== Cover Wall ===== -->
@@ -1533,35 +1637,172 @@
     // ===== 筛选器 =====
     const filterMap = {
       all: () => true,
-      high: b => b.rating >= 8.4,
-      normal: b => b.rating > 7.9 && b.rating < 8.4,
+      high: b => b.rating >= 8.5,
+      normal: b => b.rating >= 8.0 && b.rating < 8.5,
       low: b => b.rating <= 7.9,
       report: b => Boolean(b.report),
     };
 
-    const highCount = allBooks.filter(b => b.rating >= 8.4).length;
-    const normalCount = allBooks.filter(b => b.rating > 7.9 && b.rating < 8.4).length;
-    const lowCount = allBooks.filter(b => b.rating <= 7.9).length;
-    const reportCount = allBooks.filter(b => b.report).length;
-
-    const filterBtns = [
-      { key: 'high', label: `🟢 高分 (${highCount})` },
-      { key: 'normal', label: `🟡 普通 (${normalCount})` },
-      { key: 'low', label: `🔴 低分 (${lowCount})` },
-      { key: 'report', label: `📖 阅读报告 (${reportCount})` },
-    ];
-
     const selFilters = new Set();
+    let ratingRange = null; // [lo,hi] 自定义分数段，与预设标签互斥
     let currentSortField = 'finish';
     let currentSortDir = 'desc';
     let booklistOpen = true;
 
+
+    // 筛选卡片：书脊分数尺 6.0–10.0（41格），预设并集 + 阅读报告交集
+    const FC_N = 41, FC_T = { low: [0,20], normal: [20,25], high: [25,41] };
+    const FC_NAMES = { low: '7.9分以下', normal: '8.0–8.4分', high: '8.5分及以上' };
+    let fcA = 0, fcB = FC_N, fcDrag = null;
+    const fcPresetSel = () => ['low','normal','high'].filter(k => selFilters.has(k));
+    function fcScoreOk(b) {
+      if (ratingRange) return b.rating >= ratingRange[0] && b.rating <= ratingRange[1];
+      const sel = fcPresetSel();
+      return !sel.length || sel.some(k => filterMap[k](b));
+    }
+    (function initFilterCard(){
+      const $ = id => document.getElementById(id);
+      const wrap=$('fcWrap'), band=$('fcBand'), kLo=$('fcKLo'), kHi=$('fcKHi');
+      if (!wrap) return;
+      const veils=[$('fcVA'),$('fcVB')], stitches=[$('fcSA'),$('fcSB')];
+      const tabs=[...document.querySelectorAll('.fc-tab')];
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let W=0;
+      const pct=e=>(e/FC_N*100)+'%';
+      function lit(){
+        const sel=fcPresetSel();
+        if(!sel.length) return [[fcA,fcB]];
+        const r=sel.map(k=>FC_T[k].slice()).sort((x,y)=>x[0]-y[0]),out=[];
+        r.forEach(s=>{const l=out[out.length-1]; if(l&&s[0]<=l[1]) l[1]=Math.max(l[1],s[1]); else out.push(s);});
+        return out;
+      }
+      function unlit(){ let cur=0; const out=[]; lit().forEach(r=>{if(r[0]>cur)out.push([cur,r[0]]); cur=Math.max(cur,r[1]);}); if(cur<FC_N)out.push([cur,FC_N]); return out; }
+      function rollDec(el,to,instant){
+        if(el._to===to&&!instant) return; el._to=to;
+        cancelAnimationFrame(el._raf);
+        const from=el._cur===undefined?to:el._cur;
+        if(instant||reduce||from===to){el._cur=to;el.textContent=to.toFixed(1);return;}
+        const t0=performance.now();
+        const step=now=>{const p=Math.max(0,Math.min(1,(now-t0)/500)),e=1-Math.pow(1-p,3),v=from+(to-from)*e;el._cur=v;el.textContent=v.toFixed(1);if(p<1)el._raf=requestAnimationFrame(step);else{el._cur=to;el.textContent=to.toFixed(1);}};
+        el._raf=requestAnimationFrame(step);
+      }
+      // 书签物理：悬挂摆，静止停 rAF
+      const mk=(el,off)=>({el,rb:el.querySelector('.fc-rb'),x:0,tx:0,pv:0,ang:0,av:0,init:false,off});
+      const kn={lo:mk(kLo,7),hi:mk(kHi,-7)};
+      let running=false,last=0;
+      const paint=o=>{o.el.style.transform='translateX('+(o.x+o.off).toFixed(2)+'px)';o.rb.style.transform='rotate('+o.ang.toFixed(2)+'deg)';};
+      function kick(){if(!running){running=true;last=performance.now();requestAnimationFrame(tick);}}
+      function tick(now){
+        const dt=Math.min(.033,Math.max(.001,(now-last)/1000)); last=now;
+        let busy=false;
+        ['lo','hi'].forEach(k=>{
+          const o=kn[k];
+          if(reduce){o.x=o.tx;o.ang=0;o.av=0;o.pv=0;}
+          else{
+            const f=1-Math.pow(fcDrag===k?.0006:.004,dt);
+            const px=o.x; o.x+=(o.tx-o.x)*f;
+            const v=(o.x-px)/dt; let a=(v-o.pv)/dt; o.pv=v;
+            a=Math.max(-20000,Math.min(20000,a));
+            const w=14,z=.2;
+            o.av+=(-w*w*o.ang-2*z*w*o.av+.33*a)*dt;
+            o.ang=Math.max(-26,Math.min(26,o.ang+o.av*dt));
+          }
+          paint(o);
+          if(Math.abs(o.tx-o.x)>.05||Math.abs(o.ang)>.05||Math.abs(o.av)>.5) busy=true;
+        });
+        if(busy) requestAnimationFrame(tick);
+        else{running=false;['lo','hi'].forEach(k=>{const o=kn[k];o.x=o.tx;o.ang=0;o.av=0;o.pv=0;paint(o);});}
+      }
+      const measure=()=>{W=band.getBoundingClientRect().width;};
+      function render(instant){
+        const sel=fcPresetSel(), rep=selFilters.has('report');
+        tabs.forEach(tab=>{const on=selFilters.has(tab.dataset.k);tab.classList.toggle('on',on);tab.setAttribute('aria-pressed',on);});
+        $('fcTabs').classList.toggle('has',sel.length>0);
+        $('fcRep').setAttribute('aria-checked',rep);
+        const lo=6+fcA/10, hi=6+(fcB-1)/10;
+        rollDec($('fcRLo'),lo,instant||!!fcDrag);
+        rollDec($('fcRHi'),hi,instant||!!fcDrag);
+        kLo.querySelector('.fc-tip').textContent=lo.toFixed(1);
+        kHi.querySelector('.fc-tip').textContent=hi.toFixed(1);
+        kLo.setAttribute('aria-valuenow',lo.toFixed(1)); kHi.setAttribute('aria-valuenow',hi.toFixed(1));
+        if(W){
+          if(fcDrag!=='lo') kn.lo.tx=fcA/FC_N*W;
+          if(fcDrag!=='hi') kn.hi.tx=fcB/FC_N*W;
+          if(!kn.lo.init){kn.lo.x=kn.lo.tx;kn.hi.x=kn.hi.tx;kn.lo.init=kn.hi.init=true;paint(kn.lo);paint(kn.hi);}
+          kick();
+        }
+        const u=unlit(), l=lit();
+        veils.forEach((v,i)=>{ if(u[i]){v.style.left=pct(u[i][0]);v.style.width=pct(u[i][1]-u[i][0]);} else v.style.width='0%'; });
+        stitches.forEach((s,i)=>{ if(l[i]){s.style.left=pct(l[i][0]);s.style.width=pct(l[i][1]-l[i][0]);} else s.style.width='0%'; });
+        wrap.classList.toggle('idle',!sel.length&&fcA===0&&fcB===FC_N);
+        const parts=[];
+        if(sel.length) parts.push(sel.map(k=>FC_NAMES[k]).join(' + '));
+        else if(!(fcA===0&&fcB===FC_N)) parts.push(lo.toFixed(1)+'–'+hi.toFixed(1)+'分');
+        if(rep) parts.push('仅阅读报告');
+        $('fcFoot').textContent=parts.length?parts.join(' · '):'拖动书签选分数段，或点选分档';
+      }
+      window.__filterCardRender=render;
+      window.__resetRatingSlider=function(){fcA=0;fcB=FC_N;ratingRange=null;render(false);};
+      function setHull(){
+        const sel=fcPresetSel();
+        if(!sel.length){fcA=0;fcB=FC_N;return;}
+        fcA=Math.min(...sel.map(k=>FC_T[k][0])); fcB=Math.max(...sel.map(k=>FC_T[k][1]));
+      }
+      tabs.forEach(tab=>tab.addEventListener('click',()=>{
+        const k=tab.dataset.k;
+        selFilters.has(k)?selFilters.delete(k):selFilters.add(k);
+        ratingRange=null; setHull(); applySearchAndFilter();
+      }));
+      $('fcRep').addEventListener('click',()=>{
+        selFilters.has('report')?selFilters.delete('report'):selFilters.add('report');
+        applySearchAndFilter();
+      });
+      function syncRange(){
+        ratingRange=(fcA===0&&fcB===FC_N)?null:[6+fcA/10,6+(fcB-1)/10];
+      }
+      const rawX=e=>{const r=band.getBoundingClientRect();return Math.max(0,Math.min(r.width,e.clientX-r.left));};
+      function moveTo(e){
+        const x=rawX(e), c=Math.round(x/W*FC_N);
+        if(fcDrag==='lo'){fcA=Math.max(0,Math.min(c,fcB-1));kn.lo.tx=Math.min(x,(fcB-1)/FC_N*W);}
+        else{fcB=Math.min(FC_N,Math.max(c,fcA+1));kn.hi.tx=Math.max(x,(fcA+1)/FC_N*W);}
+        syncRange(); render(true);
+        const key=fcA+'-'+fcB;
+        if(key!==moveTo._k){moveTo._k=key;clearTimeout(moveTo._t);moveTo._t=setTimeout(applySearchAndFilter,150);}
+      }
+      wrap.addEventListener('pointerdown',e=>{
+        if(e.button!==undefined&&e.button!==0) return;
+        measure();
+        const x=rawX(e)/W*FC_N;
+        fcDrag=(Math.abs(x-fcA)<Math.abs(x-fcB)||(Math.abs(x-fcA)===Math.abs(x-fcB)&&x<fcA))?'lo':'hi';
+        fcPresetSel().forEach(k=>selFilters.delete(k));
+        wrap.classList.add('drag');
+        kLo.classList.toggle('on',fcDrag==='lo'); kHi.classList.toggle('on',fcDrag==='hi');
+        try{wrap.setPointerCapture(e.pointerId);}catch(_){}
+        moveTo(e);
+      });
+      wrap.addEventListener('pointermove',e=>{if(fcDrag)moveTo(e);});
+      const end=()=>{if(!fcDrag)return;clearTimeout(moveTo._t);applySearchAndFilter();fcDrag=null;wrap.classList.remove('drag');kLo.classList.remove('on');kHi.classList.remove('on');render(false);};
+      wrap.addEventListener('pointerup',end);
+      wrap.addEventListener('pointercancel',end);
+      [[kLo,'lo'],[kHi,'hi']].forEach(([el,k])=>el.addEventListener('keydown',e=>{
+        const d=(e.key==='ArrowLeft'||e.key==='ArrowDown')?-1:(e.key==='ArrowRight'||e.key==='ArrowUp')?1:0;
+        if(!d)return; e.preventDefault();
+        fcPresetSel().forEach(x=>selFilters.delete(x));
+        if(k==='lo') fcA=Math.max(0,Math.min(fcA+d,fcB-1)); else fcB=Math.min(FC_N,Math.max(fcB+d,fcA+1));
+        syncRange(); applySearchAndFilter();
+      }));
+      window.addEventListener('resize',()=>{
+        measure();
+        kn.lo.tx=fcA/FC_N*W; kn.hi.tx=fcB/FC_N*W; kn.lo.x=kn.lo.tx; kn.hi.x=kn.hi.tx; paint(kn.lo); paint(kn.hi);
+      });
+      measure(); render(true);
+    })();
     // ===== 搜索 + 筛选组合逻辑 =====
     const selCountries = new Set(), selMonths = new Set(); // 国家/月份多选：同维度内为或，跨维度为且
     // skip：计算某个维度自己的数量时，忽略它自己的选择
     function facet(skip) {
       return getSearchOnlyBooks().filter(b =>
-        (skip === 'rating' || !selFilters.size || [...selFilters].some(k => filterMap[k](b))) &&
+        (skip === 'rating' || (fcScoreOk(b) && (!selFilters.has('report') || filterMap.report(b)))) &&
         (skip === 'country' || !selCountries.size || selCountries.has(b.country)) &&
         (skip === 'month' || !selMonths.size || selMonths.has(b.month)));
     }
@@ -1577,15 +1818,18 @@
     }
 
     function updateFilterCounts(list) {
-      document.querySelectorAll('.filter-btn').forEach(btn => {
-        const key = btn.dataset.filterKey;
-        if (!key) return;
-        if (key === 'all') {
-          btn.innerHTML = `📚 全部<span class="country-count">×0</span>`; btn.querySelector('.country-count').dataset.rollVal = btn.dataset.prevCount || 0; btn.dataset.prevCount = list.length; rollTextNum(btn.querySelector('.country-count'), list.length, v => `×${v}`);
-        } else if (filterMap[key]) {
-          btn.innerHTML = btn.dataset.baseLabel + `<span class="country-count">×0</span>`; btn.querySelector('.country-count').dataset.rollVal = btn.dataset.prevCount || 0; btn.dataset.prevCount = list.filter(filterMap[key]).length; rollTextNum(btn.querySelector('.country-count'), list.filter(filterMap[key]).length, v => `×${v}`);
-        }
+      // list = facet('rating')：搜索+国家+月份交集，未含分数/报告
+      const rep = selFilters.has('report');
+      document.querySelectorAll('.fc-tab').forEach(tab => {
+        const el = tab.querySelector('.fc-c');
+        const n = list.filter(b => filterMap[tab.dataset.k](b) && (!rep || filterMap.report(b))).length;
+        rollTextNum(el, n, v => `×${v}`);
       });
+      const repEl = document.getElementById('fcRepC');
+      if (repEl) rollTextNum(repEl, list.filter(b => fcScoreOk(b) && filterMap.report(b)).length, v => `×${v}`);
+      const hitEl = document.getElementById('fcHit');
+      if (hitEl) rollTextNum(hitEl, facet(null).length, v => `${v}`);
+      if (window.__filterCardRender) window.__filterCardRender(false);
     }
 
     function rollTextNum(el, val, fmt) {
@@ -1696,7 +1940,7 @@
 ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F" d="M20 1.5Q25.5 2 26 8V18L24.4 16.2 22.8 18V8Q22.6 4 19 2.6Z"/>' : ''}
 </svg>`;
     }
-    /* 书堆图：counts 长度 12（下标0=1月），selected 为已选月份 Set（多选），onToggle(month) 点选回调 */
+    /* 书堆图（全部页每年书架同理：种子随机+节点复用+书单分片渲染+Selected Reads 全库口径，见 all.html renderYears）：counts 长度 12（下标0=1月），selected 为已选月份 Set（多选），onToggle(month) 点选回调 */
     function renderShelf(root, counts, selected, onToggle, animateMonths, fullMax) {
       const cloth = ['#45586F','#9A5F47','#748863','#8A4B55','#B39A5F','#527A7B','#A77B72','#565F66','#A48A68','#85718A'];
       const widths = [96, 88, 100, 91, 97], shifts = [0, 1, -1, .5, -.5];
@@ -1838,29 +2082,14 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       }, 120);
     });
 
-    // ===== 筛选按钮 =====
-    const filtersEl = document.getElementById('filters');
-    filterBtns.forEach(fb => {
-      const btn = document.createElement('button');
-      btn.className = 'filter-btn';
-      btn.textContent = fb.label;
-      btn.dataset.filterKey = fb.key;
-      btn.dataset.baseLabel = fb.label.replace(/\s*\(\d+\)\s*$/, '');
-      btn.onclick = () => {
-        selFilters.has(fb.key) ? selFilters.delete(fb.key) : selFilters.add(fb.key);
-        btn.classList.toggle('active', selFilters.has(fb.key));
-        btn.setAttribute('aria-pressed', selFilters.has(fb.key));
-        applySearchAndFilter();
-      };
-      filtersEl.appendChild(btn);
-    });
-
-
-    document.querySelector('.filter-label').addEventListener('click', function () {
-      if (!selFilters.size) return;
-      selFilters.clear();
-      document.querySelectorAll('.filter-btn.active').forEach(function (b) { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+    // ===== 筛选标题清除 =====
+    const clearFilterCard = function () {
+      selFilters.clear(); if (window.__resetRatingSlider) window.__resetRatingSlider();
       applySearchAndFilter();
+    };
+    document.querySelector('.filter-label').addEventListener('click', clearFilterCard);
+    document.querySelector('.filter-label').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); clearFilterCard(); }
     });
 
     // ===== 渲染封面墙 =====
@@ -2059,7 +2288,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
     let closingFromPopstate = false;
 
 
-    function fmtReadDates(book) {
+    function fmtReadDates(book) { // 乙方案
       if (!book.start || !book.finish) return '';
       const s = new Date(book.start), f = new Date(book.finish);
       if (isNaN(s) || isNaN(f)) return '';
@@ -2150,7 +2379,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
               (weread.rating / 10).toFixed(1) + '%</span> · ' +
               formatRatingCount(weread.ratingCount) + '人评价</div>'
             : '') +
-          '<div class="panel-meta"><span class="year-tag">' + 2020 + '年</span>' +
+          '<div class="panel-meta"><span class="year-tag">' + YEAR + '年</span>' +
             (fmtReadDates(book) ? '<span class="panel-dates">' + fmtReadDates(book) + '</span>' : '') +
           '</div>'
         + '</div>';
@@ -2785,7 +3014,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       reconcileSearchWall();
       if (s.query) wallSearchUpdate(s.query);
     }
-    function filterActive() { return selCountries.size > 0 || selMonths.size > 0 || selFilters.size; }
+    function filterActive() { return selCountries.size > 0 || selMonths.size > 0 || selFilters.size || ratingRange; }
     function wallSearchUpdate(query) {
       const s = wallCycle.search;
       s.query = (query || '').toLowerCase().trim();
@@ -3049,7 +3278,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
         },
         // 选中“全部”时返回 null；其余返回不带 emoji 与数量的干净标签
         getFilterLabel: function () {
-          const ratingLabels = { high: '高分', normal: '普通', low: '低分', report: '阅读报告' };
+          const ratingLabels = { high: '8.5分及以上', normal: '8.0–8.4分', low: '7.9分以下', report: '阅读报告' };
           return [[...selFilters].map(k => ratingLabels[k]).join('+'), ...selCountries, ...[...selMonths].sort((a, b) => a - b).map(m => m + '月')]
             .filter(Boolean).join(' · ') || null;
         },
