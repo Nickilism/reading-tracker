@@ -402,7 +402,7 @@ const template = `<!DOCTYPE html>
     @keyframes ctFlipPrev{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
     @keyframes ctShade{0%{opacity:.2}50%{opacity:1}100%{opacity:.2}}
     @media (prefers-reduced-motion:reduce){.ct-flip{display:none}}
-    @media (min-width:900px){.ct{padding:6px}.ct-flip{top:6px;bottom:6px;width:calc(50% - 6px)}.ct-flip.next{right:6px}.ct-flip.prev{left:6px}.ct-in::before{width:56px}.ct-leaf{padding:8px 32px 6px 26px}.ct-r{padding:8px 26px 6px 32px}.ct-row{padding:8px 6px}.ct-nm{font-size:15px}}
+    @media (min-width:900px){.ct{padding:6px}.ct-flip{top:6px;bottom:6px;width:calc(50% - 6px)}.ct-flip.next{right:6px}.ct-flip.prev{left:6px}.ct-in::before{width:56px}.ct-leaf{padding:16px 38px 12px 32px}.ct-r{padding:16px 32px 12px 38px}.ct-row{padding:11px 6px}.ct-nm{font-size:15px}.ct-n{font-size:15px}.ct-fo{padding-top:8px;font-size:12px}}
     @media (max-width:380px){.ct-leaf{padding:4px 12px 3px 7px}.ct-r{padding:4px 7px 3px 12px}}
     @media (prefers-reduced-motion:reduce){.ct *,.ct{transition:none!important;animation:none!important}}
 
@@ -1315,6 +1315,8 @@ const template = `<!DOCTYPE html>
       .masthead-card:not(.cover-bg) .year-inline{display:none}
       .masthead-card:not(.cover-bg) .title-block .year-big{position:absolute;font-size:3rem;font-weight:900;letter-spacing:-1px;color:var(--year-watermark);inset-inline-end:0;inset-block-start:-0.16em}
       @media (min-width:768px){.masthead-card:not(.cover-bg) .title-block .year-big{font-size:4rem}}
+      /* 桌面墨纸版：年份恢复封面墙右上角大数字，副标题旁小年份仅手机 */
+      @media (min-width:900px){.masthead-card.cover-bg .year-inline{display:none}.masthead-card.cover-bg .title-block .year-big{display:block;position:absolute;font-size:4rem;font-weight:900;letter-spacing:-1px;line-height:1;color:rgba(26,24,23,0.20);inset-block-start:11px;inset-inline-end:22px;transform:translateZ(0)}html[data-theme="dark"] .masthead-card.cover-bg .title-block .year-big{color:rgba(255,255,255,0.20)}}
       html{scroll-behavior:smooth}
   
     /* ===== 筛选卡片：书脊分数尺（6.0–10.0，41格） ===== */
@@ -1948,10 +1950,12 @@ const template = `<!DOCTYPE html>
       const cg = document.getElementById('country-grid');
       let order = Object.entries(countryCount).sort((a, b) => (a[0] === '未标注') - (b[0] === '未标注') || b[1] - a[1]);
       if (new URLSearchParams(location.search).has('ctdemo')) { const demo=['法国','德国','意大利','西班牙','俄罗斯','加拿大','澳大利亚','印度','韩国']; demo.forEach((c,i)=>{ if(!order.some(([x])=>x===c)) order.push([c,9-i]); }); }
-      const spreads = Math.max(1, Math.ceil(order.length / 12));
+      const per = matchMedia('(min-width: 900px)').matches ? 16 : 12; /* 桌面每跨页16国(每页8行)，手机12国 */
+      if (!window.__ctMqBound) { window.__ctMqBound = 1; matchMedia('(min-width: 900px)').addEventListener('change', () => applySearchAndFilter()); }
+      const spreads = Math.max(1, Math.ceil(order.length / per));
       window.__ctSpread = Math.min(window.__ctSpread || 0, spreads - 1);
-      const spreadOrder = order.slice(window.__ctSpread * 12, window.__ctSpread * 12 + 12);
-      const sig = order.map(([c, n]) => c + ':' + n).join('|') + '@' + window.__ctSpread;
+      const spreadOrder = order.slice(window.__ctSpread * per, window.__ctSpread * per + per);
+      const sig = order.map(([c, n]) => c + ':' + n).join('|') + '@' + window.__ctSpread + '/' + per;
       const fillRows = root => root.querySelectorAll('.ct-row').forEach(r => {
         if (!r.dataset.c) return;
         const c = r.dataset.c, count = cc[c] || 0, on = selCountries.has(c);
@@ -1973,7 +1977,7 @@ const template = `<!DOCTYPE html>
           let d='M'+f(P[0]); for(let i=1;i<N;i++) d+=' Q'+f(P[i])+' '+f([(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2]);
           return d+' L'+f(P[N]); })();
         const inner = document.createElement('div'); inner.className = 'ct-in';
-        const half = 6;
+        const half = per / 2;
         const buildLeaf = (leafList, idx, spreadIdx) => {
           const leaf = document.createElement('div'); leaf.className = 'ct-leaf' + (idx ? ' ct-r' : '');
           leafList.forEach(([country]) => {
@@ -1986,7 +1990,7 @@ const template = `<!DOCTYPE html>
             b.append(nm, dots, n); leaf.appendChild(b);
           });
           const fo = document.createElement('span'); fo.className = 'ct-fo'; fo.textContent = ['i','ii','iii','iv','v','vi','vii','viii'][spreadIdx*2+idx] || (spreadIdx*2+idx+1); fo.setAttribute('aria-hidden', 'true');
-          for (let k=leafList.length;k<6;k++){ const sp=document.createElement('div'); sp.className='ct-row'; sp.style.visibility='hidden'; sp.textContent='\u00a0'; leaf.appendChild(sp); }
+          for (let k=leafList.length;k<half;k++){ const sp=document.createElement('div'); sp.className='ct-row'; sp.style.visibility='hidden'; sp.textContent='\u00a0'; leaf.appendChild(sp); }
           leaf.appendChild(fo); return leaf;
         };
         [spreadOrder.slice(0, half), spreadOrder.slice(half)].forEach((leafList, idx) => inner.appendChild(buildLeaf(leafList, idx, window.__ctSpread)));
@@ -1998,7 +2002,7 @@ const template = `<!DOCTYPE html>
             cg.dataset.flipping = '1';
             // 拟物翻页：底层先换成「保留的当前半页 + 目标揭示半页」，
             // 翻页层正面=当前页、背面=目标对应半页，落地即目标跨页，结束重渲染无跳变
-            const target = order.slice(nx * 12, nx * 12 + 12);
+            const target = order.slice(nx * per, nx * per + per);
             const frontIdx = dir > 0 ? 1 : 0;
             const front = inner.children[frontIdx].cloneNode(true);
             const back = buildLeaf(dir > 0 ? target.slice(0, half) : target.slice(half), dir > 0 ? 0 : 1, nx);
