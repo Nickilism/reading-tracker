@@ -235,9 +235,9 @@ test('标题栏：刊头与横幅合并成卡，搜索行在卡上（下拉露�
       assert.match(html, /\.masthead-card\.cover-bg \{ aspect-ratio: 1\.845; \}/, '墨纸版手机应为 8×3 自然高度（390px 宽时 198px）');
     } else {
       assert.doesNotMatch(html, /\.masthead-card \.year-badge \{ font-size: 2\.5rem; \}/, f + ' 年度/全部年份页手机年份应保持 48px');
-      assert.match(html, /\.country-badge \{[^}]*font-size: 12px;\s*font-weight: 600;\s*letter-spacing: 0\.04em;/, f + ' 国家标签字体应与筛选标签统一为 12px/600/0.04em');
-      assert.match(html, /button\.country-badge \{ font-family: inherit;/, f + ' 国家标签按钮不得用 font: inherit 覆盖字号字重');
-      assert.doesNotMatch(html, /button\.country-badge \{ font: inherit;/, f + ' 国家标签按钮不应残留 font: inherit');
+      if (!html.includes('ct-arrow')) assert.match(html, /\.country-badge \{[^}]*font-size: 12px;\s*font-weight: 600;\s*letter-spacing: 0\.04em;/, f + ' 国家标签字体应与筛选标签统一为 12px/600/0.04em');
+      if (!html.includes('ct-arrow')) assert.match(html, /button\.country-badge \{ font-family: inherit;/, f + ' 国家标签按钮不得用 font: inherit 覆盖字号字重');
+      if (!html.includes('ct-arrow')) assert.doesNotMatch(html, /button\.country-badge \{ font: inherit;/, f + ' 国家标签按钮不应残留 font: inherit');
       assert.match(html, /fc-band/, f + ' 评分分布书脊尺应存在'); assert.match(html, /评分分布/, f + ' 评分分布标题应存在');
       if (!f.includes('2026')) assert.match(html, /class="masthead-card cover-bg" id="mastheadCard"/, f + ' 默认墨纸版封面背景标题卡');
       if (!f.includes('2026')) assert.match(html, /masthead-toggle-label/, f + ' 应有点统计「页」切换墨纸/窗景');

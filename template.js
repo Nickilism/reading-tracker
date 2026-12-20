@@ -1815,7 +1815,7 @@ const template = `<!DOCTYPE html>
       tabs.forEach(tab=>tab.addEventListener('click',()=>{
         const k=tab.dataset.k;
         selFilters.has(k)?selFilters.delete(k):selFilters.add(k);
-        ratingRange=null; setHull(); applySearchAndFilter();
+        ratingRange=null; setHull(); render(false); requestAnimationFrame(()=>setTimeout(applySearchAndFilter,0));
       }));
       $('fcRep').addEventListener('click',()=>{
         selFilters.has('report')?selFilters.delete('report'):selFilters.add('report');
