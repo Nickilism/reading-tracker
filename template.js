@@ -388,6 +388,17 @@ const template = `<!DOCTYPE html>
     .ct-row:not(:disabled):active{background:var(--ct-hover)}
     .ct-fo{font-family:'DM Serif Display',Georgia,serif;margin-top:auto;padding-top:2px;text-align:center;font-size:11px;line-height:13px;color:var(--text-muted);user-select:none}
     #countryFoot{margin-top:8px}
+    .ct{perspective:1200px}
+    .ct-edge{position:absolute;top:0;bottom:0;width:30px;z-index:6;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .ct-edge.l{left:0}.ct-edge.r{right:0}
+    .ct-flip{position:absolute;top:5px;bottom:5px;width:calc(50% - 5px);z-index:8;pointer-events:none;transform-style:preserve-3d;background:var(--ct-leaf);box-shadow:0 6px 18px rgba(50,30,10,.35);overflow:hidden}
+    .ct-flip.next{right:5px;transform-origin:left center;animation:ctFlipNext .62s cubic-bezier(.3,.6,.3,1) forwards}
+    .ct-flip.prev{left:5px;transform-origin:right center;animation:ctFlipPrev .62s cubic-bezier(.3,.6,.3,1) forwards}
+    .ct-flip::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28),transparent 45%,rgba(255,255,255,.25) 70%,rgba(0,0,0,.18));animation:ctShade .62s ease forwards}
+    @keyframes ctFlipNext{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+    @keyframes ctFlipPrev{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+    @keyframes ctShade{0%{opacity:.2}50%{opacity:1}100%{opacity:.2}}
+    @media (prefers-reduced-motion:reduce){.ct-flip{display:none}}
     @media (min-width:900px){.ct{padding:6px}.ct-in::before{width:56px}.ct-leaf{padding:8px 32px 6px 26px}.ct-r{padding:8px 26px 6px 32px}.ct-row{padding:8px 6px}.ct-nm{font-size:15px}}
     @media (max-width:380px){.ct-leaf{padding:4px 12px 3px 7px}.ct-r{padding:4px 7px 3px 12px}}
     @media (prefers-reduced-motion:reduce){.ct *,.ct{transition:none!important;animation:none!important}}
@@ -1927,8 +1938,12 @@ const template = `<!DOCTYPE html>
       const cc = {};
       facet('country').forEach(b => { if (b.country) cc[b.country] = (cc[b.country] || 0) + 1; });
       const cg = document.getElementById('country-grid');
-      const order = Object.entries(countryCount).sort((a, b) => (a[0] === '未标注') - (b[0] === '未标注') || b[1] - a[1]);
-      const sig = order.map(([c, n]) => c + ':' + n).join('|');
+      let order = Object.entries(countryCount).sort((a, b) => (a[0] === '未标注') - (b[0] === '未标注') || b[1] - a[1]);
+      if (new URLSearchParams(location.search).has('ctdemo')) { const demo=['法国','德国','意大利','西班牙','俄罗斯','加拿大','澳大利亚','印度','韩国']; demo.forEach((c,i)=>{ if(!order.some(([x])=>x===c)) order.push([c,9-i]); }); }
+      const spreads = Math.max(1, Math.ceil(order.length / 12));
+      window.__ctSpread = Math.min(window.__ctSpread || 0, spreads - 1);
+      const spreadOrder = order.slice(window.__ctSpread * 12, window.__ctSpread * 12 + 12);
+      const sig = order.map(([c, n]) => c + ':' + n).join('|') + '@' + window.__ctSpread;
       if (cg.dataset.sig !== sig) {
         cg.dataset.sig = sig; cg.textContent = '';
         const cd = String(Math.max(...order.map(([, n]) => n), 1)).length;
@@ -1940,8 +1955,8 @@ const template = `<!DOCTYPE html>
           let d='M'+f(P[0]); for(let i=1;i<N;i++) d+=' Q'+f(P[i])+' '+f([(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2]);
           return d+' L'+f(P[N]); })();
         const inner = document.createElement('div'); inner.className = 'ct-in';
-        const half = Math.ceil(order.length / 2);
-        [order.slice(0, half), order.slice(half)].forEach((list, idx) => {
+        const half = 6;
+        [spreadOrder.slice(0, half), spreadOrder.slice(half)].forEach((list, idx) => {
           const leaf = document.createElement('div'); leaf.className = 'ct-leaf' + (idx ? ' ct-r' : '');
           list.forEach(([country]) => {
             const b = document.createElement('button'); b.type = 'button'; b.className = 'ct-row';
@@ -1952,11 +1967,27 @@ const template = `<!DOCTYPE html>
             n.innerHTML = `<svg class="ct-ring" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><path d="${ringD}" pathLength="1"/></svg><b></b>`;
             b.append(nm, dots, n); leaf.appendChild(b);
           });
-          const fo = document.createElement('span'); fo.className = 'ct-fo'; fo.textContent = idx ? 'ii' : 'i'; fo.setAttribute('aria-hidden', 'true');
+          const fo = document.createElement('span'); fo.className = 'ct-fo'; fo.textContent = ['i','ii','iii','iv','v','vi','vii','viii'][window.__ctSpread*2+idx] || (window.__ctSpread*2+idx+1); fo.setAttribute('aria-hidden', 'true');
+          for (let k=list.length;k<6;k++){ const sp=document.createElement('div'); sp.className='ct-row'; sp.style.visibility='hidden'; sp.textContent='\u00a0'; leaf.appendChild(sp); }
           leaf.appendChild(fo); inner.appendChild(leaf);
         });
         cg.appendChild(inner);
-        cg.onclick = e => { const b = e.target.closest('.ct-row'); if (!b || b.disabled) return;
+        if (spreads > 1) {
+          const flipTo = dir => { const nx = window.__ctSpread + dir; if (nx < 0 || nx >= spreads || cg.dataset.flipping) return;
+            const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduced) { window.__ctSpread = nx; updateStats(list); return; }
+            cg.dataset.flipping = '1';
+            const f = document.createElement('div'); f.className = 'ct-flip ' + (dir > 0 ? 'next' : 'prev');
+            f.innerHTML = inner.children[dir > 0 ? 1 : 0].outerHTML; cg.appendChild(f);
+            setTimeout(() => { delete cg.dataset.flipping; window.__ctSpread = nx; updateStats(list); }, 620); };
+          ['l','r'].forEach(side => { const e = document.createElement('button'); e.type='button'; e.className='ct-edge '+side;
+            e.setAttribute('aria-label', side==='r'?'下一页':'上一页'); e.onclick = ev => { ev.stopPropagation(); flipTo(side==='r'?1:-1); }; cg.appendChild(e); });
+          let sx = null;
+          cg.onpointerdown = e => { sx = e.clientX; };
+          cg.onpointerup = e => { if (sx === null) return; const dx = e.clientX - sx; sx = null;
+            if (Math.abs(dx) > 42) { cg.dataset.suppress = '1'; flipTo(dx < 0 ? 1 : -1); setTimeout(()=>delete cg.dataset.suppress, 350); } };
+        }
+        cg.onclick = e => { if (cg.dataset.suppress) return; const b = e.target.closest('.ct-row'); if (!b || b.disabled) return;
           selCountries.has(b.dataset.c) ? selCountries.delete(b.dataset.c) : selCountries.add(b.dataset.c); applySearchAndFilter(); };
       }
       if (selCountries.size) cg.setAttribute('data-has-sel', ''); else cg.removeAttribute('data-has-sel');
@@ -1984,9 +2015,7 @@ const template = `<!DOCTYPE html>
         clearTimeout(window.__crLiveT);
         window.__crLiveT = setTimeout(() => { if (live) live.textContent = pre + val + suf; }, 350);
         const sel = order.map(([c]) => c).filter(c => selCountries.has(c));
-        document.getElementById('countryFoot').textContent = sel.length
-          ? '已选 ' + (sel.length <= 3 ? sel.join('、') : sel.slice(0, 2).join('、') + ' 等 ' + sel.length + ' 国') + ' · 其余淡化'
-          : '页码即本数 · 按全年总数排序';
+        document.getElementById('countryFoot').textContent = '页码即本数';
       }
       const ct = document.getElementById('countryTitle');
       if (ct && !ct.dataset.bound) {
