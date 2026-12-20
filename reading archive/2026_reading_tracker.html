@@ -61,6 +61,7 @@
       --gilt-line: rgba(238,216,158,.85); --veil: rgba(252,250,245,.76);
       --band-shadow: 0 5px 7px -3px rgba(70,48,24,.45),0 1px 0 rgba(255,255,255,.5);
       --lift-shadow: 0 5px 8px -4px rgba(70,48,24,.38); --tip-bg: #fffdf8;
+      --ct-cover:#9A5F47; --ct-leaf:#f5efdf; --ct-edge-a:#ece3cd; --ct-edge-b:#d3c6a6; --ct-gut-a:rgba(88,60,25,.06); --ct-gut-b:rgba(88,60,25,.22); --ct-crease:rgba(88,60,25,.20); --ct-leader:rgba(90,70,40,.45); --ct-hover:rgba(120,90,50,.09); --ct-ring:#B4432F;
       --linen: repeating-linear-gradient(0deg,rgba(0,0,0,.075) 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 1px,transparent 1px 2px);
     }
 
@@ -98,6 +99,7 @@
         --gilt-line: rgba(224,200,140,.75); --veil: rgba(22,22,24,.66);
         --band-shadow: 0 5px 7px -3px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.08);
         --lift-shadow: 0 5px 8px -4px rgba(0,0,0,.7); --tip-bg: #232326;
+        --ct-cover:#85503C; --ct-leaf:#1f1c18; --ct-edge-a:#2d2822; --ct-edge-b:#3b342a; --ct-gut-a:rgba(0,0,0,.28); --ct-gut-b:rgba(0,0,0,.62); --ct-crease:rgba(0,0,0,.70); --ct-leader:rgba(255,255,255,.28); --ct-hover:rgba(255,255,255,.06); --ct-ring:#D4604A;
       }
     }
 
@@ -348,6 +350,36 @@
 
     .country-flag { font-size: 14px; }
     .country-count { font-size: 12px; color: var(--text-muted); font-weight: 600; display: inline-block; min-width: 2.4em; font-variant-numeric: tabular-nums; }
+    /* 国家分布·目录页（紧凑版） */
+    .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .ct{--cd:2;position:relative;padding:5px;border-radius:7px;background-color:var(--ct-cover);background-image:var(--linen);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 5px rgba(50,30,10,.20);transition:background-color .2s ease}
+    .ct-in{position:relative;display:grid;grid-template-columns:1fr 1fr;border-radius:2px;background:var(--ct-leaf);box-shadow:0 0 0 1px var(--ct-edge-a),0 0 0 2px var(--ct-edge-b),0 0 0 3px var(--ct-edge-a);transition:background-color .2s ease}
+    .ct-in::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:30px;transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,transparent,var(--ct-gut-a) 36%,var(--ct-gut-b) 50%,var(--ct-gut-a) 64%,transparent)}
+    .ct-in::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;transform:translateX(-.5px);pointer-events:none;background:var(--ct-crease)}
+    .ct-leaf{display:flex;flex-direction:column;min-width:0;padding:5px 14px 4px 9px}
+    .ct-r{padding:5px 9px 4px 14px}
+    .ct-row{appearance:none;-webkit-appearance:none;background:none;border:0;margin:0 -6px;padding:9px 6px;width:calc(100% + 12px);display:flex;align-items:baseline;text-align:left;font:inherit;color:var(--text);line-height:18px;border-radius:4px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:opacity .2s ease,background-color .15s ease}
+    .ct-row:disabled{color:var(--text);cursor:default}
+    .ct-row:focus{outline:none}
+    .ct-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+    .ct-nm{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Noto Serif SC','Songti SC',serif;font-size:13px;font-weight:500;letter-spacing:.04em}
+    .ct-dots{flex:1 0 8px;height:4px;margin:0 7px 0 6px;background:radial-gradient(circle at 50% 50%,var(--ct-leader) 0 .95px,transparent 1.2px) 0 0/6px 4px repeat-x}
+    .ct-n{position:relative;flex:none;display:inline-block;width:calc(var(--cd)*9px);text-align:right;font-family:Georgia,serif;font-size:14px;font-weight:600;line-height:18px;color:var(--text-secondary)}
+    .ct-n b{display:block;font-weight:inherit;position:relative}
+    .ct-row[aria-pressed="true"] .ct-n{color:var(--text)}
+    .ct-ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);overflow:visible;pointer-events:none}
+    .ct-ring path{fill:none;stroke:var(--ct-ring);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.03;transition:stroke-dashoffset .16s ease-in}
+    .ct-row[aria-pressed="true"] .ct-ring path{stroke-dashoffset:0;transition:stroke-dashoffset .44s cubic-bezier(.35,.6,.25,1)}
+    .ct[data-has-sel] .ct-row:not([aria-pressed="true"]){opacity:.5}
+    .ct .ct-row:disabled,.ct[data-has-sel] .ct-row:disabled{opacity:.35}
+    @media (hover:hover) and (pointer:fine){.ct-row:not(:disabled):hover{background:var(--ct-hover)}}
+    .ct-row:not(:disabled):active{background:var(--ct-hover)}
+    .ct-fo{margin-top:auto;padding-top:2px;text-align:center;font:italic 11px/13px Georgia,serif;color:var(--text-muted);user-select:none}
+    #countryFoot{margin-top:8px}
+    @media (min-width:900px){.ct{padding:6px}.ct-in::before{width:56px}.ct-leaf{padding:8px 32px 6px 26px}.ct-r{padding:8px 26px 6px 32px}.ct-row{padding:10px 6px}.ct-nm{font-size:15px}}
+    @media (max-width:380px){.ct-leaf{padding:4px 12px 3px 7px}.ct-r{padding:4px 7px 3px 12px}}
+    @media (prefers-reduced-motion:reduce){.ct *,.ct{transition:none!important;animation:none!important}}
+
 
     /* ===== Chart ===== */
     .chart-wrap {
@@ -1237,7 +1269,7 @@
     }
       .filter-btn.active .country-count { color: rgba(255,255,255,0.75); }
       .filter-btn[hidden] { display: none; }
-      .country-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; margin-top: -8px; }
+      .country-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; margin-top: -8px; }
     .country-head .section-title { margin-bottom: 0; cursor: pointer; flex: none; }
       @media (min-width: 601px) { .cover-bar .summary-value { font-size: calc(1.05rem + 4px); } }
       @media (min-width: 900px) { .ms-s{height:var(--shelf-h-d,175px)} .ms-s svg{height:19px;max-width:none;transform:scaleX(.85)} .ms-m.on svg{transform:translateY(-3px) scaleX(.85)} }
@@ -1388,8 +1420,9 @@
 
     <!-- ===== Country Stats ===== -->
     <div class="country-section">
-      <div class="country-head"><span class="section-title" id="countryTitle" role="button" tabindex="0" title="点击取消所有选中国家">国家分布</span><span class="ms-r" id="countryReadout" aria-live="polite"></span></div>
-      <div class="country-grid" id="country-grid"></div>
+      <div class="country-head"><span class="section-title" id="countryTitle" role="button" tabindex="0" title="点击取消所有选中国家">国家分布</span><span class="ms-r" id="countryReadout" aria-hidden="true"><span class="ms-rp"></span><b class="ms-rn">0</b><span class="ms-rs"></span></span><span class="vh" id="countryReadoutLive" aria-live="polite" aria-atomic="true"></span></div>
+      <div class="ct" id="country-grid" role="group" aria-label="国家分布，点选国家筛选，可多选"></div>
+      <div class="ms-f" id="countryFoot"></div>
     </div>
 
     <!-- ===== Chart ===== -->
@@ -1882,38 +1915,66 @@
       const cc = {};
       facet('country').forEach(b => { if (b.country) cc[b.country] = (cc[b.country] || 0) + 1; });
       const cg = document.getElementById('country-grid');
-      cg.innerHTML = '';
-      Object.entries(countryCount).sort((a, b) => (a[0] === '未标注') - (b[0] === '未标注') || b[1] - a[1]).forEach(([country]) => {
-        const count = cc[country] || 0;
-        const badge = document.createElement('button');
-        badge.type = 'button';
-        badge.className = 'country-badge';
-        badge.setAttribute('aria-pressed', selCountries.has(country));
-        badge.disabled = !count && !selCountries.has(country);
-        badge.innerHTML = `<span class="country-flag">${COUNTRY_FLAGS[country] || ''}</span>${country}<span class="country-count" data-country="${country}">×0</span>`;
-        badge.onclick = () => { selCountries.has(country) ? selCountries.delete(country) : selCountries.add(country); applySearchAndFilter(); };
-        cg.appendChild(badge);
-        badge.querySelector('.country-count').dataset.rollVal = (window.__countryPrev || {})[country] || 0; (window.__countryPrev = window.__countryPrev || {})[country] = count; rollTextNum(badge.querySelector('.country-count'), count, v => `×${v}`);
+      const order = Object.entries(countryCount).sort((a, b) => (a[0] === '未标注') - (b[0] === '未标注') || b[1] - a[1]);
+      const sig = order.map(([c, n]) => c + ':' + n).join('|');
+      if (cg.dataset.sig !== sig) {
+        cg.dataset.sig = sig; cg.textContent = '';
+        const cd = String(Math.max(...order.map(([, n]) => n), 1)).length;
+        cg.style.setProperty('--cd', cd);
+        const W = cd * 9 + 12, H = 26;
+        const ringD = (() => { const cx=W/2,cy=H/2,rx=W/2-2.4,ry=H/2-2.6,N=44,P=[];
+          for (let i=0;i<=N;i++){const th=-2.35+i/N*Math.PI*2*1.07,s=.955+.075*i/N+.018*Math.sin(th*3+1.2);P.push([cx+rx*s*Math.cos(th),cy+ry*s*Math.sin(th)]);}
+          const f=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+          let d='M'+f(P[0]); for(let i=1;i<N;i++) d+=' Q'+f(P[i])+' '+f([(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2]);
+          return d+' L'+f(P[N]); })();
+        const inner = document.createElement('div'); inner.className = 'ct-in';
+        const half = Math.ceil(order.length / 2);
+        [order.slice(0, half), order.slice(half)].forEach((list, idx) => {
+          const leaf = document.createElement('div'); leaf.className = 'ct-leaf' + (idx ? ' ct-r' : '');
+          list.forEach(([country]) => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'ct-row';
+            b.dataset.c = country; b.setAttribute('aria-pressed', 'false');
+            const nm = document.createElement('span'); nm.className = 'ct-nm'; nm.textContent = country; nm.title = country;
+            const dots = document.createElement('i'); dots.className = 'ct-dots'; dots.setAttribute('aria-hidden', 'true');
+            const n = document.createElement('span'); n.className = 'ct-n';
+            n.innerHTML = `<svg class="ct-ring" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><path d="${ringD}" pathLength="1"/></svg><b></b>`;
+            b.append(nm, dots, n); leaf.appendChild(b);
+          });
+          const fo = document.createElement('span'); fo.className = 'ct-fo'; fo.textContent = idx ? 'iii' : 'ii'; fo.setAttribute('aria-hidden', 'true');
+          leaf.appendChild(fo); inner.appendChild(leaf);
+        });
+        cg.appendChild(inner);
+        cg.onclick = e => { const b = e.target.closest('.ct-row'); if (!b || b.disabled) return;
+          selCountries.has(b.dataset.c) ? selCountries.delete(b.dataset.c) : selCountries.add(b.dataset.c); applySearchAndFilter(); };
+      }
+      if (selCountries.size) cg.setAttribute('data-has-sel', ''); else cg.removeAttribute('data-has-sel');
+      cg.querySelectorAll('.ct-row').forEach(r => {
+        const c = r.dataset.c, count = cc[c] || 0, on = selCountries.has(c);
+        r.setAttribute('aria-pressed', on); r.disabled = !count && !on;
+        r.setAttribute('aria-label', c + ' ' + count + ' 本');
+        const bEl = r.querySelector('b');
+        if (bEl.dataset.rollVal === undefined) { bEl.textContent = count; bEl.dataset.rollVal = count; }
+        else rollTextNum(bEl, count, v => `${v}`);
       });
       const cr = document.getElementById('countryReadout');
       if (cr) {
         const distinct = new Set(facet('country').map(b => b.country).filter(c => c && c !== '未标注')).size;
-        const crVal = selCountries.size ? list.length : distinct;
-        const crFrom = parseInt(cr.dataset.val || '0', 10);
-        cr.innerHTML = selCountries.size
-          ? (selCountries.size === 1 ? [...selCountries][0] : `已选${selCountries.size}个国家`) + ` <b>${crFrom}</b>本`
-          : `${(selMonths.size || searchQuery || selFilters.size) ? '当前' : '全年'}<b>${crFrom}</b>国`;
-        cr.dataset.val = crVal;
-        const crB = cr.querySelector('b');
-        if (crB && crFrom !== crVal && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          const t0 = performance.now();
-          const stepCr = now => {
-            const k = Math.max(0, Math.min(1, (now - t0) / 500));
-            crB.textContent = Math.round(crFrom + (crVal - crFrom) * (1 - Math.pow(1 - k, 3)));
-            if (k < 1 && cr.dataset.val == crVal) requestAnimationFrame(stepCr);
-          };
-          requestAnimationFrame(stepCr);
-        } else if (crB) crB.textContent = crVal;
+        const pre = selCountries.size ? (selCountries.size === 1 ? [...selCountries][0] : `已选${selCountries.size}个国家`)
+          : ((selMonths.size || searchQuery || selFilters.size || ratingRange) ? '当前' : '全年');
+        const suf = selCountries.size ? '本' : '国';
+        const val = selCountries.size ? list.length : distinct;
+        cr.querySelector('.ms-rp').textContent = pre;
+        cr.querySelector('.ms-rs').textContent = suf;
+        const rn = cr.querySelector('.ms-rn');
+        if (rn.dataset.rollVal === undefined) { rn.textContent = val; rn.dataset.rollVal = val; }
+        else rollTextNum(rn, val, v => `${v}`);
+        const live = document.getElementById('countryReadoutLive');
+        clearTimeout(window.__crLiveT);
+        window.__crLiveT = setTimeout(() => { if (live) live.textContent = pre + val + suf; }, 350);
+        const sel = order.map(([c]) => c).filter(c => selCountries.has(c));
+        document.getElementById('countryFoot').textContent = sel.length
+          ? '已选 ' + (sel.length <= 3 ? sel.join('、') : sel.slice(0, 2).join('、') + ' 等 ' + sel.length + ' 国') + ' · 其余淡化'
+          : '页码即本数 · 按全年总数排序';
       }
       const ct = document.getElementById('countryTitle');
       if (ct && !ct.dataset.bound) {
