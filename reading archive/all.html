@@ -1362,13 +1362,14 @@
     .ys-f{font-size:11px;color:var(--text-muted);margin-top:14px;text-align:right}
     html[data-theme="dark"] .ys-y,html[data-theme="dark"] .ys-n{color:#8a857f}
     @media (prefers-reduced-motion:reduce){.ys-book,.ys-rb{transition:none}}
-      @media (max-width: 600px) { .year-badge { display: none; } }
+      
       @media (min-width: 601px) { .cover-bar .summary-value { font-size: calc(1.05rem + 4px); } }
         .panel-read-time{font-size:12px;color:var(--text-muted);margin:-4px 0 10px}
     .book-title{cursor:pointer}
       .global-summary{touch-action:none}
       .panel-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.panel-title-row .panel-report-btn{margin:0;white-space:nowrap;font-size:11px;padding:1px 8px}      button{-webkit-tap-highlight-color:transparent}
           .footer-quote{text-transform:none;letter-spacing:normal;font-family:UnifrakturMaguntia,Georgia,serif;font-size:26px;line-height:1.25;color:var(--text-secondary);text-align:center;margin:0}.footer-quote small{display:block;font-style:normal;letter-spacing:.25em;font-size:10px;color:var(--text-muted);margin-top:8px}
+      @media (max-width: 600px) { .year-badge { display: none; } }
       .title-block p.subtitle,.title-block p#subtitle{font-family:'DM Serif Display',Georgia,serif}
       a.year-badge{z-index:6;pointer-events:auto}
       html{scroll-behavior:smooth}
@@ -1421,7 +1422,7 @@
     .fc-tab.on .fc-tag{transform:scaleY(1);animation:fcGrow .5s cubic-bezier(.25,.8,.35,1) both}
     @keyframes fcGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
     .fc-tabs.has .fc-tab:not(.on){opacity:.55;filter:saturate(.45)}
-    .fc-rep{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;margin-top:16px;padding-top:13px;border-top:1px dashed var(--border-strong);cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .fc-rep+.fc-rep{border-top:0;margin-top:4px;padding-top:4px}.fc-rep{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;margin-top:16px;padding-top:13px;border-top:1px dashed var(--border-strong);cursor:pointer;-webkit-tap-highlight-color:transparent}
     .fc-rep:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     .fc-rep svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--text-secondary);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s}
     .fc-rep .fc-rl{font-size:13px;font-weight:700;color:var(--text);font-family:"Songti SC","Noto Serif SC",serif}
