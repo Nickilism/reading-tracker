@@ -62,6 +62,7 @@
       --gilt-line: rgba(238,216,158,.85); --veil: rgba(252,250,245,.76);
       --band-shadow: 0 5px 7px -3px rgba(70,48,24,.45),0 1px 0 rgba(255,255,255,.5);
       --lift-shadow: 0 5px 8px -4px rgba(70,48,24,.38); --tip-bg: #fffdf8;
+      --ct-cover:#9A5F47; --ct-leaf:#f5efdf; --ct-edge-a:#ece3cd; --ct-edge-b:#d3c6a6; --ct-gut-a:rgba(88,60,25,.06); --ct-gut-b:rgba(88,60,25,.22); --ct-crease:rgba(88,60,25,.20); --ct-leader:rgba(90,70,40,.45); --ct-hover:rgba(120,90,50,.09); --ct-ring:#B4432F;
       --linen: repeating-linear-gradient(0deg,rgba(0,0,0,.075) 0 1px,transparent 1px 2px),repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 1px,transparent 1px 2px);
     }
 
@@ -99,6 +100,7 @@
         --accent-soft: rgba(91, 164, 240, 0.10);
         --stat-num: rgba(255, 255, 255, 0.88);
         --stat-label: rgba(255, 255, 255, 0.38);
+        --ct-cover:#85503C; --ct-leaf:#1f1c18; --ct-edge-a:#2d2822; --ct-edge-b:#3b342a; --ct-gut-a:rgba(0,0,0,.28); --ct-gut-b:rgba(0,0,0,.62); --ct-crease:rgba(0,0,0,.70); --ct-leader:rgba(255,255,255,.28); --ct-hover:rgba(255,255,255,.06); --ct-ring:#D4604A;
       }
     }
 
@@ -369,39 +371,51 @@
       margin-bottom: 1rem;
     }
 
-    .country-grid {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .country-badge {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 9999px;
-      padding: 5px 14px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: var(--text);
-      transition: all 0.15s;
-      cursor: default;
-    }
-
-    .country-badge:focus { outline: none; }
-    .country-badge:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    @media (hover: hover) and (pointer: fine) {
-    .country-badge:hover {
-      box-shadow: var(--card-shadow-hover);
-      transform: translateY(-1px);
-    }
-    }
-
-    .country-flag { font-size: 14px; }
-    .country-count { font-size: 12px; color: var(--text-muted); font-weight: 600; display: inline-block; min-width: 2.4em; font-variant-numeric: tabular-nums; }
+    /* 国家分布·目录页（紧凑版） */
+    .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .ct{--cd:2;position:relative;padding:5px;border-radius:7px;background-color:var(--ct-cover);background-image:var(--linen);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 5px rgba(50,30,10,.20);transition:background-color .2s ease}
+    .ct-in{position:relative;display:grid;grid-template-columns:1fr 1fr;border-radius:2px;background:var(--ct-leaf);box-shadow:0 0 0 1px var(--ct-edge-a),0 0 0 2px var(--ct-edge-b),0 0 0 3px var(--ct-edge-a);transition:background-color .2s ease}
+    .ct-in::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:30px;transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,transparent,var(--ct-gut-a) 36%,var(--ct-gut-b) 50%,var(--ct-gut-a) 64%,transparent)}
+    .ct-in::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;transform:translateX(-.5px);pointer-events:none;background:var(--ct-crease)}
+    .ct-leaf{display:flex;flex-direction:column;min-width:0;padding:5px 14px 4px 9px}
+    .ct-r{padding:5px 9px 4px 14px}
+    .ct-row{appearance:none;-webkit-appearance:none;background:none;border:0;margin:0 -6px;padding:7px 6px;width:calc(100% + 12px);display:flex;align-items:baseline;text-align:left;font:inherit;color:var(--text);line-height:18px;border-radius:4px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:opacity .2s ease,background-color .15s ease}
+    .ct-row:disabled{color:var(--text);cursor:default}
+    .ct-row:focus{outline:none}
+    .ct-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+    .ct-nm{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Noto Serif SC','Songti SC',serif;font-size:13px;font-weight:500;letter-spacing:.04em}
+    .ct-dots{flex:1 0 8px;height:4px;margin:0 7px 0 6px;background:radial-gradient(circle at 50% 50%,var(--ct-leader) 0 .95px,transparent 1.2px) 0 0/6px 4px repeat-x}
+    .ct-n{position:relative;flex:none;display:inline-block;width:calc(var(--cd)*9px);text-align:right;font-family:Georgia,serif;font-size:14px;font-weight:600;line-height:18px;color:var(--text-secondary)}
+    .ct-n b{display:block;font-weight:inherit;position:relative}
+    .ct-row[aria-pressed="true"] .ct-n{color:var(--text)}
+    .ct-ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);overflow:visible;pointer-events:none}
+    .ct-ring path{fill:none;stroke:var(--ct-ring);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.03;transition:stroke-dashoffset .16s ease-in}
+    .ct-row[aria-pressed="true"] .ct-ring path{stroke-dashoffset:0;transition:stroke-dashoffset .44s cubic-bezier(.35,.6,.25,1)}
+    .ct[data-has-sel] .ct-row:not([aria-pressed="true"]){opacity:.5}
+    .ct .ct-row:disabled,.ct[data-has-sel] .ct-row:disabled{opacity:.35}
+    @media (hover:hover) and (pointer:fine){.ct-row:not(:disabled):hover{background:var(--ct-hover)}}
+    .ct-row:not(:disabled):active{background:var(--ct-hover)}
+    .ct-fo{font-family:'DM Serif Display',Georgia,serif;margin-top:auto;padding-top:2px;text-align:center;font-size:11px;line-height:13px;color:var(--text-muted);user-select:none}
+    #countryFoot{margin-top:8px}
+    .ct{perspective:1200px}
+    .ct-arrow{position:absolute;right:10px;bottom:6px;z-index:3;color:var(--text-muted);font-size:14px;pointer-events:none;animation:ctNudge 1.8s ease-in-out infinite}@keyframes ctNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@media (prefers-reduced-motion:reduce){.ct-arrow{animation:none}}.ct-edge{position:absolute;top:0;bottom:0;width:30px;z-index:6;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .ct-edge.l{left:0}.ct-edge.r{right:0}
+    .ct-flip{position:absolute;top:5px;bottom:5px;width:calc(50% - 5px);z-index:8;pointer-events:none;transform-style:preserve-3d}
+    .ct-flip.next{right:5px;transform-origin:left center;animation:ctFlipNext .62s cubic-bezier(.3,.6,.3,1) forwards}
+    .ct-flip.prev{left:5px;transform-origin:right center;animation:ctFlipPrev .62s cubic-bezier(.3,.6,.3,1) forwards}
+    .ct-face{position:absolute;inset:0;background:var(--ct-leaf);box-shadow:0 6px 18px rgba(50,30,10,.35);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+    .ct-face .ct-leaf{height:100%}
+    .ct-back{transform:rotateY(180deg)}
+    .ct-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.28),transparent 45%,rgba(255,255,255,.25) 70%,rgba(0,0,0,.18));animation:ctShade .62s ease forwards}
+    @keyframes ctFlipNext{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+    @keyframes ctFlipPrev{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+    @keyframes ctShade{0%{opacity:.2}50%{opacity:1}100%{opacity:.2}}
+    @media (prefers-reduced-motion:reduce){.ct-flip{display:none}}
+    @media (min-width:900px){.ct{padding:6px}.ct-flip{top:6px;bottom:6px;width:calc(50% - 6px)}.ct-flip.next{right:6px}.ct-flip.prev{left:6px}.ct-in::before{width:56px}.ct-leaf{padding:8px 32px 6px 26px}.ct-r{padding:8px 26px 6px 32px}.ct-row{padding:8px 6px}.ct-nm{font-size:15px}}
+    @media (max-width:380px){.ct-leaf{padding:4px 12px 3px 7px}.ct-r{padding:4px 7px 3px 12px}}
+    @media (prefers-reduced-motion:reduce){.ct *,.ct{transition:none!important;animation:none!important}}
+    .country-section .country-head { align-items: baseline; margin-bottom: 12px; margin-top: -8px; }
+    .ms-f{font-size:11px;color:var(--text-muted);margin-top:10px;text-align:right}
 
     /* ===== Chart ===== */
     .chart-wrap {
@@ -1207,10 +1221,6 @@
     .summary-value { font-family: 'DM Serif Display', serif; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
     .unit { font-family: 'DM Serif Display', 'Noto Serif SC', serif; font-size: 0.75em; font-weight: 900; }
 
-    button.country-badge { font-family: inherit; color: inherit; cursor: pointer; }
-    button.country-badge[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.country-badge[aria-pressed="true"] .country-count { color: #fff; }
-    button.country-badge:disabled { opacity: .35; cursor: default; }
     #yearChart { cursor: pointer; }
     #clearPicked { border-color: var(--accent); color: var(--accent); }
 
@@ -1326,12 +1336,8 @@
     .cover-item.wall-leaving { position: absolute; pointer-events: none; z-index: 1; }
   
     @media (max-width: 520px) {
-      .country-grid { gap: 6px; }
-      .country-badge { padding: 4px 8px; gap: 3px; font-size: 11.5px; }
-      .country-count { min-width: 1.6em; }
       .filter-btn { padding: 4px 8px; gap: 3px; font-size: 11.5px; }
     }
-      .filter-btn.active .country-count { color: rgba(255,255,255,0.75); }
       .filter-btn[hidden] { display: none; }
       .ms-r{font-family:"Songti SC","Noto Serif SC",serif;font-size:13px;color:var(--text-muted);white-space:nowrap;line-height:1;margin-top:-6px}
     .ms-r b{font-size:30px;font-weight:600;color:var(--text);margin:0 3px}
@@ -1516,8 +1522,9 @@
 
     <!-- ===== Country Stats ===== -->
     <div class="country-section">
-      <div class="country-head"><span class="section-title" id="countryTitle" role="button" tabindex="0" title="点击取消所有选中国家">国家分布</span><span class="ms-r" id="countryReadout" aria-live="polite"></span></div>
-      <div class="country-grid" id="country-grid"></div>
+      <div class="country-head"><span class="section-title" id="countryTitle" role="button" tabindex="0" title="点击取消所有选中国家">国家分布</span><span class="ms-r" id="countryReadout" aria-hidden="true"><span class="ms-rp"></span><b class="ms-rn">0</b><span class="ms-rs"></span></span><span class="vh" id="countryReadoutLive" aria-live="polite" aria-atomic="true"></span></div>
+      <div class="ct" id="country-grid" role="group" aria-label="国家分布，点选国家筛选，可多选"></div>
+      <div class="ms-f" id="countryFoot"></div>
     </div>
 
     <!-- ===== Chart ===== -->
@@ -1746,7 +1753,7 @@
       tabs.forEach(tab=>tab.addEventListener('click',()=>{
         const k=tab.dataset.k;
         selFilters.has(k)?selFilters.delete(k):selFilters.add(k);
-        ratingRange=null; setHull(); applySearchAndFilter();
+        ratingRange=null; setHull(); render(false); requestAnimationFrame(()=>setTimeout(applySearchAndFilter,0));
       }));
       $('fcTop').addEventListener('click',()=>{
         selFilters.has('top10')?selFilters.delete('top10'):selFilters.add('top10');
@@ -1952,25 +1959,108 @@
     }
 
     // ===== 统计计算 =====
-    function renderCountryGrid() {
+    // 国家分布·目录页（移植自 template.js 年度页：每跨页12国、拟物翻页、朱笔圈点、页码即本数）
+    function renderCountryGrid(list) {
       const cc = {};
-      facet('country').forEach(function (b) { if (b.country) cc[b.country] = (cc[b.country] || 0) + 1; });
-      const cg = $('country-grid');
-      cg.innerHTML = '';
-      countryOrder.forEach(function (country) {
-        const count = cc[country] || 0;
-        const badge = document.createElement('button');
-        badge.type = 'button';
-        badge.className = 'country-badge';
-        badge.setAttribute('aria-pressed', selCountries.has(country));
-        badge.disabled = !count && !selCountries.has(country);
-        badge.innerHTML = '<span class="country-flag">' + (COUNTRY_FLAGS[country] || '') + '</span>' + country + '<span class="country-count">×' + count + '</span>';
-        badge.onclick = function () {
-          if (selCountries.has(country)) selCountries.delete(country); else selCountries.add(country);
-          applySearchAndFilter();
-        };
-        cg.appendChild(badge);
+      facet('country').forEach(b => { if (b.country) cc[b.country] = (cc[b.country] || 0) + 1; });
+      const cg = document.getElementById('country-grid');
+      const fullCc = {}; allBooks.forEach(b => { if (b.country) fullCc[b.country] = (fullCc[b.country] || 0) + 1; });
+      const order = countryOrder.map(c => [c, fullCc[c] || 0]); // 固定顺序（全量降序、未标注最后，buildFilters 建）；本数走 facet
+      const spreads = Math.max(1, Math.ceil(order.length / 12));
+      window.__ctSpread = Math.min(window.__ctSpread || 0, spreads - 1);
+      const spreadOrder = order.slice(window.__ctSpread * 12, window.__ctSpread * 12 + 12);
+      const sig = order.map(([c, n]) => c + ':' + n).join('|') + '@' + window.__ctSpread;
+      const fillRows = root => root.querySelectorAll('.ct-row').forEach(r => {
+        if (!r.dataset.c) return;
+        const c = r.dataset.c, count = cc[c] || 0, on = selCountries.has(c);
+        r.setAttribute('aria-pressed', on); r.disabled = !count && !on;
+        r.setAttribute('aria-label', c + ' ' + count + ' 本');
+        const bEl = r.querySelector('b');
+        if (!bEl) return;
+        if (bEl.dataset.rollVal === undefined) { bEl.textContent = count; bEl.dataset.rollVal = count; }
+        else rollTextNum(bEl, count, v => `${v}`);
       });
+      window.__ctList = list; window.__ctFillRows = fillRows; // 翻页闭包在建页时绑定，读数/本数须取最新一轮
+      if (cg.dataset.sig !== sig) {
+        cg.dataset.sig = sig; cg.textContent = '';
+        const cd = String(Math.max(...order.map(([, n]) => n), 1)).length;
+        cg.style.setProperty('--cd', cd);
+        const W = cd * 9 + 12, H = 26;
+        const ringD = (() => { const cx=W/2,cy=H/2,rx=W/2-2.4,ry=H/2-2.6,N=44,P=[];
+          for (let i=0;i<=N;i++){const th=-2.35+i/N*Math.PI*2*1.07,s=.955+.075*i/N+.018*Math.sin(th*3+1.2);P.push([cx+rx*s*Math.cos(th),cy+ry*s*Math.sin(th)]);}
+          const f=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+          let d='M'+f(P[0]); for(let i=1;i<N;i++) d+=' Q'+f(P[i])+' '+f([(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2]);
+          return d+' L'+f(P[N]); })();
+        const inner = document.createElement('div'); inner.className = 'ct-in';
+        const half = 6;
+        const buildLeaf = (leafList, idx, spreadIdx) => {
+          const leaf = document.createElement('div'); leaf.className = 'ct-leaf' + (idx ? ' ct-r' : '');
+          leafList.forEach(([country]) => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'ct-row';
+            b.dataset.c = country; b.setAttribute('aria-pressed', 'false');
+            const nm = document.createElement('span'); nm.className = 'ct-nm'; nm.textContent = country; nm.title = country;
+            const dots = document.createElement('i'); dots.className = 'ct-dots'; dots.setAttribute('aria-hidden', 'true');
+            const n = document.createElement('span'); n.className = 'ct-n';
+            n.innerHTML = `<svg class="ct-ring" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><path d="${ringD}" pathLength="1"/></svg><b></b>`;
+            b.append(nm, dots, n); leaf.appendChild(b);
+          });
+          const fo = document.createElement('span'); fo.className = 'ct-fo'; fo.textContent = ['i','ii','iii','iv','v','vi','vii','viii'][spreadIdx*2+idx] || (spreadIdx*2+idx+1); fo.setAttribute('aria-hidden', 'true');
+          for (let k=leafList.length;k<6;k++){ const sp=document.createElement('div'); sp.className='ct-row'; sp.style.visibility='hidden'; sp.textContent='\u00a0'; leaf.appendChild(sp); }
+          leaf.appendChild(fo); return leaf;
+        };
+        [spreadOrder.slice(0, half), spreadOrder.slice(half)].forEach((leafList, idx) => inner.appendChild(buildLeaf(leafList, idx, window.__ctSpread)));
+        cg.appendChild(inner);
+        if (spreads > 1) {
+          const flipTo = dir => { const nx = window.__ctSpread + dir; if (nx < 0 || nx >= spreads || cg.dataset.flipping) return;
+            const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduced) { window.__ctSpread = nx; updateStats(window.__ctList || list); return; }
+            cg.dataset.flipping = '1';
+            // 拟物翻页：底层先换成「保留的当前半页 + 目标揭示半页」，
+            // 翻页层正面=当前页、背面=目标对应半页，落地即目标跨页，结束重渲染无跳变
+            const target = order.slice(nx * 12, nx * 12 + 12);
+            const frontIdx = dir > 0 ? 1 : 0;
+            const front = inner.children[frontIdx].cloneNode(true);
+            const back = buildLeaf(dir > 0 ? target.slice(0, half) : target.slice(half), dir > 0 ? 0 : 1, nx);
+            const under = buildLeaf(dir > 0 ? target.slice(half) : target.slice(0, half), frontIdx, nx);
+            inner.replaceChild(under, inner.children[frontIdx]);
+            const f = document.createElement('div'); f.className = 'ct-flip ' + (dir > 0 ? 'next' : 'prev');
+            const ff = document.createElement('div'); ff.className = 'ct-face'; ff.appendChild(front);
+            const bf = document.createElement('div'); bf.className = 'ct-face ct-back'; bf.appendChild(back);
+            f.append(ff, bf); cg.appendChild(f);
+            (window.__ctFillRows || fillRows)(cg);
+            if (typeof ar !== 'undefined') ar.textContent = nx < spreads - 1 ? '›' : '‹';
+            setTimeout(() => { delete cg.dataset.flipping; window.__ctSpread = nx; updateStats(window.__ctList || list); }, 620); };
+          ['l','r'].forEach(side => { const e = document.createElement('button'); e.type='button'; e.className='ct-edge '+side;
+            e.setAttribute('aria-label', side==='r'?'下一页':'上一页'); e.onclick = ev => { ev.stopPropagation(); flipTo(side==='r'?1:-1); }; cg.appendChild(e); });
+          const ar=document.createElement('span');ar.className='ct-arrow';ar.setAttribute('aria-hidden','true');ar.textContent=window.__ctSpread<spreads-1?'›':'‹';cg.appendChild(ar);
+          let sx = null;
+          cg.onpointerdown = e => { sx = e.clientX; };
+          cg.onpointerup = e => { if (sx === null) return; const dx = e.clientX - sx; sx = null;
+            if (Math.abs(dx) > 42) { cg.dataset.suppress = '1'; flipTo(dx < 0 ? 1 : -1); setTimeout(()=>delete cg.dataset.suppress, 350); } };
+        }
+        cg.onclick = e => { if (cg.dataset.suppress) return; const b = e.target.closest('.ct-row'); if (!b || b.disabled) return;
+          selCountries.has(b.dataset.c) ? selCountries.delete(b.dataset.c) : selCountries.add(b.dataset.c); applySearchAndFilter(); };
+      }
+      if (selCountries.size) cg.setAttribute('data-has-sel', ''); else cg.removeAttribute('data-has-sel');
+      fillRows(cg);
+      const cr = document.getElementById('countryReadout');
+      if (cr) {
+        const distinct = new Set(facet('country').map(b => b.country).filter(c => c && c !== '未标注')).size;
+        const pre = selCountries.size ? (selCountries.size === 1 ? [...selCountries][0] : `已选${selCountries.size}个国家`)
+          : ((selYears.size || searchQuery || selFilters.size || ratingRange) ? '当前' : '总计');
+        const suf = selCountries.size ? '本' : '国';
+        const val = selCountries.size ? list.length : distinct;
+        cr.querySelector('.ms-rp').textContent = pre;
+        cr.querySelector('.ms-rs').textContent = suf;
+        const rn = cr.querySelector('.ms-rn');
+        if (rn.dataset.rollVal === undefined) { rn.textContent = val; rn.dataset.rollVal = val; }
+        else rollTextNum(rn, val, v => `${v}`);
+        const live = document.getElementById('countryReadoutLive');
+        clearTimeout(window.__crLiveT);
+        window.__crLiveT = setTimeout(() => { if (live) live.textContent = pre + val + suf; }, 350);
+        const sel = order.map(([c]) => c).filter(c => selCountries.has(c));
+        document.getElementById('countryFoot').textContent = sel.length ? sel.length>3 ? '页码即本数 · 已选' + sel[0] + '等' + sel.length + '国' : '页码即本数 · 已选' + sel.join('、') : '页码即本数';
+      }
     }
 
     let statsShown = null, statsAnim = null;
@@ -2020,16 +2110,7 @@
         pages: list.reduce(function (s, b) { return s + (parseInt(b.pages, 10) || 0); }, 0),
         countries: new Set(list.map(function (b) { return b.country; }).filter(function (c) { return c && c !== '未标注'; })).size
       });
-      renderCountryGrid();
-      const cr = $('countryReadout');
-      if (cr) {
-        const distinct = new Set(facet('country').map(function (b) { return b.country; }).filter(function (c) { return c && c !== '未标注'; })).size;
-        const crVal = selCountries.size ? list.length : distinct;
-        cr.innerHTML = selCountries.size
-          ? (selCountries.size === 1 ? [...selCountries][0] : '已选' + selCountries.size + '个国家') + ' <b>0</b>本'
-          : ((selYears.size || searchQuery || selFilters.size) ? '当前' : '总计') + '<b>0</b>国';
-        cr.querySelector('b').dataset.rollVal = cr.dataset.val || 0; cr.dataset.val = crVal; rollTextNum(cr.querySelector('b'), crVal, function (v) { return v; });
-      }
+      renderCountryGrid(list);
       const yr = $('yearReadout');
       if (yr) {
         const yrVal = selYears.size ? list.length : facet('year').length;
