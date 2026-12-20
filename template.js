@@ -1699,10 +1699,10 @@ const template = `<!DOCTYPE html>
         el._raf=requestAnimationFrame(step);
       }
       // 书签物理：悬挂摆，静止停 rAF
-      const mk=el=>({el,rb:el.querySelector('.fc-rb'),x:0,tx:0,pv:0,ang:0,av:0,init:false});
-      const kn={lo:mk(kLo),hi:mk(kHi)};
+      const mk=(el,off)=>({el,rb:el.querySelector('.fc-rb'),x:0,tx:0,pv:0,ang:0,av:0,init:false,off});
+      const kn={lo:mk(kLo,7),hi:mk(kHi,-7)};
       let running=false,last=0;
-      const paint=o=>{o.el.style.transform='translateX('+o.x.toFixed(2)+'px)';o.rb.style.transform='rotate('+o.ang.toFixed(2)+'deg)';};
+      const paint=o=>{o.el.style.transform='translateX('+(o.x+o.off).toFixed(2)+'px)';o.rb.style.transform='rotate('+o.ang.toFixed(2)+'deg)';};
       function kick(){if(!running){running=true;last=performance.now();requestAnimationFrame(tick);}}
       function tick(now){
         const dt=Math.min(.033,Math.max(.001,(now-last)/1000)); last=now;
