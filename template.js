@@ -1270,7 +1270,7 @@ const template = `<!DOCTYPE html>
     .fc-scale{position:relative;height:14px;margin:0 8px 8px;font:11px/14px Georgia,"Times New Roman",serif;color:var(--text-muted)}
     .fc-scale span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
     .fc-scale .fc-l{transform:none}.fc-scale .fc-r{transform:translateX(-100%)}
-    .fc-wrap{position:relative;z-index:0;height:52px;margin:0 8px;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+    .fc-wrap{position:relative;z-index:0;height:64px;margin:0 8px;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none}
     .fc-band{position:absolute;left:0;right:0;top:0;height:20px;z-index:2;border-radius:6px;overflow:hidden;display:flex;box-shadow:var(--band-shadow)}
     .fc-seg{height:100%;background:var(--linen),linear-gradient(rgba(255,255,255,.1),rgba(0,0,0,.1)),var(--c)}
     .fc-seg.low{flex:20 0 0;--c:var(--cloth-low)}.fc-seg.mid{flex:5 0 0;--c:var(--cloth-mid)}.fc-seg.high{flex:16 0 0;--c:var(--cloth-high)}
