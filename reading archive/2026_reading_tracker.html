@@ -1270,7 +1270,7 @@
     .fc-hub{position:absolute;top:0;bottom:0;width:6px;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.32),rgba(255,255,255,.2) 32%,rgba(255,255,255,.02) 68%,rgba(0,0,0,.34));box-shadow:inset 1px 0 0 var(--gilt-line),inset -1px 0 0 var(--gilt-line)}
     .fc-hub.h1{left:calc(48.78% - 3px)}.fc-hub.h2{left:calc(60.98% - 3px)}
     .fc-veil{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--veil);transition:left .32s ease,width .32s ease;pointer-events:none}
-    .fc-stitch{position:absolute;top:24px;height:2px;left:0;width:0;z-index:0;pointer-events:none;transition:left .32s ease,width .32s ease,opacity .3s;background:repeating-linear-gradient(90deg,var(--ribbon) 0 4px,transparent 4px 7px);border-radius:1px;opacity:.85}
+    .fc-stitch{display:none;position:absolute;top:24px;height:2px;left:0;width:0;z-index:0;pointer-events:none;transition:left .32s ease,width .32s ease,opacity .3s;background:repeating-linear-gradient(90deg,var(--ribbon) 0 4px,transparent 4px 7px);border-radius:1px;opacity:.85}
     .fc-wrap.idle .fc-stitch{opacity:.3}
     .fc-wrap.drag .fc-veil,.fc-wrap.drag .fc-stitch{transition:none}
     .fc-knob{position:absolute;top:10px;left:0;width:14px;height:40px;margin-left:-7px;z-index:1;pointer-events:none;will-change:transform;filter:drop-shadow(0 2px 1.5px rgba(40,16,8,.32))}
@@ -1767,7 +1767,7 @@
         else{fcB=Math.min(FC_N,Math.max(c,fcA+1));kn.hi.tx=Math.max(x,(fcA+1)/FC_N*W);}
         syncRange();
         const key=fcA+'-'+fcB;
-        if(key!==moveTo._k){moveTo._k=key;applySearchAndFilter();}
+        if(key!==moveTo._k){moveTo._k=key;clearTimeout(moveTo._t);moveTo._t=setTimeout(applySearchAndFilter,150);}
       }
       wrap.addEventListener('pointerdown',e=>{
         if(e.button!==undefined&&e.button!==0) return;
@@ -1781,7 +1781,7 @@
         moveTo(e);
       });
       wrap.addEventListener('pointermove',e=>{if(fcDrag)moveTo(e);});
-      const end=()=>{if(!fcDrag)return;fcDrag=null;wrap.classList.remove('drag');kLo.classList.remove('on');kHi.classList.remove('on');render(false);};
+      const end=()=>{if(!fcDrag)return;clearTimeout(moveTo._t);applySearchAndFilter();fcDrag=null;wrap.classList.remove('drag');kLo.classList.remove('on');kHi.classList.remove('on');render(false);};
       wrap.addEventListener('pointerup',end);
       wrap.addEventListener('pointercancel',end);
       [[kLo,'lo'],[kHi,'hi']].forEach(([el,k])=>el.addEventListener('keydown',e=>{
