@@ -1777,7 +1777,7 @@ const template = `<!DOCTYPE html>
         const x=rawX(e), c=Math.round(x/W*FC_N);
         if(fcDrag==='lo'){fcA=Math.max(0,Math.min(c,fcB-1));kn.lo.tx=Math.min(x,(fcB-1)/FC_N*W);}
         else{fcB=Math.min(FC_N,Math.max(c,fcA+1));kn.hi.tx=Math.max(x,(fcA+1)/FC_N*W);}
-        syncRange();
+        syncRange(); render(true);
         const key=fcA+'-'+fcB;
         if(key!==moveTo._k){moveTo._k=key;clearTimeout(moveTo._t);moveTo._t=setTimeout(applySearchAndFilter,150);}
       }
