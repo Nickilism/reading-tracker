@@ -539,7 +539,7 @@ const template = `<!DOCTYPE html>
 
     /* 书影留存折叠 */
     .wall-head-r { display:flex; align-items:center; gap:12px; }
-    .wall-fold {
+    /* wall buttons sync */.wall-fold {
       display:inline-flex; align-items:center; gap:6px;
       font-family:inherit; font-size:11px; font-weight:600;
       color:var(--text-muted); background:var(--bg-card);
