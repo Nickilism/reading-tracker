@@ -4,8 +4,25 @@
 <meta charset="utf-8">
 <title>阅读记录</title>
 <script>
-  // 跳转到当前年度页；新一年页面生成后自动跟随，无需改此文件
-  location.replace(new Date().getFullYear() + '_reading_tracker.html' + location.search + location.hash);
+  // 跳转到当前年度页；新一年页面生成后自动跟随，无需改此文件。
+  // 跨年后、首个新年度页生成前（部署未触发时），先回退到上一年。
+  // 不能只看状态码：Cloudflare Pages 对不存在的路径回退首页且返回 200，
+  // 故取页面开头核对年度页标题。
+  (function () {
+    var year = new Date().getFullYear();
+    var suffix = location.search + location.hash;
+    var target = year + '_reading_tracker.html';
+    function go(file) { location.replace(file + suffix); }
+    if (!window.fetch || location.protocol === 'file:') { go(target); return; }
+    fetch(target, { headers: { Range: 'bytes=0-2047' } })
+      .then(function (res) { return res.ok ? res.text() : ''; })
+      .then(function (text) {
+        go(text.indexOf('<title>' + year + ' 阅读记录</title>') !== -1
+          ? target
+          : (year - 1) + '_reading_tracker.html');
+      })
+      .catch(function () { go(target); });
+  })();
 </script>
 </head>
 <body></body>
