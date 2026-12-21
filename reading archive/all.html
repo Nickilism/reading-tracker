@@ -2096,6 +2096,7 @@
           mobileScrollSupport: true, swipeDistance: 10000 /* 库自带滑动关,整页横滑由下方pointer逻辑接管防双翻 */, disableFlipByClick: true, clickEventForward: true,
           useMouseEvents: !reduced, showPageCorners: !reduced });
         pf.loadFromHTML(book.querySelectorAll('.ct-page'));
+        const ctOn = ctTurn(pf, cg, { pageW, pageH, spreads, reduced, btnMs: 420 });
         window.__ctPf = pf;
         const syncSpread = pageIdx => {
           window.__ctSpread = Math.min(spreads - 1, Math.round(pageIdx / 2));
@@ -2116,9 +2117,9 @@
           if (e.key === 'ArrowRight') { e.preventDefault(); reduced ? pf.turnToNextPage() : pf.flipNext('bottom'); }
           else if (e.key === 'ArrowLeft') { e.preventDefault(); reduced ? pf.turnToPrevPage() : pf.flipPrev('bottom'); } };
         let downAt = null;
-        cg.onpointerdown = e => { if (!e.isPrimary || (e.button !== undefined && e.button !== 0) || e.target.closest('.ct-arrow')) { downAt = null; return; }
+        cg.onpointerdown = e => { if (ctOn) return; if (!e.isPrimary || (e.button !== undefined && e.button !== 0) || e.target.closest('.ct-arrow')) { downAt = null; return; }
           downAt = [e.clientX, e.clientY, performance.now(), e.pointerId]; };
-        cg.onpointercancel = cg.ontouchcancel = () => { downAt = null;
+        cg.onpointercancel = cg.ontouchcancel = () => { downAt = null; if (ctOn) return;
           /* 库无touchcancel处理:手势被系统取消时user_fold会卡死箭头消失,重建书恢复(跨页保留) */
           setTimeout(() => { if (pf.getState() === 'user_fold') { delete cg.dataset.sig; applySearchAndFilter(); } }, 60); };
         cg.onpointerup = e => { if (!downAt || e.pointerId !== downAt[3]) { downAt = null; return; }
@@ -2200,6 +2201,106 @@
       };
       statsAnim = requestAnimationFrame(step);
     }
+/* ctTurn：手机版国家分布翻页手感层（任务5）。触屏接管手势；箭头/方向键/松手落定统一420ms缓动（桌面鼠标拖角不变）。
+   用法：pf.loadFromHTML(...) 之后调用一次  ctTurn(pf, cg, { pageW, pageH, spreads, reduced })
+   返回 true 表示已接管触屏手势（卡片原有 pointer/touch 处理器需对触屏早退）。 */
+function ctBezier(x1, y1, x2, y2) {
+  const f = (a, b, t) => ((1 - 3 * b + 3 * a) * t + (3 * b - 6 * a)) * t * t + 3 * a * t;
+  return u => { let lo = 0, hi = 1, t = u; for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; f(x1, x2, t) < u ? lo = t : hi = t; } return f(y1, y2, t); };
+}
+function ctTurn(pf, cg, o) {
+  /* 1. 静止时不再每帧重写页面样式（库默认 60 次/秒重写 cssText） */
+  const r = pf.getRender(), draw = r.drawFrame.bind(r);
+  let seen = null;
+  r.drawFrame = () => {
+    if (r.animation || r.flippingPage) { seen = null; draw(); return; }
+    const k = [r.leftPage, r.rightPage, r.getRect()];
+    if (!seen || k.some((v, i) => v !== seen[i])) { draw(); seen = k; }
+  };
+  cg.__ctOff && cg.__ctOff(); cg.__ctOff = null;
+
+  const CFG = { gain: 1.6, lock: 6, commitPx: 42, flickV: 0.3, btnMs: o.btnMs || 420, lift: 0.18, arc: 0.12 };
+  const EASE_BTN = ctBezier(.3, .1, .2, 1), EASE_OUT = u => 1 - Math.pow(1 - u, 3);
+  const fc = pf.getFlipController(), W = o.pageW, H = o.pageH;
+
+
+  /* 3. 收尾动画：按时间缓动（库原为逐像素线性，时长随像素数缩水） */
+  let plan = null;
+  fc.animateFlippingTo = (a, b, turned, needReset = true) => {
+    const p = plan || { ms: CFG.btnMs, ease: EASE_BTN, arc: H * CFG.arc }; plan = null;
+    const n = Math.max(2, Math.ceil(p.ms / 4)), frames = [];
+    for (let i = 1; i <= n; i++) {
+      const e = p.ease(i / n), pt = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e - p.arc * Math.sin(Math.PI * e) };
+      frames.push(() => fc.do(pt));
+    }
+    r.startAnimation(frames, p.ms, () => {
+      if (!fc.calc) return;
+      if (turned) fc.calc.getDirection() === 1 ? pf.turnToPrevPage() : pf.turnToNextPage();
+      if (needReset) { r.setBottomPage(null); r.setFlippingPage(null); r.clearShadow(); fc.setState('read'); fc.reset(); }
+    });
+  };
+
+  if (!o.force && !matchMedia('(pointer: coarse)').matches) return false;
+  /* 2. 关掉库自带的触屏/兼容鼠标输入：250ms 起手延迟、点数字误翻页、与整页滑动重复触发都出自这里 */
+  const ui = pf.getUI(); ui.removeHandlers(); addEventListener('resize', ui.onResize);
+
+  /* 4. 跟手：横向位移 6px 即锁定，页角按相对位移走，不瞬移到手指处 */
+  let s = null;
+  const toGlobal = (p, dir) => { const b = r.getRect(); return { x: dir > 0 ? p.x + b.left + b.width / 2 : b.width / 2 - p.x + b.left, y: p.y + b.top }; };
+  const spread = () => Math.round(pf.getCurrentPageIndex() / 2);
+  const suppress = () => { cg.dataset.suppress = '1'; setTimeout(() => delete cg.dataset.suppress, 350); };
+  const down = e => {
+    if ((e.pointerType === 'mouse' && (!o.force || e.button !== 0)) || !e.isPrimary || o.spreads < 2 || e.target.closest('.ct-arrow')) return;
+    s = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dir: 0, pts: [[e.clientX, e.timeStamp]] };
+  };
+  const lock = dir => {
+    if (r.animation) r.finishAnimation();               /* 连续快滑：上一页直接落定，接下一页 */
+    if (dir > 0 ? spread() >= o.spreads - 1 : spread() <= 0) return false;
+    const b = r.getRect();
+    return fc.start({ x: dir > 0 ? b.left + b.width - 2 : b.left + 2, y: b.top + H - 2 });
+  };
+  const move = e => {
+    if (!s || e.pointerId !== s.id) return;
+    const dx = e.clientX - s.x0, dy = e.clientY - s.y0;
+    s.pts.push([e.clientX, e.timeStamp]); if (s.pts.length > 12) s.pts.shift();
+    if (!s.dir) {
+      if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)) { s = null; return; }   /* 纵向：让页面滚动 */
+      if (Math.abs(dx) < CFG.lock || Math.abs(dx) <= Math.abs(dy) * 1.1) return;
+      const dir = dx < 0 ? 1 : -1;
+      if (!o.reduced && !lock(dir)) { s = null; return; }
+      s.dir = dir; suppress(); try { cg.setPointerCapture(s.id); } catch (_) {}
+    }
+    s.travel = Math.max(0, -s.dir * dx);
+    if (o.reduced) return;
+    s.p = { x: Math.max(1 - W, Math.min(W - 1, W - 1 - CFG.gain * s.travel)), y: H - 1 - Math.min(H * CFG.lift, s.travel * .35) };
+    fc.fold(toGlobal(s.p, s.dir));
+  };
+  const end = (e, cancelled) => {
+    if (!s || e.pointerId !== s.id) return;
+    const g = s; s = null;
+    if (!g.dir) return;
+    suppress();
+    const recent = g.pts.filter(p => e.timeStamp - p[1] <= 90), a = recent[0] || g.pts[g.pts.length - 1];
+    const v = -g.dir * (e.clientX - a[0]) / Math.max(16, e.timeStamp - a[1]);       /* px/ms，正=顺翻页方向 */
+    const go = !cancelled && ((v > CFG.flickV && g.travel > 10) || (g.travel > CFG.commitPx && v > -0.15));
+    if (o.reduced) { if (go) g.dir > 0 ? pf.turnToNextPage() : pf.turnToPrevPage(); return; }
+    if (!g.p || !fc.calc) return;
+    const dest = { x: go ? -W : W, y: H }, dist = Math.abs(dest.x - g.p.x);
+    const along = Math.max(0, go ? v : -v) * CFG.gain;                              /* 页角沿落定方向的初速 */
+    const ms = along > .05 ? 3 * dist / along : 160 + 260 * dist / (2 * W);         /* ease-out 三次方初斜率=3 */
+    plan = { ms: Math.round(Math.max(160, Math.min(420, ms))), ease: EASE_OUT, arc: 0 };
+    fc.setState('flipping');
+    fc.animateFlippingTo(g.p, dest, go);
+  };
+  const up = e => end(e, false), cancel = e => end(e, true);
+  const hold = e => { if (s && s.dir && e.cancelable) e.preventDefault(); };
+  cg.addEventListener('pointerdown', down); cg.addEventListener('pointermove', move);
+  cg.addEventListener('pointerup', up); cg.addEventListener('pointercancel', cancel);
+  cg.addEventListener('touchmove', hold, { passive: false });
+  cg.__ctOff = () => { cg.removeEventListener('pointerdown', down); cg.removeEventListener('pointermove', move);
+    cg.removeEventListener('pointerup', up); cg.removeEventListener('pointercancel', cancel); cg.removeEventListener('touchmove', hold); };
+  return true;
+}
     function updateStats(list) {
       tweenStats({
         books: list.length,
