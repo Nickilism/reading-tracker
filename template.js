@@ -391,7 +391,7 @@ const template = `<!DOCTYPE html>
     /* arrows both sides */.ct-arrow{position:absolute;bottom:6px;z-index:3;color:var(--ct-ring);font-size:14px;pointer-events:none;animation:ctNudge 1.8s ease-in-out infinite}.ct-arrow.r{right:10px}.ct-arrow.l{left:10px;animation-name:ctNudgeL}.ct-arrow[hidden]{display:none}@media (min-width:900px){.ct-arrow{bottom:15px}.ct-arrow.r{right:34px}.ct-arrow.l{left:34px}}@keyframes ctNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@keyframes ctNudgeL{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}@media (prefers-reduced-motion:reduce){.ct-arrow{animation:none}}
     @media (min-width:900px){.ct{padding:6px}.ct-leaf{padding:16px 38px 12px 32px}.ct-r{padding:16px 32px 12px 38px}.ct-row{padding:11px 6px;min-height:41px}.ct-nm{font-size:15px}.ct-n{font-size:15px}.ct-fo{padding-top:8px;font-size:12px}.ct-quote{padding-left:0;padding-right:0;margin-left:-30px;margin-right:-24px}}
     @media (max-width:380px){.ct-leaf{padding:4px 12px 3px 7px}.ct-r{padding:4px 7px 3px 12px}}
-    .ct-book{margin:0 auto;border-radius:2px;box-shadow:0 0 0 1px var(--ct-edge-a),0 0 0 2px var(--ct-edge-b),0 0 0 3px var(--ct-edge-a)}
+    /* pageflip sync */.ct-book{margin:0 auto;border-radius:2px;box-shadow:0 0 0 1px var(--ct-edge-a),0 0 0 2px var(--ct-edge-b),0 0 0 3px var(--ct-edge-a)}
     .ct-page{background-color:var(--ct-leaf);overflow:hidden;transition:background-color .2s ease}
     .ct-page.l{background-image:linear-gradient(90deg,transparent 80%,var(--ct-gut-a) 93%,var(--ct-gut-b) 100%)}
     .ct-page.r{background-image:linear-gradient(270deg,transparent 80%,var(--ct-gut-a) 93%,var(--ct-gut-b) 100%)}
