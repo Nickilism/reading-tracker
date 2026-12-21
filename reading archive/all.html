@@ -397,9 +397,9 @@
     .ct-qmark{font-family:'DM Serif Display',Georgia,serif;font-size:40px;line-height:.55;color:var(--ct-ring);opacity:.28;margin-bottom:12px}
     .ct-quote p{margin:0;font-family:Georgia,'Noto Serif SC','Times New Roman',serif;font-style:italic;font-size:12px;font-size:clamp(10.5px,calc(100cqi / 11.9),12.8px);line-height:1.64;letter-spacing:.004em;color:var(--text)}.ct-quote .ct-ln{display:block;white-space:nowrap}@container (max-width:126px){.ct-quote p{font-size:10.5px;line-height:1.6;text-wrap:balance}.ct-quote .ct-ln{display:inline;white-space:normal}}@container (min-width:200px){.ct-quote p{font-size:15px;font-size:min(15.5px,calc(100cqi / 27));line-height:1.68;white-space:nowrap}.ct-quote .ct-ln{display:inline}}
     #countryFoot{margin-top:8px;font-family:'Noto Serif SC',serif}
-    .ct-arrow{position:absolute;bottom:0;/* 定版bottom6减按钮padding6,字形回原位 */z-index:3;color:var(--ct-ring);font-size:14px;pointer-events:none;animation:ctNudge 1.8s ease-in-out infinite}.ct-arrow.r{right:2px}.ct-arrow.l{left:2px;animation-name:ctNudgeL}.ct-arrow[hidden]{display:none}@media (min-width:900px){.ct-arrow{bottom:9px}.ct-arrow.r{right:26px}.ct-arrow.l{left:26px}}@keyframes ctNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@keyframes ctNudgeL{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}@media (prefers-reduced-motion:reduce){.ct-arrow{animation:none}}
+    .ct-arrow{position:absolute;bottom:0;/* 定版bottom6减按钮padding6,字形回原位 */z-index:3;color:var(--ct-ring);font-size:14px;pointer-events:none;animation:ctNudge 1.8s ease-in-out infinite}.ct-arrow.r{right:6px}.ct-arrow.l{left:6px;animation-name:ctNudgeL}.ct-arrow[hidden]{display:none}@media (min-width:900px){.ct-arrow{bottom:9px}.ct-arrow.r{right:30px}.ct-arrow.l{left:30px}}@keyframes ctNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@keyframes ctNudgeL{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}@media (prefers-reduced-motion:reduce){.ct-arrow{animation:none}}
     @media (min-width:900px){.ct{padding:6px}.ct-leaf{padding:16px 38px 12px 32px}.ct-r{padding:16px 32px 12px 38px}.ct-row{padding:11px 6px;min-height:41px}.ct-nm{font-size:15px}.ct-n{font-size:15px}.ct-fo{padding-top:8px;font-size:12px}.ct-quote{padding-left:0;padding-right:0;margin-left:-30px;margin-right:-24px}}
-    @media (max-width:380px){.ct-leaf{padding:4px 12px 3px 7px}.ct-r{padding:4px 7px 3px 12px}}
+    @media (max-width:380px){.ct-leaf{padding:4px 12px 3px 7px}.ct-r{padding:4px 7px 3px 12px}.ct-arrow.r{right:4px}.ct-arrow.l{left:4px}}
     .ct-book{margin:0 auto;border-radius:2px;box-shadow:0 0 0 1px var(--ct-edge-a),0 0 0 2px var(--ct-edge-b),0 0 0 3px var(--ct-edge-a)}
     .ct-page{background-color:var(--ct-leaf);overflow:hidden;transition:background-color .2s ease}
     .ct-page.l{background-image:linear-gradient(90deg,transparent 80%,var(--ct-gut-a) 93%,var(--ct-gut-b) 100%)}
@@ -1447,7 +1447,7 @@
     .fc-rep:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     .fc-rep svg{width:18px;height:18px;flex:none;align-self:center;fill:none;stroke:var(--text-secondary);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s}
     .fc-rep .fc-rl{font-size:13px;font-weight:700;color:var(--text);font-family:"Songti SC","Noto Serif SC",serif}
-    .fc-rep .fc-rc{transform:translateY(1px);font:11px/1 'Inter',sans-serif;color:var(--text-muted);font-variant-numeric:tabular-nums}
+    .fc-rep .fc-rc{transform:translateY(.5px);font:11px/1 'Inter',sans-serif;color:var(--text-muted);font-variant-numeric:tabular-nums}
     .fc-sw{align-self:center;margin-left:auto;width:38px;height:22px;border-radius:11px;background:var(--toggle-bg);box-shadow:inset 0 1px 2px rgba(0,0,0,.18),0 0 0 1px var(--border-strong);position:relative;transition:background .25s}
     .fc-sw i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#f4efe4;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.3,.8,.3,1)}
     .fc-rep[aria-checked="true"] .fc-sw{background:var(--ribbon)}
