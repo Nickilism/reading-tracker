@@ -367,7 +367,7 @@ const template = `<!DOCTYPE html>
     .ct{--cd:2;position:relative;padding:5px;border-radius:7px;background-color:var(--ct-cover);background-image:var(--linen);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 5px rgba(50,30,10,.20);transition:background-color .2s ease}
     .ct-leaf{display:flex;flex-direction:column;min-width:0;padding:5px 14px 4px 9px}
     .ct-r{padding:5px 9px 4px 14px}
-    .ct-row{min-height:33px;appearance:none;-webkit-appearance:none;background:none;border:0;margin:0 -6px;padding:7px 6px;width:calc(100% + 12px);display:flex;align-items:baseline;text-align:left;font:inherit;color:var(--text);line-height:18px;border-radius:4px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:opacity .2s ease,background-color .15s ease}
+    .ct-row{min-height:33px;appearance:none;-webkit-appearance:none;background:none;border:0;margin:0 -6px;padding:7px 6px;width:calc(100% + 12px);display:flex;align-items:baseline;text-align:left;font:inherit;color:var(--text);line-height:18px;border-radius:4px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transition:opacity .2s ease,background-color .15s ease}
     .ct-row:disabled{color:var(--text);cursor:default}
     .ct-row:focus{outline:none}
     .ct-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -2076,7 +2076,7 @@ const template = `<!DOCTYPE html>
         const pageH = desk ? 376 : 222; /* 8行x41+边距28+页码20 / 6行x33+边距9+页码15,高度稳定不随跨页变 */
         const pf = new St.PageFlip(book, { width: pageW, height: pageH, size: 'fixed', showCover: false, usePortrait: false,
           startPage: (window.__ctSpread || 0) * 2, flippingTime: 700, maxShadowOpacity: .45, drawShadow: true,
-          mobileScrollSupport: true, swipeDistance: 30, disableFlipByClick: true, clickEventForward: true,
+          mobileScrollSupport: true, swipeDistance: 10000 /* 库自带滑动关,整页横滑由下方pointer逻辑接管防双翻 */, disableFlipByClick: true, clickEventForward: true,
           useMouseEvents: !reduced, showPageCorners: !reduced });
         pf.loadFromHTML(book.querySelectorAll('.ct-page'));
         window.__ctPf = pf;
@@ -2107,9 +2107,16 @@ const template = `<!DOCTYPE html>
           if (e.key === 'ArrowRight') { e.preventDefault(); reduced ? pf.turnToNextPage() : pf.flipNext('bottom'); }
           else if (e.key === 'ArrowLeft') { e.preventDefault(); reduced ? pf.turnToPrevPage() : pf.flipPrev('bottom'); } };
         let downAt = null;
-        cg.onpointerdown = e => { downAt = [e.clientX, e.clientY]; };
-        cg.onpointerup = e => { if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 12) {
-          cg.dataset.suppress = '1'; setTimeout(() => delete cg.dataset.suppress, 350); } downAt = null; };
+        cg.onpointerdown = e => { if (!e.isPrimary || (e.button !== undefined && e.button !== 0) || e.target.closest('.ct-arrow')) { downAt = null; return; }
+          downAt = [e.clientX, e.clientY, performance.now(), e.pointerId]; };
+        cg.onpointercancel = () => { downAt = null; };
+        cg.onpointerup = e => { if (!downAt || e.pointerId !== downAt[3]) { downAt = null; return; }
+          const dx = e.clientX - downAt[0], dy = e.clientY - downAt[1], dt = performance.now() - downAt[2]; downAt = null;
+          if (Math.hypot(dx, dy) > 12) { cg.dataset.suppress = '1'; setTimeout(() => delete cg.dataset.suppress, 350); }
+          /* 整页横滑翻页:>42px且横向占优;卷角拖拽中(user_fold)不触发防双翻,纵向滚动不触发 */
+          if (spreads > 1 && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2 && dt < 800 && pf.getState() === 'read') {
+            if (dx < 0) reduced ? pf.turnToNextPage() : pf.flipNext('bottom');
+            else reduced ? pf.turnToPrevPage() : pf.flipPrev('bottom'); } };
         cg.onclick = e => { if (cg.dataset.suppress) return; const b = e.target.closest('.ct-row'); if (!b || b.disabled || !b.dataset.c) return;
           selCountries.has(b.dataset.c) ? selCountries.delete(b.dataset.c) : selCountries.add(b.dataset.c);
           b.setAttribute('aria-pressed', selCountries.has(b.dataset.c)); /* 先让圈点动画走起来 */
