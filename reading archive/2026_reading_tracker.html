@@ -619,56 +619,31 @@
       transition: border-color 0.2s ease;
     }
 
-    .booklist-toggle {
-      width: 100%;
+    /* 书籍清单标题行：排序胶囊 + 收起/展开与书影留存同款（.wall-sort/.wall-fold） */
+    .booklist-head {
       background: var(--toggle-bg);
-      border: none;
-      padding: 14px 18px;
+      padding: 12px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      cursor: pointer;
+      gap: 12px;
+    }
+
+    .booklist-title {
       font-family: 'Noto Serif SC', serif;
       font-size: 15px;
       font-weight: 700;
       color: var(--text);
       letter-spacing: 0.06em;
-      transition: background 0.15s;
+      flex: none;
     }
 
-    .booklist-toggle:hover { background: var(--toggle-bg); filter: brightness(0.97); }
-
-    .sort-bar {
-      display: flex;
-      gap: 6px;
-      padding: 10px 18px;
-      background: var(--bg-card);
-      border-top: 1px solid var(--border);
-      flex-wrap: wrap;
+    .booklist-head-r { display: flex; align-items: center; gap: 12px; }
+    .booklist-fold[aria-expanded="false"] i { transform: rotate(45deg) translate(-1px,-1px); }
+    @media (max-width: 520px) {
+      .booklist-head { padding: 12px 14px; gap: 8px; }
+      .booklist-head-r { gap: 8px; }
     }
-
-    .sort-btn {
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .sort-btn:hover { color: var(--text); }
-    .sort-btn.active { background: var(--text); color: var(--bg-card); border-color: var(--text); }
-
-    .booklist-toggle .arrow {
-      font-size: 10px;
-      transition: transform 0.2s;
-    }
-
-    .booklist-toggle.open .arrow { transform: rotate(180deg); }
 
     .booklist-content { display: none; padding: 0; }
     .booklist-content.open { display: block; }
@@ -1314,6 +1289,12 @@
     .ms-g .ms-m.on .rb{opacity:1}
     .ms-g .ms-m.on .rb-new{transform-box:fill-box;transform-origin:50% 0;animation:rbGrow .55s cubic-bezier(.25,.8,.35,1) both}
     @keyframes rbGrow{from{transform:scaleY(.08)}60%{transform:scaleY(1.06)}to{transform:scaleY(1)}}
+    /* 筛选后数量变化的月份：书自下而上逐本垒起（参数同 shelf-anim-preview）；用 translate 独立属性，不冲掉桌面 scaleX/选中上移的 transform；--ms-o 保住未选月份淡化终态 */
+    .ms-g.has svg{--ms-o:.38}
+    .ms-g.has .ms-m.on svg{--ms-o:1}
+    @keyframes stackIn{0%{translate:0 -16px;opacity:0}60%{opacity:var(--ms-o,1)}82%{translate:0 1.5px}100%{translate:0 0;opacity:var(--ms-o,1)}}
+    .ms-s svg.stack-in{animation:stackIn .38s cubic-bezier(.25,.8,.35,1) both;animation-delay:calc(var(--k,0)*45ms)}
+    @media (prefers-reduced-motion:reduce){.ms-s svg.stack-in{animation:none}}
     .ms-m.on span{color:var(--text);font-weight:700;transform:translateY(-3px)}
     .ms-ls .on{color:var(--text);font-weight:700}
     .ms-m:focus-visible{outline:2px solid var(--accent);border-radius:4px}
@@ -1574,14 +1555,16 @@
 
     <!-- ===== Book List ===== -->
     <div class="booklist-section">
-      <button class="booklist-toggle" id="booklist-toggle" onclick="toggleBooklist()">
-        <span>书籍清单</span>
-        <span class="arrow">▼</span>
-      </button>
-      <div class="sort-bar" id="sort-bar">
-        <button class="sort-btn active" data-sort="finish">时间 ↓</button>
-        <button class="sort-btn" data-sort="rating">评分 ↓</button>
-        <button class="sort-btn" data-sort="pages">页数 ↓</button>
+      <div class="booklist-head">
+        <span class="booklist-title">书籍清单</span>
+        <div class="booklist-head-r">
+          <div class="wall-sort" id="sort-bar" role="group" aria-label="书籍清单排序">
+            <button type="button" class="sort-btn active" data-sort="finish">时间 ↓</button>
+            <button type="button" class="sort-btn" data-sort="rating">评分 ↓</button>
+            <button type="button" class="sort-btn" data-sort="pages">页数 ↓</button>
+          </div>
+          <button type="button" class="wall-fold booklist-fold" id="booklist-toggle" aria-expanded="true" aria-controls="booklist-content" onclick="toggleBooklist()"><span id="booklistFoldLabel">收起</span><i aria-hidden="true"></i></button>
+        </div>
       </div>
       <div class="booklist-content" id="booklist-content"></div>
     </div>
@@ -2163,6 +2146,9 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
         root.style.setProperty('--shelf-h-d', Math.max(72, Math.min(19, Math.floor(140 / maxN)) * maxN + 30) + 'px');
       }
       const thick = [1, .82, 1.18, .9, 1.08, .86, 1.12];
+      const prevCounts = root._prevCounts;
+      const stackAnim = prevCounts ? new Set(counts.map((n, i) => n !== prevCounts[i] ? i + 1 : 0).filter(Boolean)) : new Set();
+      root._prevCounts = counts.slice();
       const months = counts.map((n, i) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -2171,7 +2157,8 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
         b.setAttribute('aria-pressed', selected.has(i + 1));
         const stack = Array.from({ length: n }, (_, k) =>
           bookSVG(cloth[(i * 3 + k * 7) % cloth.length], widths[(i + k) % 5], shifts[(i * 2 + k) % 5], k === n - 1, animateMonths && animateMonths.has(i + 1))
-            .replace('style="', `style="height:${(unit * thick[(i + k * 2) % 7]).toFixed(1)}px;`)).join('');
+            .replace('style="', `style="height:${(unit * thick[(i + k * 2) % 7]).toFixed(1)}px;${stackAnim.has(i + 1) ? `--k:${k};` : ''}`)
+            .replace('<svg ', stackAnim.has(i + 1) ? '<svg class="stack-in" ' : '<svg ')).join('');
         b.innerHTML = `<div class="ms-s">${stack}<span>${n}</span></div>`;
         b.onclick = () => onToggle(i + 1);
         return b;
@@ -2446,6 +2433,8 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       const content = document.getElementById('booklist-content');
       booklistOpen = !booklistOpen;
       toggle.classList.toggle('open', booklistOpen);
+      toggle.setAttribute('aria-expanded', String(booklistOpen));
+      document.getElementById('booklistFoldLabel').textContent = booklistOpen ? '收起' : '展开';
       content.classList.toggle('open', booklistOpen);
     }
 
