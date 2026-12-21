@@ -45,8 +45,7 @@
       --card-shadow-hover: 0 2px 4px rgba(80, 60, 30, 0.05), 0 6px 16px rgba(80, 60, 30, 0.09);
       --skeleton-base: #e8e5e2;
       --skeleton-shine: #f5f3f1;
-      --badge-bg: #0075de;
-      --badge-text: #ffffff;
+      --reading-rule: rgba(90, 70, 40, 0.3);
       --summary-bg: #ffffff;
       --summary-border: rgba(0, 0, 0, 0.05);
       --summary-shadow: 0 1px 3px rgba(0, 0, 0, 0.03), 0 4px 12px rgba(0, 0, 0, 0.04);
@@ -76,8 +75,7 @@
         --card-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.2), 0 8px 20px rgba(0, 0, 0, 0.35);
         --skeleton-base: #252528;
         --skeleton-shine: #323236;
-        --badge-bg: #4da3f0;
-        --badge-text: #121214;
+        --reading-rule: rgba(255, 255, 255, 0.28);
         --summary-bg: #161618;
         --summary-border: rgba(255, 255, 255, 0.06);
         --summary-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 6px 16px rgba(0, 0, 0, 0.3);
@@ -352,19 +350,19 @@
     }
 
     .card-badge {
-      font-size: 8px;
-      font-weight: 600;
-      color: var(--badge-text);
-      background: var(--badge-bg);
-      padding: 1.5px 5px;
-      border-radius: 4px;
-      letter-spacing: 0.06em;
-      text-transform: none;
+      font-family: 'DM Serif Display', serif;
+      font-size: 9px;
+      font-weight: 400;
+      color: var(--text-muted);
+      border-left: 1px solid var(--reading-rule);
+      padding-left: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
       line-height: 1;
       position: relative;
-      top: -0.6em;
-      margin-left: 3px;
-      vertical-align: super;
+      top: -2px;
+      margin-left: 9px;
+      vertical-align: baseline;
     }
 
     .card-stats {
