@@ -1252,7 +1252,8 @@ const template = `<!DOCTYPE html>
     }
     /* ===== 翻页钟：墨纸版随机格子翻页 ===== */
     .flip { position: absolute; z-index: 1; perspective: 200px; pointer-events: none; }
-    .flip::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: #000; opacity: 0.3; z-index: 5; animation: flipSeam 1s linear forwards; }
+    .flip::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: #000; opacity: 0.3; z-index: 5; }
+    .flip.run::after { animation: flipSeam 1s linear forwards; }
     .flip-half { background: var(--wall-base); filter: saturate(1) brightness(1.01) contrast(0.85); opacity: 1; position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
     .flip-half > img { position: absolute; left: 0; width: 100%; height: 200%; object-fit: cover; display: block; }
     .flip-top { top: 0; transform-origin: 50% 100%; }
@@ -1261,10 +1262,14 @@ const template = `<!DOCTYPE html>
     .flip-bottom > img { bottom: 0; }
     .flip-half::after { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; }
     .flip-static { z-index: 1; }
-    .flip-flap-top { z-index: 3; animation: flipTop 0.46s ease-in forwards; }
-    .flip-flap-top::after { animation: flipShadeIn 0.46s ease-in forwards; }
-    .flip-flap-bottom { z-index: 2; transform: rotateX(90deg); animation: flipBottom 0.46s 0.46s ease-out forwards; }
-    .flip-flap-bottom::after { opacity: 0.5; animation: flipShadeOut 0.46s 0.46s ease-out forwards; }
+    .flip-flap-top { z-index: 3; }
+    .flip-flap-bottom { z-index: 2; transform: rotateX(90deg); }
+    .flip-flap-bottom::after { opacity: 0.5; }
+    /* 动画等浮层图解码就绪、显形时才启动（.run），否则刷新后缓存图首帧未光栅化、半页实底墙底色先露出来闪白 */
+    .flip.run .flip-flap-top { animation: flipTop 0.46s ease-in forwards; }
+    .flip.run .flip-flap-top::after { animation: flipShadeIn 0.46s ease-in forwards; }
+    .flip.run .flip-flap-bottom { animation: flipBottom 0.46s 0.46s ease-out forwards; }
+    .flip.run .flip-flap-bottom::after { animation: flipShadeOut 0.46s 0.46s ease-out forwards; }
     @keyframes flipTop { to { transform: rotateX(-90deg); } }
     @keyframes flipBottom { to { transform: rotateX(0deg); } }
     @keyframes flipShadeIn { to { opacity: 0.5; } }
@@ -3159,9 +3164,21 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim
         const wall = document.querySelector('.wall-color');
         const el = buildWallFlip(prevUrl, nextUrl, col, row, WALL_FLIP.persp * cellW, wasColor, toColor, cols);
         overlays = [el];
+        // 浮层先隐藏着等四张半页图都解码完再显形启动动画：刷新后图片走缓存、decode 立即返回，
+        // 但新 img 首帧未必已光栅化，半页的实底墙底色会先露一帧（闪白/闪黑）；冷启动恢复时图层已光栅化故不闪
+        el.style.visibility = 'hidden';
         wall.parentElement.appendChild(el); // 浮层移出带滤镜容器
+        await Promise.race([
+          Promise.all([...el.querySelectorAll('img')].map(i => i.decode().catch(() => {}))),
+          new Promise(r => setTimeout(r, 600))]);
+        await Promise.race([
+          new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))),
+          new Promise(r => setTimeout(r, 600))]);
         const imgs = [wallCycle.bwImgs[pick], wallCycle.colorImgs[pick]].filter(Boolean);
-        imgs.forEach(img => { img.src = nextUrl; }); // 浮层盖住期间先换底层图并解码，撤浮层时不闪回旧封面
+        // 同图不重设 src（全体翻灰时新旧同本）：Safari 重设同 URL 也会让底层图重新解码、短暂空白
+        imgs.forEach(img => { if (img.getAttribute('src') !== nextUrl) img.src = nextUrl; }); // 浮层盖住期间先换底层图并解码，撤浮层时不闪回旧封面
+        el.style.visibility = '';
+        el.classList.add('run');
         await new Promise(resolve => setTimeout(resolve, WALL_FLIP.ms));
         // 终态先在遮罩下切好并等两帧绘制，再撤遮罩，避免灰层闪现
         wallCycle.color[pick] = toColor;
