@@ -2030,7 +2030,7 @@ const template = `<!DOCTYPE html>
           const flipTo = dir => { const nx = window.__ctSpread + dir; if (nx < 0 || nx >= spreads || cg.dataset.flipping) return;
             const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduced) { window.__ctSpread = nx; updateStats(window.__ctList || list); return; }
-            cg.dataset.flipping = '1';
+            cg.dataset.flipping = '1'; if (arL) arL.hidden = true; if (arR) arR.hidden = true; /* 翻页中不显示箭头,落定后按新跨页出现 */
             // 拟物翻页：底层先换成「保留的当前半页 + 目标揭示半页」，
             // 翻页层正面=当前页、背面=目标对应半页，落地即目标跨页，结束重渲染无跳变
             const target = spreadList[nx].items;
@@ -2044,8 +2044,7 @@ const template = `<!DOCTYPE html>
             const bf = document.createElement('div'); bf.className = 'ct-face ct-back'; bf.appendChild(back);
             f.append(ff, bf); cg.appendChild(f);
             (window.__ctFillRows || fillRows)(cg);
-            updateArrows(nx);
-            setTimeout(() => { delete cg.dataset.flipping; window.__ctSpread = nx; updateStats(window.__ctList || list); }, 620); };
+            setTimeout(() => { delete cg.dataset.flipping; window.__ctSpread = nx; updateStats(window.__ctList || list); updateArrows(nx); }, 620); };
           ['l','r'].forEach(side => { const e = document.createElement('button'); e.type='button'; e.className='ct-edge '+side;
             e.setAttribute('aria-label', side==='r'?'下一页':'上一页'); e.onclick = ev => { ev.stopPropagation(); flipTo(side==='r'?1:-1); }; cg.appendChild(e); });
           arL=document.createElement('span');arL.className='ct-arrow l';arL.setAttribute('aria-hidden','true');arL.textContent='‹';cg.appendChild(arL);
