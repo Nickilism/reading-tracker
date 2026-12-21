@@ -535,7 +535,7 @@ const template = `<!DOCTYPE html>
     @media (hover:hover) and (pointer:fine){.wall-sort button:not(.active):hover{color:var(--text)}}
     .wall-sort button:focus{outline:none}
     .wall-sort button:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
-    @media (max-width:520px){.wall-head-r{gap:8px}.wall-sort button{padding:3px 7px}}
+    @media (max-width:520px){.wall-header{gap:8px}.wall-header h2{flex:none;white-space:nowrap}#wall-count{white-space:nowrap}.wall-head-r,.booklist-head-r{gap:6px;flex:none}.wall-sort{flex:none;gap:1px;padding:2px}.wall-sort button{font-size:11px;line-height:1.2;padding:3px 6px;white-space:nowrap}.wall-fold{position:relative;flex:none;gap:0;padding:7px 8px;white-space:nowrap}.wall-fold span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}.booklist-title{white-space:nowrap}}
 
     /* 书影留存折叠 */
     .wall-head-r { display:flex; align-items:center; gap:12px; }
@@ -653,8 +653,8 @@ const template = `<!DOCTYPE html>
     .booklist-head-r { display: flex; align-items: center; gap: 12px; }
     .booklist-fold[aria-expanded="false"] i { transform: rotate(45deg) translate(-1px,-1px); }
     @media (max-width: 520px) {
-      .booklist-head { padding: 12px 14px; gap: 8px; }
-      .booklist-head-r { gap: 8px; }
+      .booklist-head { padding: 12px; gap: 6px; }
+      .booklist-head-r { gap: 6px; }
     }
 
     .booklist-content { display: none; padding: 0; }
