@@ -392,7 +392,7 @@ const template = `<!DOCTYPE html>
     .ct-quote p{margin:0;font-family:Georgia,'Noto Serif SC','Times New Roman',serif;font-style:italic;font-size:12px;font-size:clamp(10.5px,calc(100cqi / 11.9),12.8px);line-height:1.64;letter-spacing:.004em;color:var(--text)}.ct-quote .ct-ln{display:block;white-space:nowrap}@container (max-width:126px){.ct-quote p{font-size:10.5px;line-height:1.6;text-wrap:balance}.ct-quote .ct-ln{display:inline;white-space:normal}}@container (min-width:200px){.ct-quote p{font-size:15px;font-size:min(15.5px,calc(100cqi / 27));line-height:1.68;white-space:nowrap}.ct-quote .ct-ln{display:inline}}
     #countryFoot{margin-top:8px;font-family:'Noto Serif SC',serif}
     .ct{perspective:1200px}
-    /* arrows both sides */.ct-arrow{position:absolute;bottom:6px;z-index:3;color:var(--ct-ring);font-size:14px;pointer-events:none;animation:ctNudge 1.8s ease-in-out infinite}.ct-arrow.r{right:10px}.ct-arrow.l{left:10px;animation-name:ctNudgeL}.ct-arrow[hidden]{display:none}@keyframes ctNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@keyframes ctNudgeL{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}@media (prefers-reduced-motion:reduce){.ct-arrow{animation:none}}.ct-edge{position:absolute;top:0;bottom:0;width:30px;z-index:6;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    /* arrows both sides */.ct-arrow{position:absolute;bottom:6px;z-index:3;color:var(--ct-ring);font-size:14px;pointer-events:none;animation:ctNudge 1.8s ease-in-out infinite}.ct-arrow.r{right:10px}.ct-arrow.l{left:10px;animation-name:ctNudgeL}.ct-arrow[hidden]{display:none}@media (min-width:900px){.ct-arrow{bottom:6px}.ct-arrow.r{right:10px}.ct-arrow.l{left:10px}}@keyframes ctNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@keyframes ctNudgeL{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}@media (prefers-reduced-motion:reduce){.ct-arrow{animation:none}}.ct-edge{position:absolute;top:0;bottom:0;width:30px;z-index:6;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
     .ct-edge.l{left:0}.ct-edge.r{right:0}
     .ct-flip{position:absolute;top:5px;bottom:5px;width:calc(50% - 5px);z-index:8;pointer-events:none;transform-style:preserve-3d}
     .ct-flip.next{right:5px;transform-origin:left center;animation:ctFlipNext .62s cubic-bezier(.3,.6,.3,1) forwards}
@@ -526,6 +526,16 @@ const template = `<!DOCTYPE html>
       font-weight: 600;
     }
 
+
+
+    /* 书影留存排序 */
+    .wall-sort{display:inline-flex;border:1px solid var(--border);border-radius:999px;background:var(--bg-card);padding:2px;gap:2px}
+    .wall-sort button{font-family:'Noto Serif SC',serif;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--text-muted);background:none;border:0;border-radius:999px;padding:3px 9px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .15s ease,background-color .15s ease}
+    .wall-sort button.active{background:var(--text);color:var(--bg-card)}
+    @media (hover:hover) and (pointer:fine){.wall-sort button:not(.active):hover{color:var(--text)}}
+    .wall-sort button:focus{outline:none}
+    .wall-sort button:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+    @media (max-width:520px){.wall-head-r{gap:8px}.wall-sort button{padding:3px 7px}}
 
     /* 书影留存折叠 */
     .wall-head-r { display:flex; align-items:center; gap:12px; }
@@ -1557,6 +1567,7 @@ const template = `<!DOCTYPE html>
         <h2>书影留存</h2>
         <div class="wall-head-r">
           <span id="wall-count">— 本</span>
+          <div class="wall-sort" id="wallSort" role="group" aria-label="书影留存排序"><button type="button" data-wsort="finish" class="active" aria-pressed="true">时间</button><button type="button" data-wsort="rating" aria-pressed="false">评分</button><button type="button" data-wsort="pages" aria-pressed="false">页数</button></div>
           <button type="button" class="wall-fold" id="wallFold" aria-expanded="true" aria-controls="coverWallBody"><span id="wallFoldLabel">收起</span><i aria-hidden="true"></i></button>
         </div>
       </div>
@@ -2307,7 +2318,12 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       rollTextNum(wc, list.length, v => `${v} 本`);
       const wallEl = document.getElementById('cover-wall');
       wallEl.querySelectorAll('.no-results').forEach(el => el.remove());
-      const sorted = getSortedList(list);
+      window.__wallList = list;
+      const sorted = [...list].sort((a,b)=>{
+        const k = window.__wallSort || 'finish';
+        const d = k==='rating' ? (b.rating-a.rating) : k==='pages' ? ((parseInt(b.pages)||0)-(parseInt(a.pages)||0)) : 0;
+        return d || b.finish.localeCompare(a.finish);
+      });
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const firstRects = new Map();
       wallEl.querySelectorAll('.cover-item:not(.wall-leaving)').forEach(el => {
@@ -3469,6 +3485,23 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
     clearBtn.onclick = () => { selCountries.clear(); selMonths.clear(); applySearchAndFilter(); };
     document.getElementById('filters').appendChild(clearBtn);
 
+
+
+    // ===== 书影留存排序 =====
+    (function initWallSort(){
+      var box=document.getElementById('wallSort'); if(!box)return;
+      var cur='finish';
+      try{var v=localStorage.getItem('reading-tracker-wall-sort'); if(v==='rating'||v==='pages'||v==='finish')cur=v;}catch(e){}
+      window.__wallSort=cur;
+      var paint=function(){box.querySelectorAll('button').forEach(function(b){var on=b.dataset.wsort===cur;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});};
+      paint();
+      box.addEventListener('click',function(e){
+        var b=e.target.closest('button[data-wsort]'); if(!b||b.dataset.wsort===cur)return;
+        cur=b.dataset.wsort; window.__wallSort=cur; paint();
+        try{localStorage.setItem('reading-tracker-wall-sort',cur);}catch(e2){}
+        if(window.__wallList) renderWall(window.__wallList);
+      });
+    })();
 
     // ===== 书影留存折叠 =====
     (function initWallFold(){
