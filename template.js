@@ -389,7 +389,7 @@ const template = `<!DOCTYPE html>
     .ct-fo{font-family:'DM Serif Display',Georgia,serif;margin-top:auto;padding-top:2px;text-align:center;font-size:11px;line-height:13px;color:var(--text-muted);user-select:none}
     .ct-quote{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 8px;pointer-events:none;user-select:none;-webkit-user-select:none;container-type:inline-size}.ct-quote[data-pos="foot"]{justify-content:flex-end;padding-bottom:6px}.ct-quote[data-pos="center"]{padding-bottom:9%}
     .ct-qmark{font-family:'DM Serif Display',Georgia,serif;font-size:40px;line-height:.55;color:var(--ct-ring);opacity:.28;margin-bottom:12px}
-    .ct-quote p{margin:0;font-family:Georgia,'Noto Serif SC','Times New Roman',serif;font-style:italic;font-size:12px;font-size:clamp(10.5px,calc(100cqi / 11.9),12.8px);line-height:1.64;letter-spacing:.004em;color:var(--text-secondary)}.ct-quote .ct-ln{display:block;white-space:nowrap}@container (max-width:126px){.ct-quote p{font-size:10.5px;line-height:1.6;text-wrap:balance}.ct-quote .ct-ln{display:inline;white-space:normal}}@container (min-width:200px){.ct-quote p{font-size:13px;font-size:min(13.5px,calc(100cqi / 23.4));line-height:1.68;white-space:nowrap}.ct-quote .ct-ln{display:inline}}
+    .ct-quote p{margin:0;font-family:Georgia,'Noto Serif SC','Times New Roman',serif;font-style:italic;font-size:12px;font-size:clamp(10.5px,calc(100cqi / 11.9),12.8px);line-height:1.64;letter-spacing:.004em;color:var(--text-secondary)}.ct-quote .ct-ln{display:block;white-space:nowrap}@container (max-width:126px){.ct-quote p{font-size:10.5px;line-height:1.6;text-wrap:balance}.ct-quote .ct-ln{display:inline;white-space:normal}}@container (min-width:200px){.ct-quote p{font-size:15px;font-size:min(17.5px,calc(100cqi / 23.4));line-height:1.68;white-space:nowrap}.ct-quote .ct-ln{display:inline}}
     #countryFoot{margin-top:8px;font-family:'Noto Serif SC',serif}
     .ct{perspective:1200px}
     .ct-arrow{position:absolute;right:10px;bottom:6px;z-index:3;color:var(--ct-ring);font-size:14px;pointer-events:none;animation:ctNudge 1.8s ease-in-out infinite}@keyframes ctNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@media (prefers-reduced-motion:reduce){.ct-arrow{animation:none}}.ct-edge{position:absolute;top:0;bottom:0;width:30px;z-index:6;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -405,7 +405,7 @@ const template = `<!DOCTYPE html>
     @keyframes ctFlipPrev{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
     @keyframes ctShade{0%{opacity:.2}50%{opacity:1}100%{opacity:.2}}
     @media (prefers-reduced-motion:reduce){.ct-flip{display:none}}
-    @media (min-width:900px){.ct{padding:6px}.ct-flip{top:6px;bottom:6px;width:calc(50% - 6px)}.ct-flip.next{right:6px}.ct-flip.prev{left:6px}.ct-in::before{width:56px}.ct-leaf{padding:16px 38px 12px 32px}.ct-r{padding:16px 32px 12px 38px}.ct-row{padding:11px 6px}.ct-nm{font-size:15px}.ct-n{font-size:15px}.ct-fo{padding-top:8px;font-size:12px}.ct-quote{padding-left:14px;padding-right:14px}}
+    @media (min-width:900px){.ct{padding:6px}.ct-flip{top:6px;bottom:6px;width:calc(50% - 6px)}.ct-flip.next{right:6px}.ct-flip.prev{left:6px}.ct-in::before{width:56px}.ct-leaf{padding:16px 38px 12px 32px}.ct-r{padding:16px 32px 12px 38px}.ct-row{padding:11px 6px}.ct-nm{font-size:15px}.ct-n{font-size:15px}.ct-fo{padding-top:8px;font-size:12px}.ct-quote{padding-left:0;padding-right:0;margin-left:-30px;margin-right:-24px}}
     @media (max-width:380px){.ct-leaf{padding:4px 12px 3px 7px}.ct-r{padding:4px 7px 3px 12px}}
     @media (prefers-reduced-motion:reduce){.ct *,.ct{transition:none!important;animation:none!important}}
 
@@ -1963,7 +1963,7 @@ const template = `<!DOCTYPE html>
         let rw = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - rw) < 2) return; rw = innerWidth;
           clearTimeout(window.__ctResizeT); window.__ctResizeT = setTimeout(() => applySearchAndFilter(), 300); }); }
       const measureQuote = () => { const desk = per === 16;
-        const w = Math.max(60, (cg.clientWidth - (desk ? 12 : 10)) / 2 - (desk ? 70 : 23) - (desk ? 28 : 16));
+        const w = Math.max(60, (cg.clientWidth - (desk ? 12 : 10)) / 2 - (desk ? 16 : 39)); /* 桌面金句借页边距:叶padding70-负margin54=16 */
         const t = document.createElement('div'); t.className = 'ct-quote'; t.dataset.pos = 'foot';
         t.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;flex:none;width:' + w + 'px';
         t.innerHTML = '<span class="ct-qmark" aria-hidden="true">\u201c</span><p><span class="ct-ln">We do not think ourselves</span> <span class="ct-ln">into new ways of living;</span></p><p><span class="ct-ln">we live ourselves into</span> <span class="ct-ln">new ways of thinking.</span></p>';
