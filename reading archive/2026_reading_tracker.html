@@ -2309,8 +2309,9 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       window.__wallList = list;
       const sorted = [...list].sort((a,b)=>{
         const k = window.__wallSort || 'finish';
+        const dir = window.__wallSortDir === 'asc' ? -1 : 1;
         const d = k==='rating' ? (b.rating-a.rating) : k==='pages' ? ((parseInt(b.pages)||0)-(parseInt(a.pages)||0)) : 0;
-        return d || b.finish.localeCompare(a.finish);
+        return dir * (d || b.finish.localeCompare(a.finish));
       });
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const firstRects = new Map();
@@ -3478,15 +3479,18 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
     // ===== 书影留存排序 =====
     (function initWallSort(){
       var box=document.getElementById('wallSort'); if(!box)return;
-      var cur='finish';
-      try{var v=localStorage.getItem('reading-tracker-wall-sort'); if(v==='rating'||v==='pages'||v==='finish')cur=v;}catch(e){}
-      window.__wallSort=cur;
-      var paint=function(){box.querySelectorAll('button').forEach(function(b){var on=b.dataset.wsort===cur;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});};
+      var cur='finish', dir='desc';
+      var labels={finish:'时间',rating:'评分',pages:'页数'};
+      try{var v=localStorage.getItem('reading-tracker-wall-sort'); if(v){var parts=v.split(':'); if(labels[parts[0]])cur=parts[0]; if(parts[1]==='asc'||parts[1]==='desc')dir=parts[1];}}catch(e){}
+      window.__wallSort=cur; window.__wallSortDir=dir;
+      var paint=function(){box.querySelectorAll('button').forEach(function(b){var on=b.dataset.wsort===cur;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.textContent=labels[b.dataset.wsort]+(on?(dir==='desc'?' ↓':' ↑'):'');b.setAttribute('aria-label',labels[b.dataset.wsort]+(on?(dir==='desc'?'降序，再点切换为升序':'升序，再点切换为降序'):''));});};
       paint();
       box.addEventListener('click',function(e){
-        var b=e.target.closest('button[data-wsort]'); if(!b||b.dataset.wsort===cur)return;
-        cur=b.dataset.wsort; window.__wallSort=cur; paint();
-        try{localStorage.setItem('reading-tracker-wall-sort',cur);}catch(e2){}
+        var b=e.target.closest('button[data-wsort]'); if(!b)return;
+        if(b.dataset.wsort===cur){ dir = dir==='desc' ? 'asc' : 'desc'; }
+        else { cur=b.dataset.wsort; dir='desc'; }
+        window.__wallSort=cur; window.__wallSortDir=dir; paint();
+        try{localStorage.setItem('reading-tracker-wall-sort',cur+':'+dir);}catch(e2){}
         if(window.__wallList) renderWall(window.__wallList);
       });
     })();
