@@ -637,6 +637,26 @@
       .booklist-head-r { gap: 6px; }
     }
 
+    /* 任务4乙·索引行（手机）：标题一行，排序独占一行去胶囊墨线，收起隐藏排序行 */
+    @media (max-width:520px){
+      .wall-header,.booklist-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px;row-gap:6px}
+      .wall-head-r,.booklist-head-r{display:contents}
+      .wall-header h2,.booklist-title{grid-column:1;grid-row:1;justify-self:start}
+      #wall-count,#booklist-count{grid-column:2;grid-row:1;justify-self:start;align-self:center}
+      .wall-header .wall-fold,.booklist-head .wall-fold{grid-column:3;grid-row:1;justify-self:end;width:44px;height:32px;padding:0 6px 0 0;justify-content:flex-end;background:none;border-color:transparent}
+      .wall-header .wall-sort,.booklist-head .wall-sort{grid-column:1/-1;grid-row:2;display:flex;gap:0;padding:0;background:none;border:0;border-radius:0;border-bottom:1px solid var(--border-strong)}
+      .booklist-head .wall-sort{border-bottom-color:transparent}
+      .wall-header .wall-sort button,.booklist-head .wall-sort button{position:relative;flex:0 0 auto;min-width:64px;height:40px;padding:0 4px;margin-right:8px;border-radius:6px;background:none;color:var(--text-secondary);font-weight:600}
+      .wall-header .wall-sort button.active,.booklist-head .wall-sort button.active{background:none;color:var(--text)}
+      .wall-header .wall-sort button.active::after,.booklist-head .wall-sort button.active::after{content:"";position:absolute;left:11px;right:11px;bottom:-1px;height:2px;background:var(--text)}
+      .wall-header .wall-sort button:first-child,.booklist-head .wall-sort button:first-child{margin-left:-12px}
+      .wall-section.folded .wall-header .wall-sort,.booklist-head:has(.booklist-fold[aria-expanded="false"]) .wall-sort{display:none}
+      .wall-header{margin-bottom:1rem}
+      .wall-section.folded .wall-header{margin-bottom:0}
+      .booklist-head{padding:12px 12px 0}
+      .booklist-head:has(.booklist-fold[aria-expanded="false"]){padding-bottom:12px}
+    }
+
     .booklist-content { display: none; padding: 0; }
     .booklist-content.open { display: block; }
 
