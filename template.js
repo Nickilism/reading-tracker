@@ -1,5 +1,5 @@
 /**
- * template.js - 阅读记录 HTML 模板
+ * template.js - 阅读记录 HTML 模板（now.html 为当前年度页别名）
  *
  * 生成脚本通过 String.replace() 注入以下变量：
  *   {{YEAR}}          - 年份
