@@ -530,7 +530,7 @@ const template = `<!DOCTYPE html>
 
     /* 书影留存排序 */
     .wall-sort{display:inline-flex;border:1px solid var(--border);border-radius:999px;background:var(--bg-card);padding:2px;gap:2px}
-    .wall-sort button{font-family:'Noto Serif SC',serif;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--text-muted);background:none;border:0;border-radius:999px;padding:3px 9px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .15s ease,background-color .15s ease}
+    .wall-sort button{font-family:inherit;font-size:11px;font-weight:600;color:var(--text-muted);background:none;border:0;border-radius:999px;padding:3px 9px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .15s ease,background-color .15s ease}
     .wall-sort button.active{background:var(--text);color:var(--bg-card)}
     @media (hover:hover) and (pointer:fine){.wall-sort button:not(.active):hover{color:var(--text)}}
     .wall-sort button:focus{outline:none}
@@ -666,14 +666,14 @@ const template = `<!DOCTYPE html>
       padding: 4px 10px;
       border-radius: 9999px;
       border: 1px solid var(--border);
-      background: var(--bg-alt);
-      color: var(--text-secondary);
+      background: var(--bg-card);
+      color: var(--text-muted);
       cursor: pointer;
       transition: all 0.15s;
     }
 
-    .sort-btn:hover { border-color: var(--text); color: var(--text); }
-    .sort-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .sort-btn:hover { color: var(--text); }
+    .sort-btn.active { background: var(--text); color: var(--bg-card); border-color: var(--text); }
 
     .booklist-toggle .arrow {
       font-size: 10px;
