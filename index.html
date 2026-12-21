@@ -1803,6 +1803,12 @@
       if (!fresh.length) return;
       wallCycle.pool.push(...fresh);
       wallCycle.queue.push(...shuffleWall(fresh.slice()));
+      // 兜底：首批恰好凑满一墙时循环可能没启动，后到年份并入后补启动
+      if (!wallCycle.phase && wallCycle.search.mode === 'idle' &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (!wallCycle.timer) wallCycle.timer = setInterval(watchWallSweep, 100);
+        startWallCycle();
+      }
       if (wallCycle.search.mode === 'search' && wallCycle.search.query) {
         wallSearchUpdate(wallCycle.search.query);
       }
@@ -1833,14 +1839,14 @@
       }
       // 池子比格子多、且用户没开「减少动态效果」时，启动扫过轮换
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!still && pool.length > WALL_SIZE && !wallCycle.timer) {
+      if (!still && pool.length >= WALL_SIZE && !wallCycle.timer) {
         wallCycle.timer = setInterval(watchWallSweep, 100);
       }
       if (wallCycle.search.mode === 'search') {
         // 数据到达前用户已聚焦搜索：以刚铺好的墙为快照，直接进入搜索态
         wallCycle.search.snapshot = { cells: wallCycle.cells.slice(), color: wallCycle.color.slice() };
         wallSearchUpdate(wallCycle.search.query);
-      } else if (!still && pool.length > WALL_SIZE) {
+      } else if (!still && pool.length >= WALL_SIZE) {
         startWallCycle();
       }
     }
@@ -1968,7 +1974,8 @@
         const nextUrl = wallCoverUrl(next);
         const pre = new Image();
         pre.src = nextUrl;
-        await pre.decode();
+        await Promise.race([pre.decode(),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('decode timeout')), 3000))]);
         const prevUrl = wallCoverUrl(wallCycle.cells[pick]);
         const col = pick % cols + 1, row = Math.floor(pick / cols) + 1;
         const wasColor = wallCycle.color[pick];
@@ -1983,7 +1990,9 @@
         // 终态先在遮罩下切好并等两帧绘制，再撤遮罩，避免灰层闪现
         wallCycle.color[pick] = toColor;
         if (wallCycle.colorImgs[pick]) { const ci = wallCycle.colorImgs[pick]; ci.classList.add('no-trans'); ci.classList.toggle('on', toColor); }
-        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await Promise.race([
+          new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))),
+          new Promise(r => setTimeout(r, 600))]);
         if (wallCycle.colorImgs[pick]) requestAnimationFrame(() => wallCycle.colorImgs[pick].classList.remove('no-trans'));
         wallCycle.cells[pick] = next;
         if (toColor && holdAfter) {
@@ -2022,7 +2031,8 @@
         if (wallCycle.color[i] === toColor) continue; // 已是目标色不动
         jobs.push(new Promise(r => setTimeout(r, Math.random() * 800)).then(() => flipWallCell(i, cols, cellW, wallCycle.cells[i], toColor, false))); // 0.8秒内随机错落翻
       }
-      await Promise.all(jobs);
+      // 看门狗：一格卡住也不能让整墙停在翻灰阶段（正常约 1.9 秒完成）
+      await Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 4000))]);
       if (!toColor) wallCycle.remaining = new Set(Array.from({length: cols * 3}, (_, i) => i).filter(i => wallCycle.cells[i]));
       if (!toColor && wallCycle.phase === 'toGray') {
         wallCycle.phase = 'random';
@@ -2369,10 +2379,12 @@
         if (rows === 3) flipWallCell(i, cols, rect.width / cols, wallCycle.cells[i], true, false);
         else { wallCycle.color[i] = true; if (wallCycle.colorImgs[i]) wallCycle.colorImgs[i].classList.add('on'); }
       }, { passive: false });
-      bar.addEventListener('touchend', () => {
+      const endTouchPaint = () => {
         if (touchPaint && wallCycle.search.mode === 'idle' && wallCycle.phase === 'random') scheduleWallFlip();
         touchPaint = false; touchStart = null;
-      }, { passive: true });
+      };
+      bar.addEventListener('touchend', endTouchPaint, { passive: true });
+      bar.addEventListener('touchcancel', endTouchPaint, { passive: true });
       /* 桌面悬停涂色：无筛选/搜索时鼠标划过暂停翻页，划过的灰封面翻彩色，离开恢复 */
       if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
         let hoverPaint = false;
