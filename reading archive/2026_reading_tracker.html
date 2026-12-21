@@ -380,7 +380,7 @@
     .ct-quote p{margin:0;font-family:Georgia,'Noto Serif SC','Times New Roman',serif;font-style:italic;font-size:12px;font-size:clamp(10.5px,calc(100cqi / 11.9),12.8px);line-height:1.64;letter-spacing:.004em;color:var(--text-secondary)}.ct-quote .ct-ln{display:block;white-space:nowrap}@container (max-width:126px){.ct-quote p{font-size:10.5px;line-height:1.6;text-wrap:balance}.ct-quote .ct-ln{display:inline;white-space:normal}}@container (min-width:200px){.ct-quote p{font-size:15px;font-size:min(15.5px,calc(100cqi / 27));line-height:1.68;white-space:nowrap}.ct-quote .ct-ln{display:inline}}
     #countryFoot{margin-top:8px;font-family:'Noto Serif SC',serif}
     .ct{perspective:1200px}
-    .ct-arrow{position:absolute;right:10px;bottom:6px;z-index:3;color:var(--ct-ring);font-size:14px;pointer-events:none;animation:ctNudge 1.8s ease-in-out infinite}@keyframes ctNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@media (prefers-reduced-motion:reduce){.ct-arrow{animation:none}}.ct-edge{position:absolute;top:0;bottom:0;width:30px;z-index:6;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .ct-arrow{position:absolute;bottom:6px;z-index:3;color:var(--ct-ring);font-size:14px;pointer-events:none;animation:ctNudge 1.8s ease-in-out infinite}.ct-arrow.r{right:10px}.ct-arrow.l{left:10px;animation-name:ctNudgeL}.ct-arrow[hidden]{display:none}@keyframes ctNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@keyframes ctNudgeL{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}@media (prefers-reduced-motion:reduce){.ct-arrow{animation:none}}.ct-edge{position:absolute;top:0;bottom:0;width:30px;z-index:6;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
     .ct-edge.l{left:0}.ct-edge.r{right:0}
     .ct-flip{position:absolute;top:5px;bottom:5px;width:calc(50% - 5px);z-index:8;pointer-events:none;transform-style:preserve-3d}
     .ct-flip.next{right:5px;transform-origin:left center;animation:ctFlipNext .62s cubic-bezier(.3,.6,.3,1) forwards}
@@ -2013,6 +2013,8 @@
         [spreadOrder.slice(0, half), spreadOrder.slice(half)].forEach((leafList, idx) => inner.appendChild(buildLeaf(leafList, idx, window.__ctSpread, spreadList[window.__ctSpread].quote, spreadList[window.__ctSpread].dedicated)));
         cg.appendChild(inner);
         if (spreads > 1) {
+          let arL, arR;
+          const updateArrows = idx => { if (arL) arL.hidden = idx <= 0; if (arR) arR.hidden = idx >= spreads - 1; };
           const flipTo = dir => { const nx = window.__ctSpread + dir; if (nx < 0 || nx >= spreads || cg.dataset.flipping) return;
             const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
             if (reduced) { window.__ctSpread = nx; updateStats(window.__ctList || list); return; }
@@ -2030,11 +2032,13 @@
             const bf = document.createElement('div'); bf.className = 'ct-face ct-back'; bf.appendChild(back);
             f.append(ff, bf); cg.appendChild(f);
             (window.__ctFillRows || fillRows)(cg);
-            if (typeof ar !== 'undefined') ar.textContent = nx < spreads - 1 ? '›' : '‹';
+            updateArrows(nx);
             setTimeout(() => { delete cg.dataset.flipping; window.__ctSpread = nx; updateStats(window.__ctList || list); }, 620); };
           ['l','r'].forEach(side => { const e = document.createElement('button'); e.type='button'; e.className='ct-edge '+side;
             e.setAttribute('aria-label', side==='r'?'下一页':'上一页'); e.onclick = ev => { ev.stopPropagation(); flipTo(side==='r'?1:-1); }; cg.appendChild(e); });
-          const ar=document.createElement('span');ar.className='ct-arrow';ar.setAttribute('aria-hidden','true');ar.textContent=window.__ctSpread<spreads-1?'›':'‹';cg.appendChild(ar);
+          arL=document.createElement('span');arL.className='ct-arrow l';arL.setAttribute('aria-hidden','true');arL.textContent='‹';cg.appendChild(arL);
+          arR=document.createElement('span');arR.className='ct-arrow r';arR.setAttribute('aria-hidden','true');arR.textContent='›';cg.appendChild(arR);
+          updateArrows(window.__ctSpread);
           let sx = null;
           cg.onpointerdown = e => { sx = e.clientX; };
           cg.onpointerup = e => { if (sx === null) return; const dx = e.clientX - sx; sx = null;
