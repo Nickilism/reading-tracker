@@ -483,7 +483,8 @@
       margin-bottom: 1.25rem;
     }
 
-    #wall-count { font-family: 'Noto Serif SC', serif; font-weight: 600; }
+    #wall-count, #booklist-count { font-family: 'Noto Serif SC', serif; font-weight: 600; }
+    #booklist-count { font-size: 11px; color: var(--text-muted); letter-spacing: 0.1em; white-space: nowrap; }
     .wall-header h2 {
       font-family: 'Noto Serif SC', serif;
       font-size: 1.1rem;
@@ -1558,6 +1559,7 @@
       <div class="booklist-head">
         <span class="booklist-title">书籍清单</span>
         <div class="booklist-head-r">
+          <span id="booklist-count">— 本</span>
           <div class="wall-sort" id="sort-bar" role="group" aria-label="书籍清单排序">
             <button type="button" class="sort-btn active" data-sort="finish">时间 ↓</button>
             <button type="button" class="sort-btn" data-sort="rating">评分 ↓</button>
@@ -2228,6 +2230,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim
         document.getElementById('cover-wall').innerHTML = '<div class="no-results">没有找到匹配的书籍</div>';
         document.getElementById('booklist-content').innerHTML = '<div class="no-results">没有找到匹配的书籍</div>';
         document.getElementById('wall-count').textContent = '0 本';
+        rollTextNum(document.getElementById('booklist-count'), 0, v => `${v} 本`);
       }
       wallSearchUpdate(searchQuery);
     }
@@ -2376,6 +2379,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim
 
     // ===== 渲染书单列表 =====
     function renderBooklist(list) {
+      rollTextNum(document.getElementById('booklist-count'), list.length, v => `${v} 本`);
       const content = document.getElementById('booklist-content');
       content.innerHTML = list.map((b, idx) => {
         const m = monthMeta[b.month];
