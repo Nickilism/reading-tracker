@@ -1288,7 +1288,7 @@
     .ms-g.has .ms-m.on svg{opacity:1;filter:drop-shadow(0 2px 2px rgba(60,40,20,.35));transform:translateY(-3px)}
     .ms-g .ms-m.on .rb{opacity:1}
     .ms-g .ms-m.on .rb-new{transform-box:fill-box;transform-origin:50% 0;animation:rbGrow .55s cubic-bezier(.25,.8,.35,1) both}
-    @keyframes rbGrow{from{transform:scaleY(.08)}60%{transform:scaleY(1.06)}to{transform:scaleY(1)}}
+    @keyframes rbGrow{from{transform:scaleY(.08);opacity:0}15%{opacity:1}60%{transform:scaleY(1.06)}to{transform:scaleY(1);opacity:1}}
     /* 筛选后数量变化的月份：书自下而上逐本垒起（参数同 shelf-anim-preview）；用 translate 独立属性，不冲掉桌面 scaleX/选中上移的 transform；--ms-o 保住未选月份淡化终态 */
     .ms-g.has svg{--ms-o:.38}
     .ms-g.has .ms-m.on svg{--ms-o:1}
@@ -2118,7 +2118,7 @@
       if (clear) { clear.hidden = !picked.length; clear.textContent = picked.join(' · ') + '  ✕'; }
     }
 
-    function bookSVG(color, width, shift, ribbon, ribbonAnim) {
+    function bookSVG(color, width, shift, ribbon, ribbonAnim, ribbonDelay) {
       return `<svg viewBox="0 0 28 13" preserveAspectRatio="none" style="width:${width}%;left:${shift}px" aria-hidden="true">
 <path fill="${color}" d="M6 0H27Q28.4 1 27 2H25Q21.6 6.5 25 11H27Q28.4 12 27 13H6Q-2 6.5 6 0Z"/>
 <path fill="#F5EEDD" d="M7 2H25Q21.6 6.5 25 11H7Q3.6 6.5 7 2Z"/>
@@ -2127,7 +2127,7 @@
 <path fill="none" stroke="#EBD59B" stroke-width=".9" stroke-linecap="round" d="M4.2 2.6Q1.2 6.5 4.2 10.4"/>
 <path fill="none" stroke="#fff" opacity=".35" stroke-width=".7" d="M6 .6H26.4"/>
 <path fill="#000" opacity=".12" d="M2.5 9.6Q4 11.5 6 13H8Z"/>
-${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F" d="M20 1.5Q25.5 2 26 8V18L24.4 16.2 22.8 18V8Q22.6 4 19 2.6Z"/>' : ''}
+${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim && ribbonDelay ? ' style="animation-delay:' + ribbonDelay + 'ms"' : '') + ' fill="#B4432F" d="M20 1.5Q25.5 2 26 8V18L24.4 16.2 22.8 18V8Q22.6 4 19 2.6Z"/>' : ''}
 </svg>`;
     }
     /* 书堆图（全部页每年书架同理：种子随机+节点复用+书单分片渲染+Selected Reads 全库口径，见 all.html renderYears）：counts 长度 12（下标0=1月），selected 为已选月份 Set（多选），onToggle(month) 点选回调 */
@@ -2147,7 +2147,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
       }
       const thick = [1, .82, 1.18, .9, 1.08, .86, 1.12];
       const prevCounts = root._prevCounts;
-      const stackAnim = prevCounts ? new Set(counts.map((n, i) => n !== prevCounts[i] ? i + 1 : 0).filter(Boolean)) : new Set();
+      const stackAnim = prevCounts ? new Set([...counts.map((n, i) => n !== prevCounts[i] ? i + 1 : 0).filter(Boolean), ...(animateMonths || [])]) : new Set();
       root._prevCounts = counts.slice();
       const months = counts.map((n, i) => {
         const b = document.createElement('button');
@@ -2156,7 +2156,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
         b.setAttribute('aria-label', `${i + 1}月 ${n}本`);
         b.setAttribute('aria-pressed', selected.has(i + 1));
         const stack = Array.from({ length: n }, (_, k) =>
-          bookSVG(cloth[(i * 3 + k * 7) % cloth.length], widths[(i + k) % 5], shifts[(i * 2 + k) % 5], k === n - 1, animateMonths && animateMonths.has(i + 1))
+          bookSVG(cloth[(i * 3 + k * 7) % cloth.length], widths[(i + k) % 5], shifts[(i * 2 + k) % 5], k === n - 1, animateMonths && animateMonths.has(i + 1), Math.max(0, (n - 1) * 45 + 380))
             .replace('style="', `style="height:${(unit * thick[(i + k * 2) % 7]).toFixed(1)}px;${stackAnim.has(i + 1) ? `--k:${k};` : ''}`)
             .replace('<svg ', stackAnim.has(i + 1) ? '<svg class="stack-in" ' : '<svg ')).join('');
         b.innerHTML = `<div class="ms-s">${stack}<span>${n}</span></div>`;
