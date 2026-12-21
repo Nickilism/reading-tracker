@@ -535,6 +535,51 @@
       font-weight: 600;
     }
 
+    /* 书影留存排序 */
+    .wall-sort{display:inline-flex;border:1px solid var(--border);border-radius:999px;background:var(--bg-card);padding:2px;gap:2px}
+    .wall-sort button{font-family:inherit;font-size:11px;font-weight:600;color:var(--text-muted);background:none;border:0;border-radius:999px;padding:3px 9px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:color .15s ease,background-color .15s ease}
+    .wall-sort button.active{background:var(--text);color:var(--bg-card)}
+    @media (hover:hover) and (pointer:fine){.wall-sort button:not(.active):hover{color:var(--text)}}
+    .wall-sort button:focus{outline:none}
+    .wall-sort button:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+    @media (max-width:520px){.wall-head-r{gap:8px}.wall-sort button{padding:3px 7px}}
+
+    /* 书影留存折叠 */
+    .wall-head-r { display:flex; align-items:center; gap:12px; }
+    .wall-fold {
+      display:inline-flex; align-items:center; gap:6px;
+      font-family:inherit; font-size:11px; font-weight:600;
+      color:var(--text-muted); background:var(--bg-card);
+      border:1px solid var(--border); border-radius:999px;
+      padding:4px 11px 4px 12px; cursor:pointer;
+      -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+      transition:color .15s ease,border-color .15s ease;
+    }
+    @media (hover:hover) and (pointer:fine){ .wall-fold:hover{ color:var(--text); } }
+    .wall-fold:focus{ outline:none; }
+    .wall-fold:focus-visible{ box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent); }
+    .wall-fold i{
+      width:7px;height:7px;flex:none;
+      border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+      transform:rotate(-135deg) translate(-1px,-1px);
+      transition:transform .35s ease;
+    }
+    .wall-section.folded .wall-fold i{ transform:rotate(45deg) translate(-1px,-1px); }
+    .wall-header{ transition:margin-bottom .35s ease; }
+    .wall-section.folded .wall-header{ margin-bottom:0; }
+    .wall-body{
+      display:grid; grid-template-rows:1fr;
+      transition:grid-template-rows .45s cubic-bezier(.25,.8,.35,1),opacity .3s ease,visibility 0s;
+    }
+    .wall-body-in{ overflow:hidden; min-height:0; }
+    .wall-section.folded .wall-body{
+      grid-template-rows:0fr; opacity:0; visibility:hidden;
+      transition:grid-template-rows .45s cubic-bezier(.25,.8,.35,1),opacity .25s ease,visibility 0s .45s;
+    }
+    @media (prefers-reduced-motion:reduce){
+      .wall-body,.wall-section.folded .wall-body,.wall-header,.wall-fold i{ transition:none; }
+    }
+
     #cover-wall {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -593,56 +638,31 @@
       transition: border-color 0.2s ease;
     }
 
-    .booklist-toggle {
-      width: 100%;
+    /* 书籍清单标题行：排序胶囊 + 收起/展开与书影留存同款（.wall-sort/.wall-fold） */
+    .booklist-head {
       background: var(--toggle-bg);
-      border: none;
-      padding: 14px 18px;
+      padding: 12px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      cursor: pointer;
+      gap: 12px;
+    }
+
+    .booklist-title {
       font-family: 'Noto Serif SC', serif;
       font-size: 15px;
       font-weight: 700;
       color: var(--text);
       letter-spacing: 0.06em;
-      transition: background 0.15s;
+      flex: none;
     }
 
-    .booklist-toggle:hover { background: var(--toggle-bg); filter: brightness(0.97); }
-
-    .sort-bar {
-      display: flex;
-      gap: 6px;
-      padding: 10px 18px;
-      background: var(--bg-card);
-      border-top: 1px solid var(--border);
-      flex-wrap: wrap;
+    .booklist-head-r { display: flex; align-items: center; gap: 12px; }
+    .booklist-fold[aria-expanded="false"] i { transform: rotate(45deg) translate(-1px,-1px); }
+    @media (max-width: 520px) {
+      .booklist-head { padding: 12px 14px; gap: 8px; }
+      .booklist-head-r { gap: 8px; }
     }
-
-    .sort-btn {
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      border: 1px solid var(--border);
-      background: var(--bg-alt);
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .sort-btn:hover { border-color: var(--text); color: var(--text); }
-    .sort-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-    .booklist-toggle .arrow {
-      font-size: 10px;
-      transition: transform 0.2s;
-    }
-
-    .booklist-toggle.open .arrow { transform: rotate(180deg); }
 
     .booklist-content { display: none; padding: 0; }
     .booklist-content.open { display: block; }
@@ -1590,9 +1610,14 @@
     <div class="wall-section" id="coverWallSection">
       <div class="wall-header">
         <h2>书影留存</h2>
-        <span id="wall-count">0 本</span>
+        <div class="wall-head-r">
+          <span id="wall-count">0 本</span>
+          <div class="wall-sort" id="wallSort" role="group" aria-label="书影留存排序"><button type="button" data-wsort="finish" class="active" aria-pressed="true">时间</button><button type="button" data-wsort="rating" aria-pressed="false">评分</button><button type="button" data-wsort="pages" aria-pressed="false">页数</button></div>
+          <button type="button" class="wall-fold" id="wallFold" aria-expanded="true" aria-controls="coverWallBody"><span id="wallFoldLabel">收起</span><i aria-hidden="true"></i></button>
+        </div>
       </div>
-      <div id="cover-wall"></div>
+      <div class="wall-body" id="coverWallBody"><div class="wall-body-in"><div id="cover-wall"></div></div></div>
+      <script>try{if(localStorage.getItem('reading-tracker-wall-folded')==='1'){var _ws=document.getElementById('coverWallSection');_ws.classList.add('folded');document.getElementById('wallFold').setAttribute('aria-expanded','false');document.getElementById('wallFoldLabel').textContent='展开';}}catch(e){}</script>
     </div>
 
     <!-- ===== Book Notes Panel ===== -->
@@ -1606,15 +1631,17 @@
 
     <!-- ===== Book List ===== -->
     <div class="booklist-section">
-      <button class="booklist-toggle" id="booklist-toggle" onclick="toggleBooklist()">
-        <span>书籍清单</span>
-        <span class="arrow">▼</span>
-      </button>
-      <div class="sort-bar" id="sort-bar">
-        <button class="sort-btn active" data-sort="finish">时间 ↓</button>
-        <button class="sort-btn" data-sort="rating">评分 ↓</button>
-        <button class="sort-btn" data-sort="pages">页数 ↓</button>
-        <button class="sort-btn" data-sort="year">年份 ↓</button>
+      <div class="booklist-head">
+        <span class="booklist-title">书籍清单</span>
+        <div class="booklist-head-r">
+          <div class="wall-sort" id="sort-bar" role="group" aria-label="书籍清单排序">
+            <button type="button" class="sort-btn active" data-sort="finish">时间 ↓</button>
+            <button type="button" class="sort-btn" data-sort="rating">评分 ↓</button>
+            <button type="button" class="sort-btn" data-sort="pages">页数 ↓</button>
+            <button type="button" class="sort-btn" data-sort="year">年份 ↓</button>
+          </div>
+          <button type="button" class="wall-fold booklist-fold" id="booklist-toggle" aria-expanded="true" aria-controls="booklist-content" onclick="toggleBooklist()"><span id="booklistFoldLabel">收起</span><i aria-hidden="true"></i></button>
+        </div>
       </div>
       <div class="booklist-content" id="booklist-content"></div>
     </div>
@@ -2431,7 +2458,13 @@
       rollTextNum($('wall-count'), list.length, v => v + ' 本');
       const wallEl = $('cover-wall');
       wallEl.querySelectorAll('.no-results').forEach(el => el.remove());
-      const sorted = getSortedList(list);
+      window.__wallList = list;
+      const sorted = list.slice().sort(function (a, b) {
+        const k = window.__wallSort || 'finish';
+        const dir = window.__wallSortDir === 'asc' ? -1 : 1;
+        const d = k === 'rating' ? ((b.rating || 0) - (a.rating || 0)) : k === 'pages' ? ((parseInt(b.pages, 10) || 0) - (parseInt(a.pages, 10) || 0)) : 0;
+        return dir * (d || (b.finish || '').localeCompare(a.finish || ''));
+      });
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches || list.length > 80;
       const firstRects = new Map();
       if (!reduceMotion) wallEl.querySelectorAll('.cover-item:not(.wall-leaving)').forEach(el => {
@@ -2578,6 +2611,8 @@
       const content = $('booklist-content');
       booklistOpen = !booklistOpen;
       toggle.classList.toggle('open', booklistOpen);
+      toggle.setAttribute('aria-expanded', String(booklistOpen));
+      $('booklistFoldLabel').textContent = booklistOpen ? '收起' : '展开';
       content.classList.toggle('open', booklistOpen);
     }
 
@@ -3558,6 +3593,37 @@
         if (n >= 0) openBookPanel(allBooks.indexOf(wallCycle.incoming[n] || wallCycle.cells[n]));
       });
     }
+
+    // ===== 书影留存排序 =====
+    (function initWallSort(){
+      var box=document.getElementById('wallSort'); if(!box)return;
+      var cur='finish', dir='desc';
+      var labels={finish:'时间',rating:'评分',pages:'页数'};
+      try{var v=localStorage.getItem('reading-tracker-wall-sort'); if(v){var parts=v.split(':'); if(labels[parts[0]])cur=parts[0]; if(parts[1]==='asc'||parts[1]==='desc')dir=parts[1];}}catch(e){}
+      window.__wallSort=cur; window.__wallSortDir=dir;
+      var paint=function(){box.querySelectorAll('button').forEach(function(b){var on=b.dataset.wsort===cur;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.textContent=labels[b.dataset.wsort]+(on?(dir==='desc'?' ↓':' ↑'):'');b.setAttribute('aria-label',labels[b.dataset.wsort]+(on?(dir==='desc'?'降序，再点切换为升序':'升序，再点切换为降序'):''));});};
+      paint();
+      box.addEventListener('click',function(e){
+        var b=e.target.closest('button[data-wsort]'); if(!b)return;
+        if(b.dataset.wsort===cur){ dir = dir==='desc' ? 'asc' : 'desc'; }
+        else { cur=b.dataset.wsort; dir='desc'; }
+        window.__wallSort=cur; window.__wallSortDir=dir; paint();
+        try{localStorage.setItem('reading-tracker-wall-sort',cur+':'+dir);}catch(e2){}
+        if(window.__wallList) renderWall(window.__wallList);
+      });
+    })();
+
+    // ===== 书影留存折叠 =====
+    (function initWallFold(){
+      var sec=document.getElementById('coverWallSection'),btn=document.getElementById('wallFold'),lab=document.getElementById('wallFoldLabel');
+      if(!sec||!btn)return;
+      btn.addEventListener('click',function(){
+        var folded=sec.classList.toggle('folded');
+        btn.setAttribute('aria-expanded',String(!folded));
+        lab.textContent=folded?'展开':'收起';
+        try{localStorage.setItem('reading-tracker-wall-folded',folded?'1':'0');}catch(e){}
+      });
+    })();
 
     // ===== 启动 =====
     bindSort();
