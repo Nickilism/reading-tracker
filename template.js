@@ -1410,7 +1410,7 @@ const template = `<!DOCTYPE html>
     .fc-rep:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     .fc-rep svg{width:18px;height:18px;flex:none;align-self:center;fill:none;stroke:var(--text-secondary);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s}
     .fc-rep .fc-rl{font-size:13px;font-weight:700;color:var(--text);font-family:"Songti SC","Noto Serif SC",serif}
-    .fc-rep .fc-rc{transform:translateY(.5px);font:11px/1 'Inter',sans-serif;color:var(--text-muted);font-variant-numeric:tabular-nums}
+    .fc-rep .fc-rc{transform:translateY(0);font:11px/1 'Inter',sans-serif;color:var(--text-muted);font-variant-numeric:tabular-nums}
     .fc-sw{align-self:center;margin-left:auto;width:38px;height:22px;border-radius:11px;background:var(--toggle-bg);box-shadow:inset 0 1px 2px rgba(0,0,0,.18),0 0 0 1px var(--border-strong);position:relative;transition:background .25s}
     .fc-sw i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#f4efe4;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.3,.8,.3,1)}
     .fc-rep[aria-checked="true"] .fc-sw{background:var(--ribbon)}
