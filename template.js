@@ -370,7 +370,7 @@ const template = `<!DOCTYPE html>
     .ct-in::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;transform:translateX(-.5px);pointer-events:none;background:var(--ct-crease)}
     .ct-leaf{display:flex;flex-direction:column;min-width:0;padding:5px 14px 4px 9px}
     .ct-r{padding:5px 9px 4px 14px}
-    .ct-row{appearance:none;-webkit-appearance:none;background:none;border:0;margin:0 -6px;padding:7px 6px;width:calc(100% + 12px);display:flex;align-items:baseline;text-align:left;font:inherit;color:var(--text);line-height:18px;border-radius:4px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:opacity .2s ease,background-color .15s ease}
+    .ct-row{min-height:33px;appearance:none;-webkit-appearance:none;background:none;border:0;margin:0 -6px;padding:7px 6px;width:calc(100% + 12px);display:flex;align-items:baseline;text-align:left;font:inherit;color:var(--text);line-height:18px;border-radius:4px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:opacity .2s ease,background-color .15s ease}
     .ct-row:disabled{color:var(--text);cursor:default}
     .ct-row:focus{outline:none}
     .ct-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -389,7 +389,7 @@ const template = `<!DOCTYPE html>
     .ct-fo{font-family:'DM Serif Display',Georgia,serif;margin-top:auto;padding-top:2px;text-align:center;font-size:11px;line-height:13px;color:var(--text-muted);user-select:none}
     .ct-quote{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 8px;pointer-events:none;user-select:none;-webkit-user-select:none;container-type:inline-size}.ct-quote[data-pos="foot"]{justify-content:flex-end;padding-bottom:6px}.ct-quote[data-pos="center"]{padding-bottom:9%}
     .ct-qmark{font-family:'DM Serif Display',Georgia,serif;font-size:40px;line-height:.55;color:var(--ct-ring);opacity:.28;margin-bottom:12px}
-    .ct-quote p{margin:0;font-family:Georgia,'Noto Serif SC','Times New Roman',serif;font-style:italic;font-size:12px;font-size:clamp(10.5px,calc(100cqi / 11.9),12.8px);line-height:1.64;letter-spacing:.004em;color:var(--text-secondary)}.ct-quote .ct-ln{display:block;white-space:nowrap}@container (max-width:126px){.ct-quote p{font-size:10.5px;line-height:1.6;text-wrap:balance}.ct-quote .ct-ln{display:inline;white-space:normal}}@container (min-width:200px){.ct-quote p{font-size:15px;font-size:min(17.5px,calc(100cqi / 23.4));line-height:1.68;white-space:nowrap}.ct-quote .ct-ln{display:inline}}
+    .ct-quote p{margin:0;font-family:Georgia,'Noto Serif SC','Times New Roman',serif;font-style:italic;font-size:12px;font-size:clamp(10.5px,calc(100cqi / 11.9),12.8px);line-height:1.64;letter-spacing:.004em;color:var(--text-secondary)}.ct-quote .ct-ln{display:block;white-space:nowrap}@container (max-width:126px){.ct-quote p{font-size:10.5px;line-height:1.6;text-wrap:balance}.ct-quote .ct-ln{display:inline;white-space:normal}}@container (min-width:200px){.ct-quote p{font-size:15px;font-size:min(15.5px,calc(100cqi / 27));line-height:1.68;white-space:nowrap}.ct-quote .ct-ln{display:inline}}
     #countryFoot{margin-top:8px;font-family:'Noto Serif SC',serif}
     .ct{perspective:1200px}
     .ct-arrow{position:absolute;right:10px;bottom:6px;z-index:3;color:var(--ct-ring);font-size:14px;pointer-events:none;animation:ctNudge 1.8s ease-in-out infinite}@keyframes ctNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@media (prefers-reduced-motion:reduce){.ct-arrow{animation:none}}.ct-edge{position:absolute;top:0;bottom:0;width:30px;z-index:6;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -405,7 +405,7 @@ const template = `<!DOCTYPE html>
     @keyframes ctFlipPrev{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
     @keyframes ctShade{0%{opacity:.2}50%{opacity:1}100%{opacity:.2}}
     @media (prefers-reduced-motion:reduce){.ct-flip{display:none}}
-    @media (min-width:900px){.ct{padding:6px}.ct-flip{top:6px;bottom:6px;width:calc(50% - 6px)}.ct-flip.next{right:6px}.ct-flip.prev{left:6px}.ct-in::before{width:56px}.ct-leaf{padding:16px 38px 12px 32px}.ct-r{padding:16px 32px 12px 38px}.ct-row{padding:11px 6px}.ct-nm{font-size:15px}.ct-n{font-size:15px}.ct-fo{padding-top:8px;font-size:12px}.ct-quote{padding-left:0;padding-right:0;margin-left:-30px;margin-right:-24px}}
+    @media (min-width:900px){.ct{padding:6px}.ct-flip{top:6px;bottom:6px;width:calc(50% - 6px)}.ct-flip.next{right:6px}.ct-flip.prev{left:6px}.ct-in::before{width:56px}.ct-leaf{padding:16px 38px 12px 32px}.ct-r{padding:16px 32px 12px 38px}.ct-row{padding:11px 6px;min-height:41px}.ct-nm{font-size:15px}.ct-n{font-size:15px}.ct-fo{padding-top:8px;font-size:12px}.ct-quote{padding-left:0;padding-right:0;margin-left:-30px;margin-right:-24px}}
     @media (max-width:380px){.ct-leaf{padding:4px 12px 3px 7px}.ct-r{padding:4px 7px 3px 12px}}
     @media (prefers-reduced-motion:reduce){.ct *,.ct{transition:none!important;animation:none!important}}
 
@@ -1975,7 +1975,7 @@ const template = `<!DOCTYPE html>
         if (s < nSpread - 1) { spreadList.push({ items, quote: null }); continue; }
         const rightN = Math.max(0, items.length - half0), empty = half0 - rightN;
         if (empty >= qNeed) spreadList.push({ items, quote: rightN ? 'foot' : 'center' });
-        else { spreadList.push({ items, quote: null }); spreadList.push({ items: [], quote: 'center', dedicated: true }); }
+        else { spreadList.push({ items, quote: null }); spreadList.push({ items: [], quote: 'dedicated', dedicated: true }); }
       }
       const spreads = spreadList.length;
       window.__ctSpread = Math.min(window.__ctSpread || 0, spreads - 1);
@@ -2016,11 +2016,11 @@ const template = `<!DOCTYPE html>
             b.append(nm, dots, n); leaf.appendChild(b);
           });
           const fo = document.createElement('span'); fo.className = 'ct-fo'; fo.textContent = ['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii'][spreadIdx*2+idx] || (spreadIdx*2+idx+1); fo.setAttribute('aria-hidden', 'true');
-          if (idx && quoteHere) { const q=document.createElement('div'); q.className='ct-quote'; q.dataset.pos=quoteHere;
+          if (quoteHere && (quoteHere==='dedicated' ? !idx : idx)) { const q=document.createElement('div'); q.className='ct-quote'; q.dataset.pos=quoteHere==='dedicated'?'center':quoteHere;
             q.innerHTML='<span class="ct-qmark" aria-hidden="true">\u201c</span><p><span class="ct-ln">We do not think ourselves</span> <span class="ct-ln">into new ways of living;</span></p><p><span class="ct-ln">we live ourselves into</span> <span class="ct-ln">new ways of thinking.</span></p>';
             leaf.appendChild(q); }
           else for (let k=leafList.length;k<half;k++){ const sp=document.createElement('div'); sp.className='ct-row'; sp.style.visibility='hidden'; sp.textContent='\u00a0'; leaf.appendChild(sp); }
-          if (!(blankLeft && !idx)) leaf.appendChild(fo); return leaf;
+          leaf.appendChild(fo); return leaf; /* 两页都留页码行:题词跨页与目录跨页等高 */
         };
         [spreadOrder.slice(0, half), spreadOrder.slice(half)].forEach((leafList, idx) => inner.appendChild(buildLeaf(leafList, idx, window.__ctSpread, spreadList[window.__ctSpread].quote, spreadList[window.__ctSpread].dedicated)));
         cg.appendChild(inner);
@@ -2052,8 +2052,12 @@ const template = `<!DOCTYPE html>
           cg.onpointerup = e => { if (sx === null) return; const dx = e.clientX - sx; sx = null;
             if (Math.abs(dx) > 42) { cg.dataset.suppress = '1'; flipTo(dx < 0 ? 1 : -1); setTimeout(()=>delete cg.dataset.suppress, 350); } };
         }
-        cg.onclick = e => { if (cg.dataset.suppress) return; const b = e.target.closest('.ct-row'); if (!b || b.disabled) return;
-          selCountries.has(b.dataset.c) ? selCountries.delete(b.dataset.c) : selCountries.add(b.dataset.c); applySearchAndFilter(); };
+        cg.onclick = e => { if (cg.dataset.suppress) return; const b = e.target.closest('.ct-row'); if (!b || b.disabled || !b.dataset.c) return;
+          selCountries.has(b.dataset.c) ? selCountries.delete(b.dataset.c) : selCountries.add(b.dataset.c);
+          b.setAttribute('aria-pressed', selCountries.has(b.dataset.c)); /* 先让圈点动画走起来 */
+          if (selCountries.size) cg.setAttribute('data-has-sel', ''); else cg.removeAttribute('data-has-sel');
+          clearTimeout(window.__ctApplyT); /* 数据更新延迟一帧,连点合并 */
+          requestAnimationFrame(() => { window.__ctApplyT = setTimeout(applySearchAndFilter, 0); }); };
       }
       if (selCountries.size) cg.setAttribute('data-has-sel', ''); else cg.removeAttribute('data-has-sel');
       fillRows(cg);
