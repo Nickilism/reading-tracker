@@ -526,6 +526,43 @@ const template = `<!DOCTYPE html>
       font-weight: 600;
     }
 
+
+    /* 书影留存折叠 */
+    .wall-head-r { display:flex; align-items:center; gap:12px; }
+    .wall-fold {
+      display:inline-flex; align-items:center; gap:6px;
+      font-family:'Noto Serif SC',serif; font-size:12px; font-weight:600; letter-spacing:.06em;
+      color:var(--text-muted); background:var(--bg-card);
+      border:1px solid var(--border); border-radius:999px;
+      padding:4px 11px 4px 12px; cursor:pointer;
+      -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+      transition:color .15s ease,border-color .15s ease;
+    }
+    @media (hover:hover) and (pointer:fine){ .wall-fold:hover{ color:var(--text); } }
+    .wall-fold:focus{ outline:none; }
+    .wall-fold:focus-visible{ box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent); }
+    .wall-fold i{
+      width:7px;height:7px;flex:none;
+      border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+      transform:rotate(-135deg) translate(-1px,-1px);
+      transition:transform .35s ease;
+    }
+    .wall-section.folded .wall-fold i{ transform:rotate(45deg) translate(-1px,-1px); }
+    .wall-header{ transition:margin-bottom .35s ease; }
+    .wall-section.folded .wall-header{ margin-bottom:0; }
+    .wall-body{
+      display:grid; grid-template-rows:1fr;
+      transition:grid-template-rows .45s cubic-bezier(.25,.8,.35,1),opacity .3s ease,visibility 0s;
+    }
+    .wall-body-in{ overflow:hidden; min-height:0; }
+    .wall-section.folded .wall-body{
+      grid-template-rows:0fr; opacity:0; visibility:hidden;
+      transition:grid-template-rows .45s cubic-bezier(.25,.8,.35,1),opacity .25s ease,visibility 0s .45s;
+    }
+    @media (prefers-reduced-motion:reduce){
+      .wall-body,.wall-section.folded .wall-body,.wall-header,.wall-fold i{ transition:none; }
+    }
+
     #cover-wall {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1518,9 +1555,13 @@ const template = `<!DOCTYPE html>
     <div class="wall-section" id="coverWallSection">
       <div class="wall-header">
         <h2>书影留存</h2>
-        <span id="wall-count">— 本</span>
+        <div class="wall-head-r">
+          <span id="wall-count">— 本</span>
+          <button type="button" class="wall-fold" id="wallFold" aria-expanded="true" aria-controls="coverWallBody"><span id="wallFoldLabel">收起</span><i aria-hidden="true"></i></button>
+        </div>
       </div>
-      <div id="cover-wall"></div>
+      <div class="wall-body" id="coverWallBody"><div class="wall-body-in"><div id="cover-wall"></div></div></div>
+      <script>try{if(localStorage.getItem('reading-tracker-wall-folded')==='1'){var _ws=document.getElementById('coverWallSection');_ws.classList.add('folded');document.getElementById('wallFold').setAttribute('aria-expanded','false');document.getElementById('wallFoldLabel').textContent='展开';}}catch(e){}</script>
     </div>
 
     <!-- ===== Book Notes Panel ===== -->
@@ -3427,6 +3468,19 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '" fill="#B4432F"
     clearBtn.hidden = true;
     clearBtn.onclick = () => { selCountries.clear(); selMonths.clear(); applySearchAndFilter(); };
     document.getElementById('filters').appendChild(clearBtn);
+
+
+    // ===== 书影留存折叠 =====
+    (function initWallFold(){
+      var sec=document.getElementById('coverWallSection'),btn=document.getElementById('wallFold'),lab=document.getElementById('wallFoldLabel');
+      if(!sec||!btn)return;
+      btn.addEventListener('click',function(){
+        var folded=sec.classList.toggle('folded');
+        btn.setAttribute('aria-expanded',String(!folded));
+        lab.textContent=folded?'展开':'收起';
+        try{localStorage.setItem('reading-tracker-wall-folded',folded?'1':'0');}catch(e){}
+      });
+    })();
 
     // ===== 初始渲染 =====
     applySearchAndFilter();
