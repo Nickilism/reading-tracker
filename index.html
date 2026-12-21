@@ -2488,13 +2488,15 @@
 
     function buildCardQueue(books) {
       const withCover = books.filter(b => b.cover);
+      // 评分降序（同分读完日期降序）：初始左到右最高分 5 本，流动时依次补后面较低分
+      const byRating = (a, b) => (b.rating || 0) - (a.rating || 0)
+        || (b.finish || '').localeCompare(a.finish || '');
       let queue = withCover.filter(b => b.rating >= 8.5);
       if (queue.length < 8) {
-        const rest = withCover.filter(b => b.rating < 8.5)
-          .sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        const rest = withCover.filter(b => b.rating < 8.5).sort(byRating);
         queue = queue.concat(rest.slice(0, 8 - queue.length));
       }
-      queue.sort((a, b) => (a.finish || '').localeCompare(b.finish || ''));
+      queue.sort(byRating);
       return queue.map(b => b.cover);
     }
 
@@ -2513,7 +2515,7 @@
       if (!queue.length) { wrap.remove(); return; }
       const state = {
         queue, nodes: [], visible: false, active: false, vel: 0, pos: [0,1,2,3,4,5], ready: [true,true,true,true,true,true],
-        k: Math.floor(Math.random() * queue.length)
+        k: 0 // 初始从最高分开始，左到右评分降序
       };
       wrap.replaceChildren();
       for (let i = 0; i < 6; i++) {
