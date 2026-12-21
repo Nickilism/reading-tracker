@@ -352,7 +352,7 @@
     .country-count { font-size: 12px; color: var(--text-muted); font-weight: 600; display: inline-block; min-width: 2.4em; font-variant-numeric: tabular-nums; }
     /* 国家分布·目录页（紧凑版） */
     .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-    .ct{--cd:2;position:relative;padding:5px;border-radius:7px;background-color:var(--ct-cover);background-image:var(--linen);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 5px rgba(50,30,10,.20);transition:background-color .2s ease}
+    .ct{--cd:2;position:relative;padding:5px;touch-action:pan-y;/* 整卡横滑不被浏览器接管取消(下边缘非行区原auto会pointercancel卡死) */border-radius:7px;background-color:var(--ct-cover);background-image:var(--linen);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 5px rgba(50,30,10,.20);transition:background-color .2s ease}
     .ct-leaf{display:flex;flex-direction:column;min-width:0;padding:5px 14px 4px 9px}
     .ct-r{padding:5px 9px 4px 14px}
     .ct-row{min-height:33px;appearance:none;-webkit-appearance:none;background:none;border:0;margin:0 -6px;padding:7px 6px;width:calc(100% + 12px);display:flex;align-items:baseline;text-align:left;font:inherit;color:var(--text);line-height:18px;border-radius:4px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transition:opacity .2s ease,background-color .15s ease}
@@ -2089,12 +2089,14 @@
         let downAt = null;
         cg.onpointerdown = e => { if (!e.isPrimary || (e.button !== undefined && e.button !== 0) || e.target.closest('.ct-arrow')) { downAt = null; return; }
           downAt = [e.clientX, e.clientY, performance.now(), e.pointerId]; };
-        cg.onpointercancel = () => { downAt = null; };
+        cg.onpointercancel = cg.ontouchcancel = () => { downAt = null;
+          /* 库无touchcancel处理:手势被系统取消时user_fold会卡死箭头消失,重建书恢复(跨页保留) */
+          setTimeout(() => { if (pf.getState() === 'user_fold') { delete cg.dataset.sig; applySearchAndFilter(); } }, 60); };
         cg.onpointerup = e => { if (!downAt || e.pointerId !== downAt[3]) { downAt = null; return; }
           const dx = e.clientX - downAt[0], dy = e.clientY - downAt[1], dt = performance.now() - downAt[2]; downAt = null;
           if (Math.hypot(dx, dy) > 12) { cg.dataset.suppress = '1'; setTimeout(() => delete cg.dataset.suppress, 350); }
           /* 整页横滑翻页:>42px且横向占优;卷角拖拽中(user_fold)不触发防双翻,纵向滚动不触发 */
-          if (spreads > 1 && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2 && dt < 800 && pf.getState() === 'read') {
+          if (spreads > 1 && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2 && dt < 800 && pf.getState() !== 'flipping' /* 慢滑下边缘库已进user_fold,不能只认read否则滑不动 */) {
             if (dx < 0) reduced ? pf.turnToNextPage() : pf.flipNext('bottom');
             else reduced ? pf.turnToPrevPage() : pf.flipPrev('bottom'); } };
         cg.onclick = e => { if (cg.dataset.suppress) return; const b = e.target.closest('.ct-row'); if (!b || b.disabled || !b.dataset.c) return;
