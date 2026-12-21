@@ -2177,7 +2177,7 @@ const template = `<!DOCTYPE html>
 <path fill="none" stroke="#EBD59B" stroke-width=".9" stroke-linecap="round" d="M4.2 2.6Q1.2 6.5 4.2 10.4"/>
 <path fill="none" stroke="#fff" opacity=".35" stroke-width=".7" d="M6 .6H26.4"/>
 <path fill="#000" opacity=".12" d="M2.5 9.6Q4 11.5 6 13H8Z"/>
-${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim && ribbonDelay ? ' style="animation-delay:' + ribbonDelay + 'ms"' : '') + ' fill="#B4432F" d="M20 1.5Q25.5 2 26 8V18L24.4 16.2 22.8 18V8Q22.6 4 19 2.6Z"/>' : ''}
+${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim && ribbonDelay != null ? ' style="animation-delay:' + ribbonDelay + 'ms"' : '') + ' fill="#B4432F" d="M20 1.5Q25.5 2 26 8V18L24.4 16.2 22.8 18V8Q22.6 4 19 2.6Z"/>' : ''}
 </svg>`;
     }
     /* 书堆图（全部页每年书架同理：种子随机+节点复用+书单分片渲染+Selected Reads 全库口径，见 all.html renderYears）：counts 长度 12（下标0=1月），selected 为已选月份 Set（多选），onToggle(month) 点选回调 */
@@ -2197,8 +2197,17 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim
       }
       const thick = [1, .82, 1.18, .9, 1.08, .86, 1.12];
       const prevCounts = root._prevCounts;
-      const stackAnim = prevCounts ? new Set([...counts.map((n, i) => n !== prevCounts[i] ? i + 1 : 0).filter(Boolean), ...(animateMonths || [])]) : new Set();
+      /* animateMonths 不受 prevCounts 影响：首次 render 若已有点选也要垒书；动画窗口内被冗余重渲染（如字体 loadingdone 全量刷新）冲掉时，
+         按已流逝时间以负延迟续播同一批月份，避免首次进页面点击动画一闪而没 */
+      let stackAnim = new Set([...(prevCounts ? counts.map((n, i) => n !== prevCounts[i] ? i + 1 : 0).filter(Boolean) : []), ...(animateMonths || [])]);
       root._prevCounts = counts.slice();
+      const animNow = performance.now(), selKey = [...selected].sort((a, b) => a - b).join(',');
+      let animOff = 0, animKept = false;
+      if (stackAnim.size) root._stackAnim = { months: [...stackAnim], t: animNow, counts: counts.slice(), sel: selKey };
+      else if (root._stackAnim && animNow - root._stackAnim.t < 1100 && root._stackAnim.sel === selKey && root._stackAnim.counts.every((n, i) => n === counts[i])) {
+        stackAnim = new Set(root._stackAnim.months); animOff = Math.round(animNow - root._stackAnim.t); animKept = true;
+      }
+      const ribbonMonths = animateMonths && animateMonths.size ? animateMonths : (animKept ? stackAnim : animateMonths);
       const months = counts.map((n, i) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -2206,8 +2215,8 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim
         b.setAttribute('aria-label', `${i + 1}月 ${n}本`);
         b.setAttribute('aria-pressed', selected.has(i + 1));
         const stack = Array.from({ length: n }, (_, k) =>
-          bookSVG(cloth[(i * 3 + k * 7) % cloth.length], widths[(i + k) % 5], shifts[(i * 2 + k) % 5], k === n - 1, animateMonths && animateMonths.has(i + 1), Math.max(0, (n - 1) * 45 + 380))
-            .replace('style="', `style="height:${(unit * thick[(i + k * 2) % 7]).toFixed(1)}px;${stackAnim.has(i + 1) ? `--k:${k};` : ''}`)
+          bookSVG(cloth[(i * 3 + k * 7) % cloth.length], widths[(i + k) % 5], shifts[(i * 2 + k) % 5], k === n - 1, ribbonMonths && ribbonMonths.has(i + 1), (n - 1) * 45 + 380 - animOff)
+            .replace('style="', `style="height:${(unit * thick[(i + k * 2) % 7]).toFixed(1)}px;${stackAnim.has(i + 1) ? `--k:${k};animation-delay:calc(${k * 45}ms - ${animOff}ms);` : ''}`)
             .replace('<svg ', stackAnim.has(i + 1) ? '<svg class="stack-in" ' : '<svg ')).join('');
         b.innerHTML = `<div class="ms-s">${stack}<span>${n}</span></div>`;
         b.onclick = () => onToggle(i + 1);
