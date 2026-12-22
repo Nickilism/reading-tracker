@@ -1210,7 +1210,7 @@
       @media (min-width: 601px) { .cover-bar .summary-value { font-size: calc(1.05rem + 4px); } }
       .panel-read-time{font-size:12px;color:var(--text-muted);margin:-4px 0 10px}
       .global-summary{touch-action:none}
-      .year-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:6px;margin-right:8px;vertical-align:1px}.panel-meta{margin:5px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--text-muted)}.panel-dates{font-variant-numeric:tabular-nums}
+      .year-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--text-secondary);background:transparent;border:1px solid var(--border-strong);border-left:3px solid var(--spine,#8A4B55);padding:0 6px 0 5px;border-radius:2px;margin-right:8px;vertical-align:1px}.panel-meta{margin:5px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--text-muted)}.panel-dates{font-variant-numeric:tabular-nums}
       .panel-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.panel-title-row .panel-report-btn{margin:0;white-space:nowrap;font-size:11px;padding:1px 8px}      button{-webkit-tap-highlight-color:transparent}
           .footer-quote{text-transform:none;letter-spacing:normal;font-family:UnifrakturMaguntia,Georgia,serif;font-size:26px;line-height:1.25;color:var(--text-secondary);text-align:center;margin:0}.footer-quote small{display:block;font-style:normal;letter-spacing:.25em;font-size:10px;color:var(--text-muted);margin-top:8px}
       .title-block p.subtitle,.title-block p#subtitle{font-family:Georgia,"Times New Roman",serif}
@@ -1546,6 +1546,7 @@
       return fmt(s) + ' – ' + fmt(f) + ' · ' + days + '天';
     }
 
+    const SPINE_COLORS = ['#45586F', '#9A5F47', '#748863', '#8A4B55', '#B39A5F', '#527A7B', '#A77B72', '#565F66', '#A48A68', '#85718A'];
     function openBookPanel(b) {
       if (!b) return;
       const weread = b.wereadId ? wereadData[b.wereadId] : null;
@@ -1627,7 +1628,7 @@
               (weread.rating / 10).toFixed(1) + '%</span> · ' +
               formatRatingCount(weread.ratingCount) + '人评价</div>'
             : '') +
-          '<div class="panel-meta"><span class="year-tag">' + book.year + '年</span>' +
+          '<div class="panel-meta"><span class="year-tag" style="--spine:' + SPINE_COLORS[(book.year-2019)%10] + '">' + book.year + '年</span>' +
             (fmtReadDates(book) ? '<span class="panel-dates">' + fmtReadDates(book) + '</span>' : '') +
           '</div>'
         + '</div>';
