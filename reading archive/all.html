@@ -406,9 +406,14 @@
     .ct-irow .ct-n{width:auto;min-width:16px;font-size:12px}@media (max-width:380px){.ct-index-grid{column-gap:8px;padding:6px 8px 2px}.ct-irow .ct-nm{font-size:11px}.ct-irow .ct-n{font-size:11px;min-width:14px}}
     .ct-irow:focus{outline:none}.ct-irow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
     .ct-irow[aria-pressed="true"] .ct-n{color:var(--text)}
-    .ct-index[data-has-sel] .ct-irow:not([aria-pressed="true"]){opacity:.5}
+    .ct-index[data-has-sel] .ct-irow:not([aria-pressed="true"]),.ct[data-has-sel] .ct-irow:not([aria-pressed="true"]){opacity:.5}
     .ct-index .ct-irow:disabled{opacity:.35;cursor:default}
     @media (min-width:900px){.ct-index{display:none!important}}
+    .ct-mleaf{position:relative;height:100%;display:flex;flex-direction:column;padding:2px 4px 0}
+    .ct-mleaf .ct-index-grid{flex:1;align-content:start;box-shadow:none;background:transparent;padding:4px 6px 2px}
+    .ct-mquote{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px;pointer-events:none;user-select:none}
+    .ct-mquote p{margin:0;font-family:Georgia,'Noto Serif SC',serif;font-style:italic;font-size:15px;line-height:1.75;color:var(--text)}
+    .ct-mquote .ct-ln{display:block}
     /* arrows embedded in leaf, flip with page; glyph inset 4px from directory edge (button offset = leaf pad + 4 - padding8) */.ct-leaf{position:relative}.ct-arrow{position:absolute;bottom:-3px;z-index:3;color:var(--ct-ring);font-size:14px;pointer-events:none;animation:ctNudge 1.8s ease-in-out infinite}.ct-arrow.r{right:5px}.ct-arrow.l{left:5px;animation-name:ctNudgeL}@media (min-width:900px){.ct-arrow{bottom:5px}.ct-arrow.r{right:28px}.ct-arrow.l{left:28px}}@keyframes ctNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@keyframes ctNudgeL{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}@media (prefers-reduced-motion:reduce){.ct-arrow{animation:none}}
     @media (min-width:900px){.ct{padding:6px}.ct-leaf{padding:16px 38px 12px 32px}.ct-r{padding:16px 32px 12px 38px}.ct-row{padding:11px 6px;min-height:41px}.ct-nm{font-size:15px}.ct-n{font-size:15px}.ct-fo{padding-top:8px;font-size:12px}.ct-quote{padding-left:0;padding-right:0;margin-left:-30px;margin-right:-24px}}
     @media (max-width:380px){.ct-leaf{padding:4px 12px 3px 7px}.ct-r{padding:4px 7px 3px 12px}.ct-arrow.r{right:3px}.ct-arrow.l{left:3px}}
@@ -2066,10 +2071,70 @@
         else rollTextNum(bEl, count, v => `${v}`);
       });
       window.__ctList = list; window.__ctFillRows = fillRows; // 翻页闭包在建页时绑定，读数/本数须取最新一轮
-      const mobileIndex = per === 12; /* 手机全部页只保留总目三栏，不建翻页书；桌面照旧 */
+      const mobileIndex = per === 12; /* 手机全部页：总目三栏为书的一页，金句为第二页，StPageFlip 单页翻页 */
       if (mobileIndex) {
-        if (window.__ctPf) { try { window.__ctPf.destroy(); } catch (e) {} window.__ctPf = null; }
-        cg.textContent = ''; cg.dataset.sig = 'mobile-index'; cg.style.display = 'none';
+        cg.style.display = '';
+        const mSig = 'm:' + order.map(([c])=>c).join('|') + '/' + Math.round(cg.clientWidth/24);
+        if (cg.dataset.sig !== mSig) {
+          cg.dataset.sig = mSig;
+          if (window.__ctPf) { try { window.__ctPf.destroy(); } catch (e) {} window.__ctPf = null; }
+          cg.textContent = '';
+          const cd = String(Math.max(...order.map(([,n])=>n),1)).length;
+          cg.style.setProperty('--cd', cd);
+          const W = cd*9+12, H = 26;
+          const ringD = (()=>{const cx=W/2,cy=H/2,rx=W/2-2.4,ry=H/2-2.6,N=44,P=[];
+            for(let i=0;i<=N;i++){const th=-2.35+i/N*Math.PI*2*1.07,sc=.955+.075*i/N+.018*Math.sin(th*3+1.2);P.push([cx+rx*sc*Math.cos(th),cy+ry*sc*Math.sin(th)]);}
+            const f=q=>q[0].toFixed(1)+' '+q[1].toFixed(1);let d='M'+f(P[0]);
+            for(let i=1;i<N;i++)d+=' Q'+f(P[i])+' '+f([(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2]);return d+' L'+f(P[N]);})();
+          const book=document.createElement('div');book.className='ct-book';
+          const pg1=document.createElement('div');pg1.className='ct-page r';
+          pg1.innerHTML='<div class="ct-mleaf"><div class="ct-index-grid">'+order.map(([c])=>'<button type="button" class="ct-irow" data-c="'+c+'" aria-pressed="false"><span class="ct-nm">'+c+'</span><i class="ct-dots" aria-hidden="true"></i><span class="ct-n"><svg class="ct-ring" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><path d="'+ringD+'" pathLength="1"/></svg><b></b></span></button>').join('')+'</div><span class="ct-fo" aria-hidden="true">i</span><button type="button" class="ct-arrow r" data-dir="next" aria-label="下一页">\u203a</button></div>';
+          const pg2=document.createElement('div');pg2.className='ct-page l';
+          pg2.innerHTML='<div class="ct-mleaf"><div class="ct-mquote"><span class="ct-qmark" aria-hidden="true">\u201c</span><p><span class="ct-ln">We do not think ourselves</span><span class="ct-ln">into new ways of living;</span></p><p><span class="ct-ln">we live ourselves into</span><span class="ct-ln">new ways of thinking.</span></p></div><span class="ct-fo" aria-hidden="true">ii</span><button type="button" class="ct-arrow l" data-dir="prev" aria-label="上一页">\u2039</button></div>';
+          book.append(pg1,pg2);cg.appendChild(book);
+          const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const pageW=Math.max(200,cg.clientWidth-10);
+          const rows=Math.ceil(order.length/3), pageH=rows*33+28;
+          const pf=new St.PageFlip(book,{width:pageW,height:pageH,size:'fixed',showCover:false,usePortrait:true,
+            startPage:window.__ctMobilePage||0,flippingTime:420,maxShadowOpacity:.45,drawShadow:true,
+            mobileScrollSupport:true,swipeDistance:10000,disableFlipByClick:true,clickEventForward:true,
+            useMouseEvents:!reduced,showPageCorners:!reduced});
+          pf.loadFromHTML(book.querySelectorAll('.ct-page'));
+          const ctOn=ctTurn(pf,cg,{pageW,pageH,spreads:2,reduced,btnMs:420,portrait:true});
+          const flipPrevM=()=>{ if(reduced||pf.getCurrentPageIndex()===0){pf.turnToPrevPage();return;}
+            const fc=pf.getFlipController(),r=pf.getRender(),b=r.getRect();
+            if(!fc.start({x:b.left+2,y:b.top+b.height-2})){pf.turnToPrevPage();return;}
+            fc.setState('flipping');const t0=performance.now();
+            const step=now=>{const k=Math.min(1,(now-t0)/420),e=1-Math.pow(1-k,3);
+              fc.fold({x:b.left+2+(b.width-4)*e,y:b.top+b.height-2-Math.sin(Math.PI*e)*pageH*.12});
+              if(k<1)requestAnimationFrame(step);
+              else{pf.turnToPrevPage();r.setBottomPage(null);r.setFlippingPage(null);r.clearShadow();fc.setState('read');fc.reset();}};
+            requestAnimationFrame(step); };
+          window.__ctPf=pf;
+          const sync=idx=>{window.__ctMobilePage=idx;book.querySelectorAll('.ct-page').forEach((pg,i)=>{
+            pg.setAttribute('aria-hidden',i===idx?'false':'true');
+            pg.querySelectorAll('.ct-irow,.ct-arrow').forEach(r=>r.tabIndex=i===idx?0:-1);});};
+          pf.on('flip',e=>sync(e.data));
+          pf.on('changeState',e=>{if(e.data==='read')sync(pf.getCurrentPageIndex());});
+          book.querySelectorAll('.ct-arrow').forEach(a=>{a.onclick=ev=>{ev.stopPropagation();
+            a.dataset.dir==='next'?(reduced?pf.turnToNextPage():pf.flipNext('bottom')):(reduced?pf.turnToPrevPage():flipPrevM());};});
+          sync(window.__ctMobilePage||0);
+          cg.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();reduced?pf.turnToNextPage():pf.flipNext('bottom');}
+            else if(e.key==='ArrowLeft'){e.preventDefault();reduced?pf.turnToPrevPage():flipPrevM();}};
+          let downAt=null;
+          cg.onpointerdown=e=>{if(ctOn)return;if(!e.isPrimary||(e.button!==undefined&&e.button!==0)||e.target.closest('.ct-arrow')){downAt=null;return;}downAt=[e.clientX,e.clientY,performance.now(),e.pointerId];};
+          cg.onpointercancel=cg.ontouchcancel=()=>{downAt=null;};
+          cg.onpointerup=e=>{if(!downAt||e.pointerId!==downAt[3]){downAt=null;return;}
+            const dx=e.clientX-downAt[0],dy=e.clientY-downAt[1],dt=performance.now()-downAt[2];downAt=null;
+            if(Math.hypot(dx,dy)>12){cg.dataset.suppress='1';setTimeout(()=>delete cg.dataset.suppress,350);}
+            if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.2&&dt<800&&pf.getState()!=='flipping'){
+              dx<0?(reduced?pf.turnToNextPage():pf.flipNext('bottom')):(reduced?pf.turnToPrevPage():flipPrevM());}};
+          cg.onclick=e=>{if(cg.dataset.suppress)return;const b=e.target.closest('.ct-irow');if(!b||b.disabled||!b.dataset.c)return;
+            selCountries.has(b.dataset.c)?selCountries.delete(b.dataset.c):selCountries.add(b.dataset.c);
+            b.setAttribute('aria-pressed',selCountries.has(b.dataset.c));
+            if(selCountries.size)cg.setAttribute('data-has-sel','');else cg.removeAttribute('data-has-sel');
+            clearTimeout(window.__ctApplyT);requestAnimationFrame(()=>{window.__ctApplyT=setTimeout(applySearchAndFilter,0);});};
+        }
       } else if (cg.dataset.sig !== sig) {
         cg.style.display = '';
         cg.dataset.sig = sig;
@@ -2172,7 +2237,7 @@
       /* 手机全部页只保留总目三栏：常显、无翻页书；选中朱红椭圆圈与目录行一致；金句在面板底部 */
       const idxPanel=document.getElementById('countryIndex');
       if(idxPanel){
-        const showIdx=per===12;
+        const showIdx=false; /* 总目已进翻页书第一页 */
         idxPanel.hidden=!showIdx;
         if(selCountries.size) idxPanel.setAttribute('data-has-sel',''); else idxPanel.removeAttribute('data-has-sel');
         if(showIdx){
@@ -2282,7 +2347,7 @@ function ctTurn(pf, cg, o) {
 
   /* 3. 收尾动画：按时间缓动（库原为逐像素线性，时长随像素数缩水） */
   let plan = null;
-  fc.animateFlippingTo = (a, b, turned, needReset = true) => {
+  if (!o.portrait) fc.animateFlippingTo = (a, b, turned, needReset = true) => {
     const p = plan || { ms: CFG.btnMs, ease: EASE_BTN, arc: H * CFG.arc }; plan = null;
     const n = Math.max(2, Math.ceil(p.ms / 4)), frames = [];
     for (let i = 1; i <= n; i++) {
@@ -2296,14 +2361,15 @@ function ctTurn(pf, cg, o) {
     });
   };
 
+  if (o.portrait) return false; /* 单页模式库回翻动画失效，触屏走整页滑动+手动 fold */
   if (!o.force && !matchMedia('(pointer: coarse)').matches) return false;
   /* 2. 关掉库自带的触屏/兼容鼠标输入：250ms 起手延迟、点数字误翻页、与整页滑动重复触发都出自这里 */
   const ui = pf.getUI(); ui.removeHandlers(); addEventListener('resize', ui.onResize);
 
   /* 4. 跟手：横向位移 6px 即锁定，页角按相对位移走，不瞬移到手指处 */
   let s = null;
-  const toGlobal = (p, dir) => { const b = r.getRect(); return { x: dir > 0 ? p.x + b.left + b.width / 2 : b.width / 2 - p.x + b.left, y: p.y + b.top }; };
-  const spread = () => Math.round(pf.getCurrentPageIndex() / 2);
+  const toGlobal = (p, dir) => { const b = r.getRect(); if(o.portrait) return {x: dir>0 ? b.left + p.x : b.left + b.width - p.x, y:p.y+b.top}; return { x: dir > 0 ? p.x + b.left + b.width / 2 : b.width / 2 - p.x + b.left, y: p.y + b.top }; };
+  const spread = () => o.portrait ? pf.getCurrentPageIndex() : Math.round(pf.getCurrentPageIndex() / 2);
   const suppress = () => { cg.dataset.suppress = '1'; setTimeout(() => delete cg.dataset.suppress, 350); };
   const down = e => {
     if ((e.pointerType === 'mouse' && (!o.force || e.button !== 0)) || !e.isPrimary || o.spreads < 2 || e.target.closest('.ct-arrow')) return;
