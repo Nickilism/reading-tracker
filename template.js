@@ -48,7 +48,7 @@ const template = `<!DOCTYPE html>
       --bg-card: #fcfaf5;
       --text: #1a1817;
       --text-secondary: #5c5855;
-      --text-muted: #9c9793;
+      --text-muted: #716c68;
       --border: rgba(90, 70, 40, 0.08);
       --border-strong: rgba(90, 70, 40, 0.12);
       --border-card: rgba(90, 70, 40, 0.07);
@@ -87,7 +87,7 @@ const template = `<!DOCTYPE html>
         --bg-card: #161618;
         --text: rgba(255, 255, 255, 0.91);
         --text-secondary: #a19d98;
-        --text-muted: #6e6a65;
+        --text-muted: #8c8782;
         --border: rgba(255, 255, 255, 0.06);
         --border-strong: rgba(255, 255, 255, 0.12);
         --border-card: rgba(255, 255, 255, 0.05);
@@ -754,8 +754,11 @@ const template = `<!DOCTYPE html>
 
     .month-tag {
       font-size: 10px;
-      padding: 2px 8px;
+      padding: 1px 7px;
+      border: 1px solid var(--border-strong);
       border-radius: 9999px;
+      color: var(--text-secondary);
+      background: transparent;
       font-weight: 600;
       letter-spacing: 0.04em;
     }
@@ -2585,7 +2588,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim
             </div>
             <div class="book-author">${escapeHtml(b.author)}</div>
             <div class="book-meta">
-              <span class="month-tag" style="background:${m.bg};color:${m.color}">${m.label}</span>
+              <span class="month-tag">${m.label}</span>
               <span class="star-rating">${stars(b.rating)}</span>
               <span class="rating-num">${b.rating}</span>
               ${b.pages ? `<span class="pages-tag">${b.pages}页</span>` : ''}

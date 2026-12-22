@@ -37,7 +37,7 @@
       --bg-card: #fcfaf5;
       --text: #1a1817;
       --text-secondary: #5c5855;
-      --text-muted: #9c9793;
+      --text-muted: #716c68;
       --border: rgba(90, 70, 40, 0.08);
       --border-strong: rgba(90, 70, 40, 0.12);
       --border-card: rgba(90, 70, 40, 0.07);
@@ -76,7 +76,7 @@
         --bg-card: #161618;
         --text: rgba(255, 255, 255, 0.91);
         --text-secondary: #a19d98;
-        --text-muted: #6e6a65;
+        --text-muted: #8c8782;
         --border: rgba(255, 255, 255, 0.06);
         --border-strong: rgba(255, 255, 255, 0.12);
         --border-card: rgba(255, 255, 255, 0.05);
@@ -100,7 +100,7 @@
         --accent-soft: rgba(91, 164, 240, 0.10);
         --stat-num: rgba(255, 255, 255, 0.88);
         --stat-label: rgba(255, 255, 255, 0.38);
-        --ct-cover:#85503C; --ct-leaf:#1f1c18; --ct-edge-a:#2d2822; --ct-edge-b:#3b342a; --ct-gut-a:rgba(0,0,0,.28); --ct-gut-b:rgba(0,0,0,.62); --ct-crease:rgba(0,0,0,.70); --ct-leader:rgba(255,255,255,.28); --ct-hover:rgba(255,255,255,.06); --ct-ring:#D4604A;
+        --ct-cover:#85503C; --ct-leaf:#1f1c18; --ct-edge-a:#2d2822; --ct-edge-b:#3b342a; --ct-gut-a:rgba(0,0,0,.28); --ct-gut-b:rgba(0,0,0,.62); --ct-crease:rgba(0,0,0,.70); --ct-leader:rgba(255,255,255,.28); --ct-hover:rgba(255,255,255,.06); --ct-ring:#D4604A; --tip-bg:#232326;
       }
     }
 
@@ -778,8 +778,11 @@
 
     .month-tag {
       font-size: 10px;
-      padding: 2px 8px;
+      padding: 1px 7px;
+      border: 1px solid var(--border-strong);
       border-radius: 9999px;
+      color: var(--text-secondary);
+      background: transparent;
       font-weight: 600;
       letter-spacing: 0.04em;
     }
@@ -1192,9 +1195,10 @@
     .year-tag {
       display: inline-block;
       font-size: 10px; font-weight: 600;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 1px 6px; border-radius: 6px;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      padding: 0 6px; border-radius: 9999px;
       margin-right: 8px; vertical-align: 1px;
     }
     .filter-year-link {
@@ -2823,10 +2827,8 @@ function ctTurn(pf, cg, o) {
       });
     }
 
-    // 每年标签配色（与顶部柱状图 YEAR_COLORS 一致，风格同年度页月份标签）
     function yearTag(y) {
-      const c = YEAR_COLORS[(y - START_YEAR) % YEAR_COLORS.length];
-      return '<span class="year-tag" style="background:' + c.bg + ';color:' + c.color + '">' + y + '年</span>';
+      return '<span class="year-tag">' + y + '年</span>';
     }
 
     // ===== 书籍清单 =====
