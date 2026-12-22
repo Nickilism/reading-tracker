@@ -2491,7 +2491,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim
       sorted.forEach(b => {
         const idx = idxOf.get(b);
         let item = wallNodes.get(String(idx));
-        if (item && item.classList.contains('wall-leaving') && item.isConnected) item = null; // 淡出中：同原逻辑另建
+        if (item && (item.classList.contains('wall-leaving') || !item.isConnected)) item._gone = true; // 离场中/已被清空：复用同一节点，不另建重复节点
         if (!item) {
           item = document.createElement('div');
           item.className = 'cover-item';
@@ -2509,10 +2509,11 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim
           </div>`;
           item._gone = true;
           wallNodes.set(String(idx), item);
-        } else if (item._gone) { // 复用旧节点：清掉离场留下的样式和动画
+        } else if (item._gone) { // 复用旧节点：清掉离场留下的样式和动画，图片改 eager 防 Safari lazy 复用不加载
           item.getAnimations().forEach(a => a.cancel());
           item.classList.remove('wall-leaving');
           item.removeAttribute('style');
+          const im = item.querySelector('img'); if (im) im.loading = 'eager';
         }
         if (item._gone) { if (!firstRects.has(String(idx))) entering.push(item); item._gone = false; }
         skipLeaving();
