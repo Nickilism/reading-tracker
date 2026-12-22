@@ -45,7 +45,7 @@
       --card-shadow-hover: 0 2px 4px rgba(80, 60, 30, 0.05), 0 6px 16px rgba(80, 60, 30, 0.09);
       --skeleton-base: #e8e5e2;
       --skeleton-shine: #f5f3f1;
-      --reading-rule: rgba(90, 70, 40, 0.3);
+      --reading-ribbon: #B4432F;
       --summary-bg: #ffffff;
       --summary-border: rgba(0, 0, 0, 0.05);
       --summary-shadow: 0 1px 3px rgba(0, 0, 0, 0.03), 0 4px 12px rgba(0, 0, 0, 0.04);
@@ -75,7 +75,7 @@
         --card-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.2), 0 8px 20px rgba(0, 0, 0, 0.35);
         --skeleton-base: #252528;
         --skeleton-shine: #323236;
-        --reading-rule: rgba(255, 255, 255, 0.28);
+        --reading-ribbon: #D9694F;
         --summary-bg: #161618;
         --summary-border: rgba(255, 255, 255, 0.06);
         --summary-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 6px 16px rgba(0, 0, 0, 0.3);
@@ -349,20 +349,28 @@
       letter-spacing: -0.02em;
     }
 
+    .card-year { white-space: nowrap; }
     .card-badge {
-      font-family: 'DM Serif Display', serif;
-      font-size: 9px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 13px;
       font-weight: 400;
-      color: var(--text-muted);
-      border-left: 1px solid var(--reading-rule);
-      padding-left: 10px;
-      letter-spacing: 0.3em;
-      text-transform: uppercase;
+      color: var(--text-secondary);
+      letter-spacing: 0;
+      text-transform: lowercase;
       line-height: 1;
-      position: relative;
-      top: -2px;
-      margin-left: 9px;
+      margin-left: 10px;
       vertical-align: baseline;
+    }
+    .card-badge::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 12px;
+      margin-right: 6px;
+      background: var(--reading-ribbon);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+      vertical-align: -1px;
     }
 
     .card-stats {
@@ -475,9 +483,9 @@
     }
 
     .skeleton-badge {
-      width: 48px;
-      height: 20px;
-      border-radius: 11px;
+      width: 44px;
+      height: 12px;
+      border-radius: 6px;
     }
 
     .skeleton-stat {
