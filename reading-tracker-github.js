@@ -197,6 +197,7 @@ function downloadUrl(url) {
         res.on('data', (c) => chunks.push(c));
         res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
       });
+      req.setTimeout(30000, () => req.destroy(new Error('下载超时')));
       req.on('error', reject);
     };
     get(url);
@@ -241,10 +242,30 @@ async function fetchReports(books, year) {
   if (reportCount > 0) console.log('阅读报告生成完成: ' + reportCount + ' 本');
 }
 
-async function fetchWeReadData(books, noCache) {
+// 微信读书不可用时，按旧年度页的 id -> wereadId 对应关系从缓存取数，避免笔记被清空上线
+function wereadFallbackFromCache(books, year) {
+  const cache = loadCache();
+  const data = {};
+  try {
+    const old = fs.readFileSync('reading archive/' + year + '_reading_tracker.html', 'utf8');
+    const m = old.match(/const books = (\[[\s\S]*?\]);\n/);
+    if (m) {
+      const byId = {};
+      JSON.parse(m[1]).forEach(b => { if (b.id && b.wereadId) byId[b.id] = b.wereadId; });
+      books.forEach(b => {
+        const wid = byId[b.id];
+        if (wid && cache[wid]) { b.wereadId = wid; data[wid] = cache[wid]; }
+      });
+    }
+  } catch (e) { /* 无旧页则无可回退 */ }
+  console.log('  微信读书回退缓存: ' + Object.keys(data).length + ' 本');
+  return data;
+}
+
+async function fetchWeReadData(books, noCache, year) {
   if (!process.env.WEAREAD_API_KEY && !process.env.WEREAD_API_KEY) {
     console.log('\n未设置 WEREAD_API_KEY，跳过微信读书数据获取');
-    return {};
+    return wereadFallbackFromCache(books, year);
   }
 
   console.log('\n正在获取微信读书数据...');
@@ -259,7 +280,7 @@ async function fetchWeReadData(books, noCache) {
     console.log('  书架获取成功，共 ' + shelfBooks.length + ' 本');
   } catch (e) {
     console.error('  获取书架失败:', e.message);
-    return {};
+    return wereadFallbackFromCache(books, year);
   }
 
   let { matched, unmatched } = matchBooks(books, shelfBooks);
@@ -523,6 +544,7 @@ async function fetchWeReadData(books, noCache) {
       }
     } catch (e) {
       console.error('    获取失败: ' + e.message);
+      if (cache[bookId]) { wereadData[bookId] = cache[bookId]; console.log('    → 回退缓存'); }
     }
   }
 
@@ -579,9 +601,14 @@ function airtableRequest(path, method = 'GET') {
         reject(e);
         return;
       }
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        reject(new Error('Airtable HTTP ' + res.statusCode + ': ' + data.substring(0, 200)));
+        return;
+      }
       try { resolve(JSON.parse(data)); }
       catch (e) { reject(new Error('Failed to parse response: ' + data)); }
     });
+    req.setTimeout(30000, () => req.destroy(new Error('Airtable 请求超时')));
     req.on('error', reject);
     req.end();
   });
@@ -625,31 +652,29 @@ async function main() {
   try {
     const records = await fetchAirtableRecords(year);
     if (!records || records.length === 0) {
-      console.log('未找到 ' + year + ' 年的数据');
-      process.exit(1);
+      console.log('未找到 ' + year + ' 年的数据（新年尚无记录时属正常，不生成页面）');
+      return;
     }
     console.log('获取到 ' + records.length + ' 条记录');
     const processed = addDerived(processBooks(records));
     warnCountries(processed);
     await fetchReports(processed, year);
     await mirrorCovers(processed);
-    const wereadData = await fetchWeReadData(processed, noCache);
+    const wereadData = await fetchWeReadData(processed, noCache, year);
     const html = generate(year, processed, wereadData);
-    fs.writeFileSync(outputFilename, html);
-    console.log('\n已生成 ' + outputFilename);
     const cc = {};
     processed.forEach(b => { cc[b.country] = (cc[b.country] || 0) + 1; });
     console.log('\n国别分布:');
     Object.entries(cc).sort((a, b) => b[1] - a[1]).forEach(([c, n]) => console.log('  ' + c + ': ' + n));
-    const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
-    if (scriptMatch) {
-      try {
-        new Function(scriptMatch[1]);
-        console.log('\nJS 语法验证: OK');
-      } catch (e) {
-        console.log('\nJS 语法错误:', e.message);
-      }
-    }
+    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+    if (!scripts.length) throw new Error('生成页面无内嵌脚本');
+    scripts.forEach((m, i) => {
+      try { new Function(m[1]); }
+      catch (e) { throw new Error('JS 语法错误（第 ' + (i + 1) + ' 段脚本）: ' + e.message); }
+    });
+    console.log('\nJS 语法验证: OK（' + scripts.length + ' 段）');
+    fs.writeFileSync(outputFilename, html);
+    console.log('\n已生成 ' + outputFilename);
   } catch (error) {
     console.error('获取数据失败:', error.message);
     process.exit(1);

@@ -1957,8 +1957,14 @@
     // ===== 数据加载：逐年抓取并合并 =====
     async function loadYear(y) {
       const resp = await fetch('./' + y + '_reading_tracker.html');
+      if (resp.status === 404 && y === CURRENT_YEAR) return null; // 新年度页尚未生成
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       const html = await resp.text();
+      // Cloudflare 对不存在的路径回退首页且返回 200，按标题识别未生成的年度页
+      if (!html.includes('<title>' + y + ' 阅读记录</title>')) {
+        if (y === CURRENT_YEAR) return null;
+        throw new Error('not a year page: ' + y);
+      }
       const json = extractBooksJson(html);
       if (!json) return [];
       const books = JSON.parse(json);
@@ -1975,7 +1981,8 @@
         catch (e) { return { y: y, books: null }; }
       }));
       results.forEach(function (r) {
-        if (r.books === null) { failedYears.push(r.y); }
+        if (r.books === null && r.y === CURRENT_YEAR) { /* 当年页未生成，不算失败 */ }
+        else if (r.books === null) { failedYears.push(r.y); }
         else { loadedYears.push(r.y); allBooks = allBooks.concat(r.books); }
       });
 
@@ -2009,14 +2016,14 @@
       const fullCc = {}; allBooks.forEach(b => { if (b.country) fullCc[b.country] = (fullCc[b.country] || 0) + 1; });
       const order = countryOrder.map(c => [c, fullCc[c] || 0]); // 固定顺序（全量降序、未标注最后，buildFilters 建）；本数走 facet
       const per = matchMedia('(min-width: 900px)').matches ? 16 : 12; /* 桌面每跨页16国(每页8行)，手机12国 */
-      if (!window.__ctMqBound) { window.__ctMqBound = 1; matchMedia('(min-width: 900px)').addEventListener('change', () => applySearchAndFilter()); }
+      if (!window.__ctMqBound) { window.__ctMqBound = 1; matchMedia('(min-width: 900px)').addEventListener('change', () => renderCountryGrid(getFilteredBooks())); }
       /* 金句只放最后：手机字号13.5px实测金句块高115px(正文4行)/行高32px需>=4空行，桌面高99px(3行)/行高40px需>=3空行。
          中间跨页不放；末跨页右页空白或剩余空行够则金句放右页剩余空间，不够则另起一跨页(左页空白、右页金句，扉页居右页)。 */
       const half0 = per / 2, spreadList = [];
       if (!window.__ctFontBound) { window.__ctFontBound = 1;
-        if (document.fonts) document.fonts.addEventListener('loadingdone', () => { if (!cg.dataset.flipping) applySearchAndFilter(); });
+        if (document.fonts) document.fonts.addEventListener('loadingdone', () => { if (!cg.dataset.flipping) renderCountryGrid(getFilteredBooks()); });
         let rw = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - rw) < 2) return; rw = innerWidth;
-          clearTimeout(window.__ctResizeT); window.__ctResizeT = setTimeout(() => applySearchAndFilter(), 300); }); }
+          clearTimeout(window.__ctResizeT); window.__ctResizeT = setTimeout(() => renderCountryGrid(getFilteredBooks()), 300); }); }
       const measureQuote = () => { const desk = per === 16;
         const w = Math.max(60, (cg.clientWidth - (desk ? 12 : 10)) / 2 - (desk ? 16 : 39)); /* 桌面金句借页边距:叶padding70-负margin54=16 */
         const t = document.createElement('div'); t.className = 'ct-quote'; t.dataset.pos = 'foot';

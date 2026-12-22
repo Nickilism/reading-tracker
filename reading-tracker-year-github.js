@@ -193,6 +193,7 @@ function downloadUrl(url) {
         res.on('data', (c) => chunks.push(c));
         res.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
       });
+      req.setTimeout(30000, () => req.destroy(new Error('下载超时')));
       req.on('error', reject);
     };
     get(url);
@@ -275,9 +276,14 @@ function airtableRequest(path, method = 'GET') {
         reject(e);
         return;
       }
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        reject(new Error('Airtable HTTP ' + res.statusCode + ': ' + data.substring(0, 200)));
+        return;
+      }
       try { resolve(JSON.parse(data)); }
       catch (e) { reject(new Error('Failed to parse response: ' + data)); }
     });
+    req.setTimeout(30000, () => req.destroy(new Error('Airtable 请求超时')));
     req.on('error', reject);
     req.end();
   });
@@ -324,21 +330,19 @@ async function generateForYear(year) {
     await fetchReports(processed, year);
     await mirrorCovers(processed);
     const html = generate(year, processed);
-    fs.writeFileSync(outputFilename, html);
-    console.log('\n已生成 ' + outputFilename);
     const cc = {};
     processed.forEach(b => { cc[b.country] = (cc[b.country] || 0) + 1; });
     console.log('\n国别分布:');
     Object.entries(cc).sort((a, b) => b[1] - a[1]).forEach(([c, n]) => console.log('  ' + c + ': ' + n));
-    const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
-    if (scriptMatch) {
-      try {
-        new Function(scriptMatch[1]);
-        console.log('\nJS 语法验证: OK');
-      } catch (e) {
-        console.log('\nJS 语法错误:', e.message);
-      }
-    }
+    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+    if (!scripts.length) throw new Error('生成页面无内嵌脚本');
+    scripts.forEach((m, i) => {
+      try { new Function(m[1]); }
+      catch (e) { throw new Error('JS 语法错误（第 ' + (i + 1) + ' 段脚本）: ' + e.message); }
+    });
+    console.log('\nJS 语法验证: OK（' + scripts.length + ' 段）');
+    fs.writeFileSync(outputFilename, html);
+    console.log('\n已生成 ' + outputFilename);
   } catch (error) {
     console.error('获取数据失败:', error.message);
   }

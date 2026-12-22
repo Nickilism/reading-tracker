@@ -1457,6 +1457,11 @@
       if (resp.status === 404 && year === CURRENT_YEAR) return null; // 新年度页尚未生成
       if (!resp.ok && resp.status !== 0) throw new Error(resp.status);
       const html = await resp.text();
+      // Cloudflare 对不存在的路径回退首页且返回 200，按标题识别未生成的年度页
+      if (!html.includes(`<title>${year} 阅读记录</title>`)) {
+        if (year === CURRENT_YEAR) return null;
+        throw new Error('not a year page: ' + year);
+      }
       const json = extractBooksJson(html);
       if (!json) throw new Error('no books data');
       const books = JSON.parse(json);
