@@ -3792,3 +3792,7 @@ module.exports = template;
 <!-- deploy3 -->
 
 // task10 deploy touch
+
+// task10 B
+
+// task10 B border
