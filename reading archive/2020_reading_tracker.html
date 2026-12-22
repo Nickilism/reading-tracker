@@ -2094,14 +2094,14 @@ function ctTurn(pf, cg, o) {
       let order = Object.entries(countryCount).sort((a, b) => (a[0] === '未标注') - (b[0] === '未标注') || b[1] - a[1]);
       if (new URLSearchParams(location.search).has('ctdemo')) { const demo=['法国','德国','意大利','西班牙','俄罗斯','加拿大','澳大利亚','印度','韩国']; demo.forEach((c,i)=>{ if(!order.some(([x])=>x===c)) order.push([c,9-i]); }); }
       const per = matchMedia('(min-width: 900px)').matches ? 16 : 12; /* 桌面每跨页16国(每页8行)，手机12国 */
-      if (!window.__ctMqBound) { window.__ctMqBound = 1; matchMedia('(min-width: 900px)').addEventListener('change', () => applySearchAndFilter()); }
+      if (!window.__ctMqBound) { window.__ctMqBound = 1; matchMedia('(min-width: 900px)').addEventListener('change', () => updateStats(getFilteredBooks())); }
       /* 金句只放最后：手机字号13.5px实测金句块高115px(正文4行)/行高32px需>=4空行，桌面高99px(3行)/行高40px需>=3空行。
          中间跨页不放；末跨页右页空白或剩余空行够则金句放右页剩余空间，不够则另起一跨页(左页空白、右页金句，扉页居右页)。 */
       const half0 = per / 2, spreadList = [];
       if (!window.__ctFontBound) { window.__ctFontBound = 1;
-        if (document.fonts) document.fonts.addEventListener('loadingdone', () => { if (!cg.dataset.flipping) applySearchAndFilter(); });
+        if (document.fonts) document.fonts.addEventListener('loadingdone', () => { if (!cg.dataset.flipping) updateStats(getFilteredBooks()); });
         let rw = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - rw) < 2) return; rw = innerWidth;
-          clearTimeout(window.__ctResizeT); window.__ctResizeT = setTimeout(() => applySearchAndFilter(), 300); }); }
+          clearTimeout(window.__ctResizeT); window.__ctResizeT = setTimeout(() => updateStats(getFilteredBooks()), 300); }); }
       const measureQuote = () => { const desk = per === 16;
         const w = Math.max(60, (cg.clientWidth - (desk ? 12 : 10)) / 2 - (desk ? 16 : 39)); /* 桌面金句借页边距:叶padding70-负margin54=16 */
         const t = document.createElement('div'); t.className = 'ct-quote'; t.dataset.pos = 'foot';
