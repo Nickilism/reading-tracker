@@ -3772,13 +3772,30 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim
       /* 带 ?search= 进来直接露出 */
       if (new URLSearchParams(location.search).get('search')) openSearch();
       /* 首次进页探头提示：露出一下再缩回，告知可搜索 */
+      var cancelPeek = function () {};
       if (!document.body.classList.contains('search-open') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         var peekTimers = [setTimeout(openSearch, 650), setTimeout(closeSearch, 2600)];
-        var cancelPeek = function () { peekTimers.forEach(clearTimeout); };
+        cancelPeek = function () { peekTimers.forEach(clearTimeout); };
         window.addEventListener('touchstart', cancelPeek, { passive: true, once: true });
         window.addEventListener('wheel', cancelPeek, { passive: true, once: true });
         if (input) input.addEventListener('focus', cancelPeek, { once: true });
       }
+      /* 年度数字跳书影留存：搜索行展开时先无动画收起再滚，
+         否则滚动途中收起使页面上移、平滑落点过头遮住标题 */
+      document.querySelectorAll('a.year-badge[href="#coverWallSection"]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          cancelPeek();
+          if (!document.body.classList.contains('search-open')) return;
+          e.preventDefault();
+          var reveal = document.querySelector('.search-reveal');
+          if (reveal) reveal.style.transition = 'none';
+          document.body.classList.remove('search-open');
+          if (reveal) { void reveal.offsetHeight; reveal.style.transition = ''; }
+          var sec = document.getElementById('coverWallSection');
+          if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+          try { history.replaceState(null, '', '#coverWallSection'); } catch (err) {}
+        });
+      });
     })();
   </script>
 </body>
