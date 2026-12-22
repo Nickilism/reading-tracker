@@ -742,9 +742,10 @@
 
     .month-tag {
       font-size: 10px;
-      padding: 1px 7px;
+      padding: 1px 6px 1px 5px;
       border: 1px solid var(--border-strong);
-      border-radius: 9999px;
+      border-left: 3px solid var(--spine, #8A4B55);
+      border-radius: 2px;
       color: var(--text-secondary);
       background: transparent;
       font-weight: 600;
@@ -1340,7 +1341,7 @@
         .panel-read-time{font-size:12px;color:var(--text-muted);margin:-4px 0 10px}
     .book-title{cursor:pointer}
       .global-summary{touch-action:none}
-      .year-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:6px;margin-right:8px;vertical-align:1px}.panel-meta{margin:5px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--text-muted)}.panel-dates{font-variant-numeric:tabular-nums}
+      .year-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--text-secondary);background:transparent;border:1px solid var(--border-strong);border-left:3px solid var(--spine,#8A4B55);padding:0 6px 0 5px;border-radius:2px;margin-right:8px;vertical-align:1px}.panel-meta{margin:5px 0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--text-muted)}.panel-dates{font-variant-numeric:tabular-nums}
       .panel-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.panel-title-row .panel-report-btn{margin:0;white-space:nowrap;font-size:11px;padding:1px 8px}      button{-webkit-tap-highlight-color:transparent}
           .footer-quote{text-transform:none;letter-spacing:normal;font-family:UnifrakturMaguntia,Georgia,serif;font-size:26px;line-height:1.25;color:var(--text-secondary);text-align:center;margin:0}.footer-quote small{display:block;font-style:normal;letter-spacing:.25em;font-size:10px;color:var(--text-muted);margin-top:8px}
       .title-block p.subtitle,.title-block p#subtitle,.title-block p{font-family:Georgia,"Times New Roman",serif}
@@ -1613,6 +1614,8 @@
       { bg: '#f4b5b5', color: '#7c1414', label: '11月' },
       { bg: '#b5f4f4', color: '#147c7c', label: '12月' },
     ];
+    const MONTH_SPINE = ['#45586F', '#527A7B', '#748863', '#A77B72', '#85718A', '#B39A5F', '#9A5F47', '#6B5B7A', '#7A8450', '#8A4B55', '#8C5A3C', '#565F66'];
+    const SPINE_COLORS = ['#45586F', '#9A5F47', '#748863', '#8A4B55', '#B39A5F', '#527A7B', '#A77B72', '#565F66', '#A48A68', '#85718A'];
 
     // 国家前缀映射（支持多种括号格式）
     const COUNTRY_PREFIX_MAP = {
@@ -2576,7 +2579,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim
             </div>
             <div class="book-author">${escapeHtml(b.author)}</div>
             <div class="book-meta">
-              <span class="month-tag">${m.label}</span>
+              <span class="month-tag" style="--spine:${MONTH_SPINE[b.month-1]}">${m.label}</span>
               <span class="star-rating">${stars(b.rating)}</span>
               <span class="rating-num">${b.rating}</span>
               ${b.pages ? `<span class="pages-tag">${b.pages}页</span>` : ''}
@@ -2755,7 +2758,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim
               (weread.rating / 10).toFixed(1) + '%</span> · ' +
               formatRatingCount(weread.ratingCount) + '人评价</div>'
             : '') +
-          '<div class="panel-meta"><span class="year-tag">' + YEAR + '年</span>' +
+          '<div class="panel-meta"><span class="year-tag" style="--spine:' + SPINE_COLORS[(YEAR-2019)%10] + '">' + YEAR + '年</span>' +
             (fmtReadDates(book) ? '<span class="panel-dates">' + fmtReadDates(book) + '</span>' : '') +
           '</div>'
         + '</div>';
