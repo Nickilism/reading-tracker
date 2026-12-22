@@ -392,7 +392,14 @@
     .ct .ct-row:disabled,.ct[data-has-sel] .ct-row:disabled{opacity:.35}
     @media (hover:hover) and (pointer:fine){.ct-row:not(:disabled):hover{background:var(--ct-hover)}}
     .ct-row:not(:disabled):active{background:var(--ct-hover)}
-    .ct-fo{font-family:'DM Serif Display',Georgia,serif;margin-top:auto;padding-top:2px;text-align:center;font-size:11px;line-height:13px;color:var(--text-muted);user-select:none}
+.ct-trow{display:flex;align-items:center;gap:14px;min-height:33px;white-space:nowrap}
+    .ct-gh{flex:none;width:26px;font-size:11px;color:var(--text-muted);letter-spacing:.1em;font-family:'Noto Serif SC',serif}
+    .ct-tail{appearance:none;-webkit-appearance:none;background:none;border:1.5px solid transparent;border-radius:50%/60%;margin:0 -5px;padding:5px 5px;min-height:33px;font:inherit;font-family:'Noto Serif SC','Songti SC',serif;font-size:13px;font-weight:500;letter-spacing:.04em;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y;transition:opacity .2s ease,border-color .3s ease}
+    .ct-tail[aria-pressed="true"]{border-color:var(--ct-ring)}
+    .ct[data-has-sel] .ct-tail:not([aria-pressed="true"]){opacity:.5}
+    .ct .ct-tail:disabled{opacity:.35;cursor:default}
+    .ct-tail:focus{outline:none}.ct-tail:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+        .ct-fo{font-family:'DM Serif Display',Georgia,serif;margin-top:auto;padding-top:2px;text-align:center;font-size:11px;line-height:13px;color:var(--text-muted);user-select:none}
     .ct-quote{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 8px;pointer-events:none;user-select:none;-webkit-user-select:none;container-type:inline-size}.ct-quote[data-pos="foot"]{justify-content:flex-end;padding-bottom:6px}.ct-quote[data-pos="center"]{padding-bottom:9%}
     .ct-qmark{font-family:'DM Serif Display',Georgia,serif;font-size:40px;line-height:.55;color:var(--ct-ring);opacity:.28;margin-bottom:12px}
     .ct-quote p{margin:0;font-family:Georgia,'Noto Serif SC','Times New Roman',serif;font-style:italic;font-size:13px;font-size:clamp(11.5px,calc(100cqi / 11.9 + 1px),13.8px);line-height:1.64;letter-spacing:.004em;color:var(--text)}.ct-quote .ct-ln{display:block;white-space:nowrap}@container (max-width:126px){.ct-quote p{font-size:11.5px;line-height:1.6;text-wrap:balance}.ct-quote .ct-ln{display:inline;white-space:normal}}@container (min-width:200px){.ct-quote p{font-size:15px;font-size:min(15.5px,calc(100cqi / 27));line-height:1.68;white-space:nowrap}.ct-quote .ct-ln{display:inline}}
@@ -2031,18 +2038,41 @@
         t.innerHTML = '<span class="ct-qmark" aria-hidden="true">\u201c</span><p><span class="ct-ln">We do not think ourselves</span> <span class="ct-ln">into new ways of living;</span></p><p><span class="ct-ln">we live ourselves into</span> <span class="ct-ln">new ways of thinking.</span></p>';
         cg.appendChild(t); const B = Math.ceil(t.getBoundingClientRect().height); t.remove(); return B; };
       const qNeed = Math.ceil((measureQuote() + 22 + 6) / (per === 16 ? 40 : 32));
-      const nSpread = Math.max(1, Math.ceil(order.length / per));
-      for (let s = 0; s < nSpread; s++) {
-        const items = order.slice(s * per, s * per + per);
-        if (s < nSpread - 1) { spreadList.push({ items, quote: null }); continue; }
-        const rightN = Math.max(0, items.length - half0), empty = half0 - rightN;
-        if (empty >= qNeed) spreadList.push({ items, quote: rightN ? 'foot' : 'center' });
-        else { spreadList.push({ items, quote: null }); spreadList.push({ items: [], quote: 'dedicated', dedicated: true }); }
+      /* 手机全部页 A'：首跨页前12国照旧，其余按全量本数分组、组头与国名同行并排，25国3跨页→2跨页 */
+      const tailMode = per === 12 && order.length > 12;
+      if (tailMode) {
+        spreadList.push({ items: order.slice(0, 12), quote: null });
+        const leafInner = Math.max(110, (cg.clientWidth - 10) / 2 - 23);
+        const rows = []; let cur = null, curW = 0;
+        order.slice(12).forEach(([c, n]) => {
+          const w = c.length * 14 + 10;
+          if (!cur || cur.n !== n || curW + 14 + w > leafInner) {
+            cur = { head: (!rows.length || rows[rows.length-1].n !== n) ? n + '本' : '', n, items: [] };
+            rows.push(cur); curW = 26;
+          }
+          cur.items.push(c); curW += 14 + w;
+        });
+        for (let i = 0; i < rows.length; i += 12) {
+          const chunk = rows.slice(i, i + 12), left = chunk.slice(0, 6), right = chunk.slice(6);
+          const last = i + 12 >= rows.length;
+          if (last && right.length <= 2) spreadList.push({ tail: [left, right], quote: right.length ? 'foot' : 'center' });
+          else if (last) { spreadList.push({ tail: [left, right], quote: null }); spreadList.push({ items: [], quote: 'dedicated', dedicated: true }); }
+          else spreadList.push({ tail: [left, right], quote: null });
+        }
+      } else {
+        const nSpread = Math.max(1, Math.ceil(order.length / per));
+        for (let s = 0; s < nSpread; s++) {
+          const items = order.slice(s * per, s * per + per);
+          if (s < nSpread - 1) { spreadList.push({ items, quote: null }); continue; }
+          const rightN = Math.max(0, items.length - half0), empty = half0 - rightN;
+          if (empty >= qNeed) spreadList.push({ items, quote: rightN ? 'foot' : 'center' });
+          else { spreadList.push({ items, quote: null }); spreadList.push({ items: [], quote: 'dedicated', dedicated: true }); }
+        }
       }
       const spreads = spreadList.length;
       window.__ctSpread = Math.min(window.__ctSpread || 0, spreads - 1);
       const sig = order.map(([c, n]) => c + ':' + n).join('|') + '@' + per + '/' + spreads + '/' + spreadList.map(x => x.quote || '-').join(',') + '/' + Math.round(cg.clientWidth / 24);
-      const fillRows = root => root.querySelectorAll('.ct-row').forEach(r => {
+      const fillRows = root => root.querySelectorAll('.ct-row,.ct-tail').forEach(r => {
         if (!r.dataset.c) return;
         const c = r.dataset.c, count = cc[c] || 0, on = selCountries.has(c);
         r.setAttribute('aria-pressed', on); r.disabled = !count && !on;
@@ -2068,6 +2098,19 @@
         const half = per / 2;
         const buildLeaf = (leafList, idx, spreadIdx, quoteHere, blankLeft) => {
           const leaf = document.createElement('div'); leaf.className = 'ct-leaf' + (idx ? ' ct-r' : '');
+          if (leafList && leafList.tailRows) {
+            leafList.tailRows.forEach((row, ri) => {
+              const tr = document.createElement('div'); tr.className = 'ct-trow';
+              if (row.head || ri > 0) { const gh = document.createElement('span'); gh.className = 'ct-gh'; gh.textContent = row.head; tr.appendChild(gh); }
+              row.items.forEach(country => {
+                const b = document.createElement('button'); b.type = 'button'; b.className = 'ct-tail';
+                b.dataset.c = country; b.setAttribute('aria-pressed', 'false'); b.textContent = country; b.title = country;
+                tr.appendChild(b);
+              });
+              leaf.appendChild(tr);
+            });
+            leaf.dataset.rows = leafList.tailRows.length; leafList = [];
+          }
           leafList.forEach(([country]) => {
             const b = document.createElement('button'); b.type = 'button'; b.className = 'ct-row';
             b.dataset.c = country; b.setAttribute('aria-pressed', 'false');
@@ -2081,7 +2124,7 @@
           if (quoteHere && (quoteHere==='dedicated' ? !idx : idx)) { const q=document.createElement('div'); q.className='ct-quote'; q.dataset.pos=quoteHere==='dedicated'?'center':quoteHere;
             q.innerHTML='<span class="ct-qmark" aria-hidden="true">\u201c</span><p><span class="ct-ln">We do not think ourselves</span> <span class="ct-ln">into new ways of living;</span></p><p><span class="ct-ln">we live ourselves into</span> <span class="ct-ln">new ways of thinking.</span></p>';
             leaf.appendChild(q); }
-          else for (let k=leafList.length;k<half;k++){ const sp=document.createElement('div'); sp.className='ct-row'; sp.style.visibility='hidden'; sp.textContent='\u00a0'; leaf.appendChild(sp); }
+          else for (let k=(leaf.dataset.rows?+leaf.dataset.rows:leafList.length);k<half;k++){ const sp=document.createElement('div'); sp.className='ct-row'; sp.style.visibility='hidden'; sp.textContent='\u00a0'; leaf.appendChild(sp); }
           leaf.appendChild(fo);
           if (spreads > 1 && (idx ? spreadIdx < spreads - 1 : spreadIdx > 0)) { const a = document.createElement('button'); a.type = 'button';
             a.className = 'ct-arrow ' + (idx ? 'r' : 'l'); a.dataset.dir = idx ? 'next' : 'prev';
@@ -2090,7 +2133,7 @@
         };
         const book = document.createElement('div'); book.className = 'ct-book';
         spreadList.forEach((sp, si) => {
-          [sp.items.slice(0, half), sp.items.slice(half)].forEach((leafList, idx) => {
+          (sp.tail ? sp.tail.map(r => ({ tailRows: r })) : [sp.items.slice(0, half), sp.items.slice(half)]).forEach((leafList, idx) => {
             const pg = document.createElement('div'); pg.className = 'ct-page ' + (idx ? 'r' : 'l');
             pg.appendChild(buildLeaf(leafList, idx, si, sp.quote, sp.dedicated));
             book.appendChild(pg);
@@ -2113,7 +2156,7 @@
           book.querySelectorAll('.ct-page').forEach((pg, i) => {
             const cur = Math.floor(i / 2) === window.__ctSpread;
             pg.setAttribute('aria-hidden', cur ? 'false' : 'true');
-            pg.querySelectorAll('.ct-row[data-c],.ct-arrow').forEach(r => { r.tabIndex = cur ? 0 : -1; });
+            pg.querySelectorAll('.ct-row[data-c],.ct-tail,.ct-arrow').forEach(r => { r.tabIndex = cur ? 0 : -1; });
           });
         };
         pf.on('flip', e => syncSpread(e.data));
@@ -2141,7 +2184,7 @@
             else reduced ? pf.turnToPrevPage() : pf.flipPrev('bottom'); }
           /* 短滑方向判定失败时库calc为空,stopMove不发read,状态卡user_fold;松手后仍卡则重建书恢复(跨页保留) */
           setTimeout(() => { if (!downAt && pf.getState() === 'user_fold') { delete cg.dataset.sig; applySearchAndFilter(); } }, 950); };
-        cg.onclick = e => { if (cg.dataset.suppress) return; const b = e.target.closest('.ct-row'); if (!b || b.disabled || !b.dataset.c) return;
+        cg.onclick = e => { if (cg.dataset.suppress) return; const b = e.target.closest('.ct-row,.ct-tail'); if (!b || b.disabled || !b.dataset.c) return;
           selCountries.has(b.dataset.c) ? selCountries.delete(b.dataset.c) : selCountries.add(b.dataset.c);
           b.setAttribute('aria-pressed', selCountries.has(b.dataset.c)); /* 先让圈点动画走起来 */
           if (selCountries.size) cg.setAttribute('data-has-sel', ''); else cg.removeAttribute('data-has-sel');
