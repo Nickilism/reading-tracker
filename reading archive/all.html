@@ -387,7 +387,7 @@
     .ct-row[aria-pressed="true"] .ct-n{color:var(--text)}
     .ct-ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);overflow:visible;pointer-events:none}
     .ct-ring path{fill:none;stroke:var(--ct-ring);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.03;transition:stroke-dashoffset .16s ease-in}
-    .ct-row[aria-pressed="true"] .ct-ring path{stroke-dashoffset:0;transition:stroke-dashoffset .44s cubic-bezier(.35,.6,.25,1)}
+    .ct-row[aria-pressed="true"] .ct-ring path,.ct-irow[aria-pressed="true"] .ct-ring path{stroke-dashoffset:0;transition:stroke-dashoffset .44s cubic-bezier(.35,.6,.25,1)}
     .ct[data-has-sel] .ct-row:not([aria-pressed="true"]){opacity:.5}
     .ct .ct-row:disabled,.ct[data-has-sel] .ct-row:disabled{opacity:.35}
     @media (hover:hover) and (pointer:fine){.ct-row:not(:disabled):hover{background:var(--ct-hover)}}
@@ -398,17 +398,17 @@
     .ct-quote p{margin:0;font-family:Georgia,'Noto Serif SC','Times New Roman',serif;font-style:italic;font-size:13px;font-size:clamp(11.5px,calc(100cqi / 11.9 + 1px),13.8px);line-height:1.64;letter-spacing:.004em;color:var(--text)}.ct-quote .ct-ln{display:block;white-space:nowrap}@container (max-width:126px){.ct-quote p{font-size:11.5px;line-height:1.6;text-wrap:balance}.ct-quote .ct-ln{display:inline;white-space:normal}}@container (min-width:200px){.ct-quote p{font-size:15px;font-size:min(15.5px,calc(100cqi / 27));line-height:1.68;white-space:nowrap}.ct-quote .ct-ln{display:inline}}
     #countryFoot{margin-top:8px;font-family:'Noto Serif SC',serif}
 
-    .ct-index-btn{appearance:none;background:none;border:0;padding:2px 0 2px 10px;font:inherit;font-size:11px;color:var(--ct-ring);cursor:pointer;-webkit-tap-highlight-color:transparent}
-    .ct-index{margin-top:8px;padding:5px;border-radius:7px;background-color:var(--ct-cover);background-image:var(--linen);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 5px rgba(50,30,10,.20)}
+    .ct-index{margin-top:0;padding:5px;border-radius:7px;background-color:var(--ct-cover);background-image:var(--linen);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 5px rgba(50,30,10,.20)}
     .ct-index[hidden]{display:none}
     .ct-index-grid{display:grid;grid-template-columns:repeat(3,1fr);column-gap:14px;padding:6px 12px 2px;border-radius:2px;background:var(--ct-leaf);box-shadow:0 0 0 1px var(--ct-edge-a),0 0 0 2px var(--ct-edge-b),0 0 0 3px var(--ct-edge-a)}
     .ct-irow{min-height:33px;appearance:none;background:none;border:0;margin:0 -4px;padding:6px 4px;display:flex;align-items:baseline;text-align:left;font:inherit;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s ease}
     .ct-irow .ct-nm{font-size:12.5px}
-    .ct-irow .ct-n{width:auto;font-size:12.5px}
-    .ct-irow[aria-pressed="true"] .ct-n{color:var(--ct-ring)}
+    .ct-irow .ct-n{width:auto;min-width:18px;font-size:12.5px}
+    .ct-irow:focus{outline:none}.ct-irow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+    .ct-irow[aria-pressed="true"] .ct-n{color:var(--text)}
     .ct-index[data-has-sel] .ct-irow:not([aria-pressed="true"]){opacity:.5}
     .ct-index .ct-irow:disabled{opacity:.35;cursor:default}
-    @media (min-width:900px){.ct-index-btn,.ct-index{display:none!important}}
+    @media (min-width:900px){.ct-index{display:none!important}}
     /* arrows embedded in leaf, flip with page; glyph inset 4px from directory edge (button offset = leaf pad + 4 - padding8) */.ct-leaf{position:relative}.ct-arrow{position:absolute;bottom:-3px;z-index:3;color:var(--ct-ring);font-size:14px;pointer-events:none;animation:ctNudge 1.8s ease-in-out infinite}.ct-arrow.r{right:5px}.ct-arrow.l{left:5px;animation-name:ctNudgeL}@media (min-width:900px){.ct-arrow{bottom:5px}.ct-arrow.r{right:28px}.ct-arrow.l{left:28px}}@keyframes ctNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@keyframes ctNudgeL{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}@media (prefers-reduced-motion:reduce){.ct-arrow{animation:none}}
     @media (min-width:900px){.ct{padding:6px}.ct-leaf{padding:16px 38px 12px 32px}.ct-r{padding:16px 32px 12px 38px}.ct-row{padding:11px 6px;min-height:41px}.ct-nm{font-size:15px}.ct-n{font-size:15px}.ct-fo{padding-top:8px;font-size:12px}.ct-quote{padding-left:0;padding-right:0;margin-left:-30px;margin-right:-24px}}
     @media (max-width:380px){.ct-leaf{padding:4px 12px 3px 7px}.ct-r{padding:4px 7px 3px 12px}.ct-arrow.r{right:3px}.ct-arrow.l{left:3px}}
@@ -1574,8 +1574,8 @@
     <div class="country-section">
       <div class="country-head"><span class="section-title" id="countryTitle" role="button" tabindex="0" title="点击取消所有选中国家">国家分布</span><span class="ms-r" id="countryReadout" aria-hidden="true"><span class="ms-rp"></span><b class="ms-rn">0</b><span class="ms-rs"></span></span><span class="vh" id="countryReadoutLive" aria-live="polite" aria-atomic="true"></span></div>
       <div class="ct" id="country-grid" role="group" aria-label="国家分布，点选国家筛选，可多选"></div>
-      <div class="ms-f" id="countryFoot"><span id="countryFootText"></span><button type="button" class="ct-index-btn" id="countryIndexBtn" aria-expanded="false" aria-controls="countryIndex" hidden>总目</button></div>
-      <div class="ct-index" id="countryIndex" hidden></div>
+      <div class="ct-index" id="countryIndex" role="group" aria-label="国家分布，点选国家筛选，可多选" hidden></div>
+      <div class="ms-f" id="countryFoot"><span id="countryFootText"></span></div>
     </div>
 
     <!-- ===== Chart ===== -->
@@ -2066,7 +2066,12 @@
         else rollTextNum(bEl, count, v => `${v}`);
       });
       window.__ctList = list; window.__ctFillRows = fillRows; // 翻页闭包在建页时绑定，读数/本数须取最新一轮
-      if (cg.dataset.sig !== sig) {
+      const mobileIndex = per === 12; /* 手机全部页只保留总目三栏，不建翻页书；桌面照旧 */
+      if (mobileIndex) {
+        if (window.__ctPf) { try { window.__ctPf.destroy(); } catch (e) {} window.__ctPf = null; }
+        cg.textContent = ''; cg.dataset.sig = 'mobile-index'; cg.style.display = 'none';
+      } else if (cg.dataset.sig !== sig) {
+        cg.style.display = '';
         cg.dataset.sig = sig;
         if (window.__ctPf) { try { window.__ctPf.destroy(); } catch (e) {} window.__ctPf = null; }
         cg.textContent = '';
@@ -2164,23 +2169,32 @@
       if (selCountries.size) cg.setAttribute('data-has-sel', ''); else cg.removeAttribute('data-has-sel');
       fillRows(cg);
 
-      /* 手机全部页 B 总目展开：脚注总目点开三栏列全部国家，翻页照旧 */
-      const idxBtn=document.getElementById('countryIndexBtn'), idxPanel=document.getElementById('countryIndex');
-      if(idxBtn&&idxPanel){
-        const showIdx=per===12&&order.length>12;
-        idxBtn.hidden=!showIdx;
-        if(!showIdx) window.__ctIndexOpen=false;
-        idxBtn.setAttribute('aria-expanded',!!window.__ctIndexOpen);
-        idxBtn.textContent=window.__ctIndexOpen?'收起':'总目';
-        idxPanel.hidden=!window.__ctIndexOpen;
+      /* 手机全部页只保留总目三栏：常显、无翻页书；选中朱红椭圆圈与目录行一致；金句在面板底部 */
+      const idxPanel=document.getElementById('countryIndex');
+      if(idxPanel){
+        const showIdx=per===12;
+        idxPanel.hidden=!showIdx;
         if(selCountries.size) idxPanel.setAttribute('data-has-sel',''); else idxPanel.removeAttribute('data-has-sel');
-        idxPanel.innerHTML='<div class="ct-index-grid">'+order.map(([c])=>'<button type="button" class="ct-irow" data-c="'+c+'" aria-pressed="false"><span class="ct-nm">'+c+'</span><i class="ct-dots" aria-hidden="true"></i><span class="ct-n"><b></b></span></button>').join('')+'</div>';
-        fillRows(idxPanel);
-        idxBtn.onclick=()=>{window.__ctIndexOpen=!window.__ctIndexOpen;renderCountryGrid(getFilteredBooks());};
-        idxPanel.onclick=e=>{const b=e.target.closest('.ct-irow');if(!b||b.disabled||!b.dataset.c)return;
-          selCountries.has(b.dataset.c)?selCountries.delete(b.dataset.c):selCountries.add(b.dataset.c);
-          b.setAttribute('aria-pressed',selCountries.has(b.dataset.c));
-          clearTimeout(window.__ctApplyT);requestAnimationFrame(()=>{window.__ctApplyT=setTimeout(applySearchAndFilter,0);});};
+        if(showIdx){
+          const idxSig=order.map(([c])=>c).join('|');
+          if(idxPanel.dataset.sig!==idxSig){ /* 面板不随筛选重建，圈选动画不被打断 */
+            idxPanel.dataset.sig=idxSig;
+            const cd=String(Math.max(...order.map(([,n])=>n),1)).length;
+            const W=cd*9+12,H=26;
+            const ringD=(()=>{const cx=W/2,cy=H/2,rx=W/2-2.4,ry=H/2-2.6,N=44,P=[];
+              for(let i=0;i<=N;i++){const th=-2.35+i/N*Math.PI*2*1.07,sc=.955+.075*i/N+.018*Math.sin(th*3+1.2);P.push([cx+rx*sc*Math.cos(th),cy+ry*sc*Math.sin(th)]);}
+              const f=q=>q[0].toFixed(1)+' '+q[1].toFixed(1);
+              let d='M'+f(P[0]);for(let i=1;i<N;i++)d+=' Q'+f(P[i])+' '+f([(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2]);
+              return d+' L'+f(P[N]);})();
+            idxPanel.innerHTML='<div class="ct-index-grid">'+order.map(([c])=>'<button type="button" class="ct-irow" data-c="'+c+'" aria-pressed="false"><span class="ct-nm">'+c+'</span><i class="ct-dots" aria-hidden="true"></i><span class="ct-n"><svg class="ct-ring" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true" focusable="false"><path d="'+ringD+'" pathLength="1"/></svg><b></b></span></button>').join('')+'</div>';
+          }
+          fillRows(idxPanel);
+          idxPanel.onclick=e=>{const b=e.target.closest('.ct-irow');if(!b||b.disabled||!b.dataset.c)return;
+            selCountries.has(b.dataset.c)?selCountries.delete(b.dataset.c):selCountries.add(b.dataset.c);
+            b.setAttribute('aria-pressed',selCountries.has(b.dataset.c)); /* 先让圈点动画走起来 */
+            if(selCountries.size) idxPanel.setAttribute('data-has-sel',''); else idxPanel.removeAttribute('data-has-sel');
+            clearTimeout(window.__ctApplyT);requestAnimationFrame(()=>{window.__ctApplyT=setTimeout(applySearchAndFilter,0);});};
+        }
       }
       const cr = document.getElementById('countryReadout');
       if (cr) {

@@ -3796,3 +3796,5 @@ module.exports = template;
 // task10 B
 
 // task10 B border
+
+// index only
