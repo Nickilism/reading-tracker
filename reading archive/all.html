@@ -2596,6 +2596,7 @@ function ctTurn(pf, cg, o) {
 
     // ===== 书影留存 =====
     const wallNodes = new Map();
+    const WALL_MARGIN = 200; // 视口上下各留 200px 仍播动画
     function renderWall(list) {
       rollTextNum($('wall-count'), list.length, v => v + ' 本');
       const wallEl = $('cover-wall');
@@ -2608,38 +2609,45 @@ function ctTurn(pf, cg, o) {
         return dir * (d || (b.finish || '').localeCompare(a.finish || ''));
       });
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches || list.length > 80;
+      const idxOf = new Map(allBooks.map((b, i) => [b, i]));
+      const keep = new Set(sorted.map(b => String(idxOf.get(b))));
+      const olds = Array.from(wallEl.querySelectorAll('.cover-item:not(.wall-leaving)'));
+      const vh = window.innerHeight;
+      const seen = r => r.bottom > -WALL_MARGIN && r.top < vh + WALL_MARGIN;
+      // ① 先一次读完（任何写入之前）
       const firstRects = new Map();
-      if (!reduceMotion) wallEl.querySelectorAll('.cover-item:not(.wall-leaving)').forEach(el => {
-        firstRects.set(el.dataset.bookIdx, el.getBoundingClientRect());
+      let wr = null;
+      if (!reduceMotion) {
+        wr = wallEl.getBoundingClientRect();
+        olds.forEach(el => firstRects.set(el.dataset.bookIdx, el.getBoundingClientRect()));
+      }
+      // ② 离场：只写不读；视口外的直接摘掉。节点留在 wallNodes 里下次复用
+      olds.forEach(el => {
+        const key = el.dataset.bookIdx;
+        if (keep.has(key)) return;
+        el._gone = true;
+        const r = firstRects.get(key);
+        if (reduceMotion || !seen(r)) { el.remove(); return; }
+        el.classList.add('wall-leaving');
+        el.style.left = (r.left - wr.left) + 'px';
+        el.style.top = (r.top - wr.top) + 'px';
+        el.style.width = r.width + 'px';
+        el.style.height = r.height + 'px';
+        el.style.margin = '0';
+        el.animate([
+          { opacity: 1, transform: 'scale(1)' },
+          { opacity: 0, transform: 'scale(0.85)' }
+        ], { duration: 260, easing: 'ease-in', fill: 'forwards' }).onfinish = () => el.remove();
       });
-      const keep = new Set(sorted.map(b => String(allBooks.indexOf(b))));
-      // 离开的封面：原地淡出缩小
-      wallEl.querySelectorAll('.cover-item:not(.wall-leaving)').forEach(el => {
-        if (!keep.has(el.dataset.bookIdx)) {
-          if (reduceMotion) { el.remove(); wallNodes.delete(el.dataset.bookIdx); return; }
-          const r = firstRects.get(el.dataset.bookIdx);
-          const wr = wallEl.getBoundingClientRect();
-          el.classList.add('wall-leaving');
-          el.style.left = (r.left - wr.left) + 'px';
-          el.style.top = (r.top - wr.top) + 'px';
-          el.style.width = r.width + 'px';
-          el.style.height = r.height + 'px';
-          el.style.margin = '0';
-          if (reduceMotion) { el.remove(); wallNodes.delete(el.dataset.bookIdx); return; }
-          el.animate([
-            { opacity: 1, transform: 'scale(1)' },
-            { opacity: 0, transform: 'scale(0.85)' }
-          ], { duration: 260, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
-            el.remove(); wallNodes.delete(el.dataset.bookIdx);
-          };
-        }
-      });
-      // 留下/新进的封面：复用节点，按新顺序排
+      // ③ 按新顺序排：位置已对的节点不动
       const entering = [];
+      let cursor = wallEl.firstElementChild;
+      const skipLeaving = () => { while (cursor && cursor.classList.contains('wall-leaving')) cursor = cursor.nextElementSibling; };
       sorted.forEach(b => {
-        const idx = allBooks.indexOf(b);
+        const idx = idxOf.get(b);
         let item = wallNodes.get(String(idx));
-        if (!item || item.classList.contains('wall-leaving')) {
+        if (item && item.classList.contains('wall-leaving') && item.isConnected) item = null; // 淡出中：同原逻辑另建
+        if (!item) {
           item = document.createElement('div');
           item.className = 'cover-item';
           item.dataset.bookIdx = idx;
@@ -2652,28 +2660,35 @@ function ctTurn(pf, cg, o) {
               '<div class="cover-rating">' + stars(b.rating) + ' ' + (b.rating == null || b.rating === '' ? '未评分' : b.rating) + '</div>' +
             '</div></div>' +
           '</div>';
+          item._gone = true;
           wallNodes.set(String(idx), item);
-          if (!firstRects.has(String(idx))) entering.push(item);
+        } else if (item._gone) { // 复用旧节点：清掉离场留下的样式和动画
+          item.getAnimations().forEach(a => a.cancel());
+          item.classList.remove('wall-leaving');
+          item.removeAttribute('style');
         }
-        wallEl.appendChild(item);
+        if (item._gone) { if (!firstRects.has(String(idx))) entering.push(item); item._gone = false; }
+        skipLeaving();
+        if (item === cursor) cursor = cursor.nextElementSibling;
+        else wallEl.insertBefore(item, cursor);
       });
       if (reduceMotion) return;
-      // FLIP：留下的封面从旧位置滑到新位置
+      // ④ FLIP 与入场：同样先读完再写，只给看得见的做动画
+      const moves = [];
       wallEl.querySelectorAll('.cover-item:not(.wall-leaving)').forEach(el => {
         const first = firstRects.get(el.dataset.bookIdx);
         if (!first) return;
         const last = el.getBoundingClientRect();
         const dx = first.left - last.left, dy = first.top - last.top;
-        if (dx || dy) {
-          el.animate([
-            { transform: `translate(${dx}px, ${dy}px)` },
-            { transform: 'translate(0, 0)' }
-          ], { duration: 420, easing: 'cubic-bezier(.25,.8,.35,1)' });
-        }
+        if ((dx || dy) && (seen(first) || seen(last))) moves.push([el, dx, dy]);
       });
-      // 新进的封面：淡入放大，轻微错落
-      entering.forEach((el, i) => {
-        el.animate([
+      const ins = entering.map((el, i) => [el, i, seen(el.getBoundingClientRect())]);
+      moves.forEach(([el, dx, dy]) => el.animate([
+        { transform: `translate(${dx}px, ${dy}px)` },
+        { transform: 'translate(0, 0)' }
+      ], { duration: 420, easing: 'cubic-bezier(.25,.8,.35,1)' }));
+      ins.forEach(([el, i, vis]) => {
+        if (vis) el.animate([
           { opacity: 0, transform: 'scale(0.88) translateY(8px)' },
           { opacity: 1, transform: 'scale(1) translateY(0)' }
         ], { duration: 380, delay: Math.min(i * 24, 240), easing: 'cubic-bezier(.25,.8,.35,1)', fill: 'backwards' });
