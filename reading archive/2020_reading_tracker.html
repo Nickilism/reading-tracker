@@ -2479,10 +2479,11 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim
         el.style.width = r.width + 'px';
         el.style.height = r.height + 'px';
         el.style.margin = '0';
-        el.animate([
+        el._leaveAnim = el.animate([
           { opacity: 1, transform: 'scale(1)' },
           { opacity: 0, transform: 'scale(0.85)' }
-        ], { duration: 260, easing: 'ease-in', fill: 'forwards' }).onfinish = () => el.remove();
+        ], { duration: 260, easing: 'ease-in', fill: 'forwards' });
+        el._leaveAnim.onfinish = () => { el._leaveAnim.cancel(); el._leaveAnim = null; el.remove(); };
       });
       // ③ 按新顺序排：位置已对的节点不动
       const entering = [];
@@ -2510,7 +2511,7 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim
           item._gone = true;
           wallNodes.set(String(idx), item);
         } else if (item._gone) { // 复用旧节点：清掉离场留下的样式和动画，图片改 eager 防 Safari lazy 复用不加载
-          item.getAnimations().forEach(a => a.cancel());
+          if (item._leaveAnim) { item._leaveAnim.cancel(); item._leaveAnim = null; } item.getAnimations().forEach(a => a.cancel());
           item.classList.remove('wall-leaving');
           item.removeAttribute('style');
           const im = item.querySelector('img'); if (im) im.loading = 'eager';
