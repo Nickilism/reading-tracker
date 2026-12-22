@@ -637,8 +637,7 @@
       .booklist-head-r { gap: 6px; }
     }
 
-    /* 任务4乙·索引行（手机）：标题一行，排序独占一行去胶囊墨线，收起隐藏排序行 */
-    @media (max-width:520px){
+    /* 任务4乙·索引行（全宽）：标题一行，排序独占一行去胶囊墨线，收起隐藏排序行 */
       .wall-header,.booklist-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px;row-gap:6px}
       .wall-head-r,.booklist-head-r{display:contents}
       .wall-header h2,.booklist-title{grid-column:1;grid-row:1;justify-self:start}
@@ -655,7 +654,6 @@
       .wall-section.folded .wall-header{margin-bottom:0}
       .booklist-head{padding:12px 12px 0}
       .booklist-head:has(.booklist-fold[aria-expanded="false"]){padding-bottom:12px}
-    }
 
     .booklist-content { display: none; padding: 0; }
     .booklist-content.open { display: block; }
