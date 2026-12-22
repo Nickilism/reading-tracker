@@ -778,9 +778,10 @@
 
     .month-tag {
       font-size: 10px;
-      padding: 1px 7px;
+      padding: 1px 6px 1px 5px;
       border: 1px solid var(--border-strong);
-      border-radius: 9999px;
+      border-left: 3px solid var(--spine, #8A4B55);
+      border-radius: 2px;
       color: var(--text-secondary);
       background: transparent;
       font-weight: 600;
@@ -1198,7 +1199,8 @@
       color: var(--text-secondary);
       background: transparent;
       border: 1px solid var(--border-strong);
-      padding: 0 6px; border-radius: 9999px;
+      border-left: 3px solid var(--spine, #8A4B55);
+      padding: 0 6px 0 5px; border-radius: 2px;
       margin-right: 8px; vertical-align: 1px;
     }
     .filter-year-link {
@@ -2827,8 +2829,9 @@ function ctTurn(pf, cg, o) {
       });
     }
 
+    const SPINE_COLORS = ['#45586F', '#9A5F47', '#748863', '#8A4B55', '#B39A5F', '#527A7B', '#A77B72', '#565F66', '#A48A68', '#85718A'];
     function yearTag(y) {
-      return '<span class="year-tag">' + y + '年</span>';
+      return '<span class="year-tag" style="--spine:' + SPINE_COLORS[(y-2019)%10] + '">' + y + '年</span>';
     }
 
     // ===== 书籍清单 =====
