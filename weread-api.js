@@ -32,6 +32,10 @@ function gatewayRequest(body) {
         reject(e);
         return;
       }
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        reject(new Error('WeRead HTTP ' + res.statusCode + ': ' + data.substring(0, 200)));
+        return;
+      }
       try {
         const json = JSON.parse(data);
         if (json.errcode && json.errcode !== 0) {
@@ -43,6 +47,7 @@ function gatewayRequest(body) {
         reject(new Error('Failed to parse WeRead response: ' + data.substring(0, 200)));
       }
     });
+    req.setTimeout(30000, () => req.destroy(new Error('WeRead 请求超时')));
     req.on('error', reject);
     req.write(payload);
     req.end();
