@@ -2116,8 +2116,9 @@
             pg.querySelectorAll('.ct-irow,.ct-arrow').forEach(r=>r.tabIndex=i===idx?0:-1);});};
           pf.on('flip',e=>sync(e.data));
           pf.on('changeState',e=>{if(e.data==='read')sync(pf.getCurrentPageIndex());});
-          book.querySelectorAll('.ct-arrow').forEach(a=>{a.onclick=ev=>{ev.stopPropagation();
-            a.dataset.dir==='next'?(reduced?pf.turnToNextPage():pf.flipNext('bottom')):(reduced?pf.turnToPrevPage():flipPrevM());};});
+          /* 事件委托：库翘边时 cloneNode 克隆页面盖在上面，克隆的箭头没有 onclick，点按落在克隆上 */
+          book.addEventListener('click',ev=>{const a=ev.target.closest('.ct-arrow');if(!a)return;ev.stopPropagation();
+            a.dataset.dir==='next'?(reduced?pf.turnToNextPage():pf.flipNext('bottom')):(reduced?pf.turnToPrevPage():flipPrevM());});
           sync(window.__ctMobilePage||0);
           cg.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();reduced?pf.turnToNextPage():pf.flipNext('bottom');}
             else if(e.key==='ArrowLeft'){e.preventDefault();reduced?pf.turnToPrevPage():flipPrevM();}};

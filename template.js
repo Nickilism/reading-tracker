@@ -3802,3 +3802,5 @@ module.exports = template;
 // 4char
 
 // quote flip
+
+// arrow delegate
