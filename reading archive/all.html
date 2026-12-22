@@ -2116,9 +2116,15 @@
             pg.querySelectorAll('.ct-irow,.ct-arrow').forEach(r=>r.tabIndex=i===idx?0:-1);});};
           pf.on('flip',e=>sync(e.data));
           pf.on('changeState',e=>{if(e.data==='read')sync(pf.getCurrentPageIndex());});
-          /* 事件委托：库翘边时 cloneNode 克隆页面盖在上面，克隆的箭头没有 onclick，点按落在克隆上 */
+          /* 箭头翻页：iOS 点按的兼容 mousemove 先触发库 showCorner 翘边，克隆页/阴影盖住箭头，
+             随后 click 落点不再是箭头（或被吞），只翘边不翻页。故触摸在 touchend 直接翻并
+             preventDefault 掐掉兼容鼠标事件；click 只留桌面鼠标/键盘，guard 防双翻。 */
+          let arrowTouchAt=0;
+          const flipArrow=a=>{a.dataset.dir==='next'?(reduced?pf.turnToNextPage():pf.flipNext('bottom')):(reduced?pf.turnToPrevPage():flipPrevM());};
+          book.addEventListener('touchend',ev=>{const a=ev.target.closest('.ct-arrow');if(!a)return;
+            ev.preventDefault();ev.stopPropagation();arrowTouchAt=Date.now();flipArrow(a);},{passive:false});
           book.addEventListener('click',ev=>{const a=ev.target.closest('.ct-arrow');if(!a)return;ev.stopPropagation();
-            a.dataset.dir==='next'?(reduced?pf.turnToNextPage():pf.flipNext('bottom')):(reduced?pf.turnToPrevPage():flipPrevM());});
+            if(Date.now()-arrowTouchAt<700)return;flipArrow(a);});
           sync(window.__ctMobilePage||0);
           cg.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();reduced?pf.turnToNextPage():pf.flipNext('bottom');}
             else if(e.key==='ArrowLeft'){e.preventDefault();reduced?pf.turnToPrevPage():flipPrevM();}};
