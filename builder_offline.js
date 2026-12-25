@@ -59,6 +59,16 @@ function encodeLocalCover(coverValue, rootDir = process.cwd()) {
   const mimeType = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : ext === 'gif' ? 'image/gif' : 'image/jpeg';
   return 'data:' + mimeType + ';base64,' + fs.readFileSync(filePath).toString('base64');
 }
+
+function serializeOfflineBooks(books, coverMap) {
+  const offlineBooks = books.map(book => {
+    const cover = coverMap.get(book.cover);
+    return cover ? { ...book, cover } : book;
+  });
+  // 只转义可能改变内嵌脚本解析的标记，保留书评中的普通 HTML。
+  return JSON.stringify(offlineBooks, null, 2).replace(/<(?=\/?script|!--)/gi, '\\u003c');
+}
+
 // 主流程
 async function main() {
   console.log('\n📚 离线阅读记录生成器 (' + YEAR + '年)\n');
@@ -101,16 +111,15 @@ async function main() {
   const coverUrls = [...new Set(booksData.map(b => b.cover).filter(Boolean))];
   console.log('   共 ' + coverUrls.length + ' 张封面（去重后）');
 
-  const coverMap = {};
+  const coverMap = new Map();
   let done = 0;
   for (const url of coverUrls) {
     try {
-      coverMap[url] = url.startsWith('../') ? encodeLocalCover(url) : await downloadAndEncode(url);
+      coverMap.set(url, url.startsWith('../') ? encodeLocalCover(url) : await downloadAndEncode(url));
       done++;
       process.stdout.write('   进度: ' + done + '/' + coverUrls.length + '\r');
     } catch (e) {
       console.error('\n   ✗ 封面处理失败: ' + url);
-      coverMap[url] = null;
       done++;
     }
   }
@@ -128,13 +137,8 @@ async function main() {
   output = output.replace(/<link[^>]*(?:fonts\.googleapis\.com|fonts\.gstatic\.com)[^>]*>/g, '');
 
   // 6. 替换封面 URL 为 base64
-  let booksJsonStr = JSON.stringify(booksData, null, 2);
-  for (const [url, base64] of Object.entries(coverMap)) {
-    if (base64) {
-      booksJsonStr = booksJsonStr.replaceAll('"' + url + '"', '"' + base64 + '"');
-    }
-  }
-  output = output.replace(/const books = \[[\s\S]+?\];/, 'const books = ' + booksJsonStr + ';');
+  const booksJsonStr = serializeOfflineBooks(booksData, coverMap);
+  output = output.replace(/const books = \[[\s\S]+?\];/, () => 'const books = ' + booksJsonStr + ';');
 
   // 7. 输出文件
   const outputPath = 'reading archive/' + YEAR + '_reading_tracker_offline.html';
@@ -155,4 +159,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { downloadAndEncode, encodeLocalCover };
+module.exports = { downloadAndEncode, encodeLocalCover, serializeOfflineBooks };
