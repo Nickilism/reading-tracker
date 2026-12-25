@@ -4,7 +4,31 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { encodeLocalCover } = require('../builder_offline');
+const { encodeLocalCover, serializeOfflineBooks } = require('../builder_offline');
+
+test('离线书目只内联封面，重复地址可复用，原书目不变', () => {
+  const url = '../covers/a.jpg';
+  const uri = 'data:image/jpeg;base64,AA==';
+  const books = [{ title: url, cover: url, review: url }, { cover: url }];
+  const before = structuredClone(books);
+  const json = serializeOfflineBooks(books, new Map([[url, uri]]));
+  assert.deepEqual(JSON.parse(json), [{ title: url, cover: uri, review: url }, { cover: uri }]);
+  assert.deepEqual(books, before);
+});
+
+test('离线书目保留缺失、空、失败和未收录的封面', () => {
+  const books = [{}, { cover: '' }, { cover: null }, { cover: 'failed' }, { cover: 'toString' }];
+  assert.deepEqual(JSON.parse(serializeOfflineBooks(books, new Map([['failed', null]]))), books);
+});
+
+test('离线书目支持带引号的地址，正文不能提前闭合脚本', () => {
+  const url = 'https://example.org/封面?name="A"';
+  const review = "</script> $& $' $$";
+  const uri = 'data:image/png;base64,AA==';
+  const json = serializeOfflineBooks([{ cover: url, review }], new Map([[url, uri]]));
+  assert.doesNotMatch(json, /<\/script/i);
+  assert.deepEqual(JSON.parse(json), [{ cover: uri, review }]);
+});
 
 test('encodeLocalCover 读取本地封面转 data URI', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'builder-cover-'));
