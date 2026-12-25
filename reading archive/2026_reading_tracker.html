@@ -1597,7 +1597,7 @@
     // 以下变量由生成脚本注入
 
     const YEAR = 2026;
-    const GENERATED_DATE = "2026-12-24";
+    const GENERATED_DATE = "2026-12-25";
 
     // 12个月颜色配置
     const MONTH_COLORS = [
@@ -2931,12 +2931,13 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim
         escapeHtml(title) + '</text></svg>');
     }
 
-    // 彩色光斑：空闲时自动巡游，手指或鼠标放上去时跟随
+    // 仅窗景版需要光斑遮罩，版本可随时切换
     function initCoverBar() {
       const bar = document.getElementById('globalSummary');
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let held = false, visible = true, idleAt = 0, timer, startX = 0, startY = 0, moved = false;
+      let held = false, idleAt = 0, timer, startX = 0, startY = 0, moved = false;
       const place = (x, y) => {
+        if (bar.closest('.cover-bg')) return;
         wallCycle.lightX = x;
         wallCycle.lightY = y;
         bar.style.setProperty('--x', x + 'px');
@@ -2971,11 +2972,10 @@ ${ribbon ? '<path class="rb' + (ribbonAnim ? ' rb-new' : '') + '"' + (ribbonAnim
       if (still) return;
       bar.classList.add('lit');
       new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
         wallCycle.visible = entry.isIntersecting;
       }).observe(bar);
       const cruise = t => {
-        if (!held && visible && t - idleAt > 600) {
+        if (!held && wallCycle.visible && t - idleAt > 600) {
           place(bar.clientWidth * (0.5 - 0.45 * Math.cos(t / 1600)),
                 bar.clientHeight * (0.5 + 0.25 * Math.sin(t / 1050)));
         }
