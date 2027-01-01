@@ -799,7 +799,8 @@ const template = `<!DOCTYPE html>
     /* ===== Footer ===== */
     footer {
       margin-top: 2.5rem;
-      padding-top: 1rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
       font-size: 11px;
       color: var(--text-muted);
       text-align: center;
